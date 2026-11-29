@@ -7,17 +7,15 @@ export function LogoMark({ size = 40 }: { size?: number }) {
     <img
       src="/image/logo.jpeg"
       alt="মালিকানা"
-      width={size}
-      height={size}
-      style={{ width: size, height: size }}
-      className="rounded-xl object-contain"
+      style={{ height: size, width: "auto" }}
+      className="rounded-lg object-contain"
     />
   );
 }
 
 export function Logo({
   href = "/",
-  tone = "light",
+  tone: _tone = "light",
   className = "",
 }: {
   href?: string;
@@ -25,17 +23,12 @@ export function Logo({
   className?: string;
 }) {
   return (
-    <Link href={href} className={`group inline-flex items-center gap-2.5 ${className}`}>
-      <span className="transition-transform duration-500 group-hover:scale-105">
-        <LogoMark />
-      </span>
-      <span
-        className={`text-[19px] font-bold tracking-tight ${
-          tone === "light" ? " text-slate-900" : "text-white"
-        }`}
-      >
-        মালি<span className="text-emerald-500">কানা</span>
-      </span>
+    <Link href={href} className={`group inline-flex items-center ${className}`}>
+      <img
+        src="/image/logo.jpeg"
+        alt="মালিকানা"
+        className="h-9 sm:h-10 w-auto rounded-lg object-contain transition-transform duration-300 group-hover:scale-105"
+      />
     </Link>
   );
 }
