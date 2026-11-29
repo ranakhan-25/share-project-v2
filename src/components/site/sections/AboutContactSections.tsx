@@ -188,8 +188,8 @@ export function ContactBlock() {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const info = [
     { icon: MapPin, title: { bn: "ঠিকানা", en: "Address" }, text: { bn: "গুলশান-২, ঢাকা ১২১২, বাংলাদেশ", en: "Gulshan-2, Dhaka 1212, Bangladesh" } },
-    { icon: Phone, title: { bn: "ফোন", en: "Phone" }, text: { bn: "+৮৮০ ১৭০০-০০০০০০", en: "+880 1700-000000" } },
-    { icon: Mail, title: { bn: "ইমেইল", en: "Email" }, text: { bn: "hello@shareproject.com", en: "hello@shareproject.com" } },
+    { icon: Phone, title: { bn: "ফোন", en: "Phone" }, text: { bn: "01897621295", en: "01897621295" } },
+    { icon: Mail, title: { bn: "ইমেইল", en: "Email" }, text: { bn: "malikana@gmail.com", en: "malikana@gmail.com" } },
     { icon: Clock, title: { bn: "অফিস সময়", en: "Office hours" }, text: { bn: "শনি–বৃহস্পতি, সকাল ৯টা – বিকাল ৬টা", en: "Sat–Thu, 9:00 AM – 6:00 PM" } },
   ];
 
