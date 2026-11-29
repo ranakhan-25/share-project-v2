@@ -1595,51 +1595,48 @@ export default function ShareProjectAdminDashboardPage() {
                     </div>
                   </div>
 
-                  {/* Status Filtering Inputs as requested: Pending, Approved, Published, Rejected, Unpublished, Trash */}
-                  <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xs">
-                    <div className="flex min-w-max items-center gap-1.5">
-                      <span className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-400">
+                  {/* Static Dropdown Project Status Filter */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
                         <Filter className="h-3.5 w-3.5" />
-                        Status:
+                        Filter by Status:
                       </span>
-                      {projectFilterTabs.map((tab) => {
-                        const isSelected = projectStatusFilter === tab.key;
-                        return (
-                          <button
-                            key={tab.key}
-                            type="button"
-                            onClick={() => setProjectStatusFilter(tab.key)}
-                            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                              isSelected
-                                ? "bg-slate-900 text-white shadow-xs"
-                                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                            }`}
-                          >
-                            <span>{tab.label}</span>
-                            <span
-                              className={`rounded-md px-1.5 py-0.2 text-[10px] ${
-                                isSelected ? "bg-slate-800 text-slate-200" : "bg-slate-100 text-slate-600"
-                              }`}
-                            >
-                              {tab.count}
-                            </span>
-                          </button>
-                        );
-                      })}
+                      <select
+                        value={projectStatusFilter}
+                        onChange={(e) => {
+                          setProjectStatusFilter(e.target.value as ProjectFilterStatus);
+                          setProjectPage(1);
+                        }}
+                        className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+                      >
+                        {projectFilterTabs.map((tab) => (
+                          <option key={tab.key} value={tab.key}>
+                            {tab.label} ({tab.count})
+                          </option>
+                        ))}
+                      </select>
                     </div>
+                    <span className="text-xs font-semibold text-slate-500">
+                      Showing {filteredProjects.length} projects
+                    </span>
                   </div>
 
-                  {/* Projects Table (Sticky Header & Pagination, Scrollable Body) */}
+                  {/* Projects Table (Sticky Header, Sticky Name & Status Columns, Scrollable Body) */}
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
                     <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
-                      <table className="w-full text-left text-xs">
-                        <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
+                      <table className="w-full min-w-[960px] text-left text-xs">
+                        <thead className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
                           <tr>
-                            <th className="px-4 py-3.5">Project</th>
+                            <th className="sticky left-0 z-30 min-w-[210px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              Project
+                            </th>
+                            <th className="sticky left-[210px] z-30 min-w-[130px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              Status
+                            </th>
                             <th className="px-4 py-3.5">Category</th>
                             <th className="px-4 py-3.5">Location</th>
                             <th className="px-4 py-3.5">Financials</th>
-                            <th className="px-4 py-3.5">Status</th>
                             <th className="px-4 py-3.5 text-center">Lead Permit</th>
                             <th className="px-4 py-3.5 text-right">Actions</th>
                           </tr>
@@ -1663,12 +1660,12 @@ export default function ShareProjectAdminDashboardPage() {
                               const isActionLoading = actionLoadingUuid === p.uuid;
                               const st = String(p.status || "draft").toLowerCase();
                               return (
-                                <tr key={String(p.uuid || p.id)} className="hover:bg-slate-50/60 transition">
-                                  <td className="px-4 py-3.5">
+                                <tr key={String(p.uuid || p.id)} className="group hover:bg-slate-50/80 transition">
+                                  <td className="sticky left-0 z-10 min-w-[210px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
                                     <button
                                       type="button"
                                       onClick={() => handleOpenProjectDetail(p.uuid)}
-                                      className="font-bold text-slate-900 hover:text-emerald-600 block text-sm text-left truncate"
+                                      className="font-bold text-slate-900 hover:text-emerald-600 block text-sm text-left truncate max-w-[180px]"
                                     >
                                       {String(p.name || p.code || "Untitled")}
                                     </button>
@@ -1676,23 +1673,7 @@ export default function ShareProjectAdminDashboardPage() {
                                       {String(p.code || p.uuid?.slice(0, 8) || "")}
                                     </span>
                                   </td>
-                                  <td className="px-4 py-3.5">
-                                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
-                                      {String((p.category as any)?.name || "General")}
-                                    </span>
-                                  </td>
-                                  <td className="px-4 py-3.5 text-slate-500">
-                                    {String(p.location || "-")}
-                                  </td>
-                                  <td className="px-4 py-3.5">
-                                    <p className="font-semibold text-slate-900">
-                                      Tk {Number(p.totalInvestmentAmount || 0).toLocaleString()}
-                                    </p>
-                                    <p className="text-[10px] text-slate-400">
-                                      {p.totalShares || 0} Shares • Tk {p.pricePerShare || 0}/share
-                                    </p>
-                                  </td>
-                                  <td className="px-4 py-3.5">
+                                  <td className="sticky left-[210px] z-10 min-w-[130px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
                                     <span
                                       className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                                         st === "published"
@@ -1712,12 +1693,28 @@ export default function ShareProjectAdminDashboardPage() {
                                     </span>
                                     {Boolean(p.rejectionReason) && (
                                       <p
-                                        className="mt-1 text-[10px] text-rose-600 truncate max-w-xs"
+                                        className="mt-1 text-[10px] text-rose-600 truncate max-w-[120px]"
                                         title={String(p.rejectionReason)}
                                       >
                                         Reason: {String(p.rejectionReason)}
                                       </p>
                                     )}
+                                  </td>
+                                  <td className="px-4 py-3.5 whitespace-nowrap">
+                                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
+                                      {String((p.category as any)?.name || "General")}
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-3.5 text-slate-500 whitespace-nowrap">
+                                    {String(p.location || "-")}
+                                  </td>
+                                  <td className="px-4 py-3.5 whitespace-nowrap">
+                                    <p className="font-semibold text-slate-900">
+                                      Tk {Number(p.totalInvestmentAmount || 0).toLocaleString()}
+                                    </p>
+                                    <p className="text-[10px] text-slate-400">
+                                      {p.totalShares || 0} Shares • Tk {p.pricePerShare || 0}/share
+                                    </p>
                                   </td>
                                   <td className="px-4 py-3.5 text-center">
                                     {p.uuid && (
@@ -1861,15 +1858,19 @@ export default function ShareProjectAdminDashboardPage() {
 
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
                     <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
-                      <table className="w-full text-left text-xs">
-                        <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
+                      <table className="w-full min-w-[920px] text-left text-xs">
+                        <thead className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
                           <tr>
-                            <th className="px-4 py-3.5">Buyer</th>
+                            <th className="sticky left-0 z-30 min-w-[200px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              Buyer
+                            </th>
+                            <th className="sticky left-[200px] z-30 min-w-[115px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              Status
+                            </th>
                             <th className="px-4 py-3.5">Project</th>
                             <th className="px-4 py-3.5">Shares</th>
                             <th className="px-4 py-3.5">Amount</th>
                             <th className="px-4 py-3.5">Payment</th>
-                            <th className="px-4 py-3.5">Status</th>
                             <th className="px-4 py-3.5 text-right">Actions</th>
                           </tr>
                         </thead>
@@ -1882,41 +1883,17 @@ export default function ShareProjectAdminDashboardPage() {
                             </tr>
                           ) : (
                             paginatedInvestments.map((inv) => (
-                              <tr key={String(inv.uuid || inv.id)} className="hover:bg-slate-50/60 transition">
-                                <td className="px-4 py-3.5">
-                                  <p className="font-bold text-slate-900">
+                              <tr key={String(inv.uuid || inv.id)} className="group hover:bg-slate-50/80 transition">
+                                <td className="sticky left-0 z-10 min-w-[200px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
+                                  <p className="font-bold text-slate-900 truncate max-w-[180px]">
                                     {inv.investorName || (inv.user as any)?.name || "Anonymous"}
                                   </p>
-                                  <p className="text-[11px] text-slate-400">
+                                  <p className="text-[11px] text-slate-400 truncate max-w-[180px]">
                                     {String(inv.investorEmail || (inv.user as any)?.email || "-")} •{" "}
                                     {String(inv.investorPhone || (inv.user as any)?.phone || "")}
                                   </p>
                                 </td>
-                                <td className="px-4 py-3.5">
-                                  <span className="font-semibold text-slate-800">
-                                    {(inv.project as any)?.name || "Project"}
-                                  </span>
-                                  {(inv.project as any)?.code && (
-                                    <p className="text-[10px] text-slate-400">{(inv.project as any).code}</p>
-                                  )}
-                                </td>
-                                <td className="px-4 py-3.5 font-bold text-slate-900">
-                                  {String(inv.shares || inv.quantity || 1)}
-                                </td>
-                                <td className="px-4 py-3.5 font-bold text-emerald-600">
-                                  Tk {Number(inv.totalAmount || inv.amount || 0).toLocaleString()}
-                                </td>
-                                <td className="px-4 py-3.5">
-                                  <p className="font-medium text-slate-700 capitalize">
-                                    {inv.paymentMethod || "Bank / Manual"}
-                                  </p>
-                                  {inv.transactionId && (
-                                    <p className="text-[10px] font-mono text-slate-400">
-                                      Trx: {inv.transactionId}
-                                    </p>
-                                  )}
-                                </td>
-                                <td className="px-4 py-3.5">
+                                <td className="sticky left-[200px] z-10 min-w-[115px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
                                   <span
                                     className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                                       String(inv.status).toLowerCase() === "confirmed"
@@ -1928,6 +1905,30 @@ export default function ShareProjectAdminDashboardPage() {
                                   >
                                     {inv.status || "Pending"}
                                   </span>
+                                </td>
+                                <td className="px-4 py-3.5 whitespace-nowrap">
+                                  <span className="font-semibold text-slate-800">
+                                    {(inv.project as any)?.name || "Project"}
+                                  </span>
+                                  {(inv.project as any)?.code && (
+                                    <p className="text-[10px] text-slate-400">{(inv.project as any).code}</p>
+                                  )}
+                                </td>
+                                <td className="px-4 py-3.5 font-bold text-slate-900 whitespace-nowrap">
+                                  {String(inv.shares || inv.quantity || 1)}
+                                </td>
+                                <td className="px-4 py-3.5 font-bold text-emerald-600 whitespace-nowrap">
+                                  Tk {Number(inv.totalAmount || inv.amount || 0).toLocaleString()}
+                                </td>
+                                <td className="px-4 py-3.5 whitespace-nowrap">
+                                  <p className="font-medium text-slate-700 capitalize">
+                                    {inv.paymentMethod || "Bank / Manual"}
+                                  </p>
+                                  {inv.transactionId && (
+                                    <p className="text-[10px] font-mono text-slate-400">
+                                      Trx: {inv.transactionId}
+                                    </p>
+                                  )}
                                 </td>
                                 <td className="px-4 py-3.5 text-right">
                                   <div className="flex items-center justify-end gap-1.5">
@@ -2051,13 +2052,17 @@ export default function ShareProjectAdminDashboardPage() {
 
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
                     <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
-                      <table className="w-full text-left text-xs">
-                        <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
+                      <table className="w-full min-w-[920px] text-left text-xs">
+                        <thead className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
                           <tr>
-                            <th className="px-4 py-3.5">User</th>
+                            <th className="sticky left-0 z-30 min-w-[200px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              User
+                            </th>
+                            <th className="sticky left-[200px] z-30 min-w-[110px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              Status
+                            </th>
                             <th className="px-4 py-3.5">Phone</th>
                             <th className="px-4 py-3.5">Role</th>
-                            <th className="px-4 py-3.5">Status</th>
                             <th className="px-4 py-3.5">Lead Access</th>
                             <th className="px-4 py-3.5">Registered</th>
                             <th className="px-4 py-3.5 text-right">Actions</th>
@@ -2076,20 +2081,12 @@ export default function ShareProjectAdminDashboardPage() {
                             paginatedUsers.map((u) => {
                               const isBlocked = u.status?.toLowerCase() === "blocked";
                               return (
-                                <tr key={String(u.uuid || u.id)} className="hover:bg-slate-50/60 transition">
-                                  <td className="px-4 py-3.5">
-                                    <p className="font-bold text-slate-900">{u.name || "User"}</p>
-                                    <p className="text-[11px] text-slate-400">{u.email}</p>
+                                <tr key={String(u.uuid || u.id)} className="group hover:bg-slate-50/80 transition">
+                                  <td className="sticky left-0 z-10 min-w-[200px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
+                                    <p className="font-bold text-slate-900 truncate max-w-[180px]">{u.name || "User"}</p>
+                                    <p className="text-[11px] text-slate-400 truncate max-w-[180px]">{u.email}</p>
                                   </td>
-                                  <td className="px-4 py-3.5 text-slate-600">
-                                    {u.phone || u.mobileNo || "-"}
-                                  </td>
-                                  <td className="px-4 py-3.5">
-                                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 capitalize">
-                                      {u.role || "Owner"}
-                                    </span>
-                                  </td>
-                                  <td className="px-4 py-3.5">
+                                  <td className="sticky left-[200px] z-10 min-w-[110px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
                                     <span
                                       className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                                         isBlocked
@@ -2098,6 +2095,14 @@ export default function ShareProjectAdminDashboardPage() {
                                       }`}
                                     >
                                       {u.status || "Active"}
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
+                                    {u.phone || u.mobileNo || "-"}
+                                  </td>
+                                  <td className="px-4 py-3.5 whitespace-nowrap">
+                                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 capitalize">
+                                      {u.role || "Owner"}
                                     </span>
                                   </td>
                                   <td className="px-4 py-3.5">

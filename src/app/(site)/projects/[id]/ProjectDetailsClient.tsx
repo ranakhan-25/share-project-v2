@@ -559,17 +559,17 @@ export default function ProjectDetailsClient() {
                     )}
                   {(projectMeta.approxSizeSqFt || 0) > 0 && (
                     <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Approx. Size: {num(projectMeta.approxSizeSqFt || 0)} sq.ft
+                      Approx. Size / Share: {num(projectMeta.approxSizeSqFt || 0)} sq.ft
                     </span>
                   )}
                   {(projectMeta.perSqFtRate || 0) > 0 && (
                     <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Dev Rate: {taka(projectMeta.perSqFtRate || 0)} / sq.ft
+                      Construction Cost / Sq.Ft: {taka(projectMeta.perSqFtRate || 0)}
                     </span>
                   )}
                   {(projectMeta.totalApproxCost || 0) > 0 && (
                     <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Total Approx. Dev Cost: {taka(projectMeta.totalApproxCost || 0)}
+                      Approx. Construction Cost / Share: {taka(projectMeta.totalApproxCost || 0)}
                     </span>
                   )}
                 </div>

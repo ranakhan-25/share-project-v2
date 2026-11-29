@@ -987,53 +987,6 @@ export function ProjectSubmissionForm({
               {t({ bn: "আয়তন, ডেভেলপমেন্ট খরচ ও বিনিয়োগ পরিকল্পনা", en: "Size, Development Cost & Investment" })}
             </h2>
 
-            <div className="grid gap-5 md:grid-cols-3 mb-5">
-              <div>
-                <label className={labelStyle}>
-                  {t({ bn: "আনুমানিক আয়তন (Square Feet)", en: "Approximate Size (Sq. Ft)" })}
-                </label>
-                <input
-                  min={0}
-                  type="number"
-                  placeholder="e.g. 5000"
-                  value={form.approxSizeSqFt || ""}
-                  onChange={(e) => handleApproxDevChange("size", Number(e.target.value))}
-                  className={inputStyle}
-                />
-              </div>
-              <div>
-                <label className={labelStyle}>
-                  {t({ bn: "প্রতি বর্গফুট ডেভেলপমেন্ট রেট (৳)", en: "Per Sq. Ft Development Rate (BDT)" })}
-                </label>
-                <input
-                  min={0}
-                  type="number"
-                  placeholder="e.g. 2500"
-                  value={form.perSqFtRate || ""}
-                  onChange={(e) => handleApproxDevChange("rate", Number(e.target.value))}
-                  className={inputStyle}
-                />
-              </div>
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold uppercase tracking-wide text-slate-700">
-                    {t({ bn: "মোট আনুমানিক ডেভেলপমেন্ট খরচ", en: "Total Approx. Development Cost" })}
-                  </label>
-                  <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
-                    {t({ bn: "অটো হিসাব", en: "Auto calculated" })}
-                  </span>
-                </div>
-                <input
-                  min={0}
-                  type="number"
-                  placeholder="e.g. 12500000"
-                  value={form.totalApproxCost || ""}
-                  onChange={(e) => setForm({ ...form, totalApproxCost: Number(e.target.value) })}
-                  className={inputStyle}
-                />
-              </div>
-            </div>
-
             <div className="grid gap-5 md:grid-cols-3">
               <div>
                 <label className={labelStyle}>
@@ -1081,6 +1034,53 @@ export function ProjectSubmissionForm({
                   placeholder="50000"
                   value={form.pricePerShare || ""}
                   onChange={(e) => setForm({ ...form, pricePerShare: Number(e.target.value) })}
+                  className={inputStyle}
+                />
+              </div>
+
+              <div>
+                <label className={labelStyle}>
+                  {t({ bn: "প্রতি শেয়ারের আনুমানিক আয়তন (Sq. Ft)", en: "Approx. Size per Share (Sq. Ft)" })}
+                </label>
+                <input
+                  min={0}
+                  type="number"
+                  placeholder="e.g. 500"
+                  value={form.approxSizeSqFt || ""}
+                  onChange={(e) => handleApproxDevChange("size", Number(e.target.value))}
+                  className={inputStyle}
+                />
+              </div>
+
+              <div>
+                <label className={labelStyle}>
+                  {t({ bn: "প্রতি স্কোয়ার ফিটের আনুমানিক নির্মাণ ব্যয় (৳)", en: "Approx. Construction Cost / Sq. Ft (BDT)" })}
+                </label>
+                <input
+                  min={0}
+                  type="number"
+                  placeholder="e.g. 2500"
+                  value={form.perSqFtRate || ""}
+                  onChange={(e) => handleApproxDevChange("rate", Number(e.target.value))}
+                  className={inputStyle}
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold uppercase tracking-wide text-slate-700">
+                    {t({ bn: "শেয়ার প্রতি আনুমানিক নির্মাণ ব্যয় (৳)", en: "Approx. Construction Cost / Share (BDT)" })}
+                  </label>
+                  <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
+                    {t({ bn: "অটো হিসাব", en: "Auto calculated" })}
+                  </span>
+                </div>
+                <input
+                  min={0}
+                  type="number"
+                  placeholder="e.g. 1250000"
+                  value={form.totalApproxCost || ""}
+                  onChange={(e) => setForm({ ...form, totalApproxCost: Number(e.target.value) })}
                   className={inputStyle}
                 />
               </div>

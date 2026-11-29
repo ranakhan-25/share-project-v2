@@ -39,7 +39,7 @@ import {
 } from "lucide-react";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
-import { ProjectSubmissionForm } from "@/components/projects/ProjectSubmissionForm";
+import { ProjectSubmissionForm, stripLegacyEntityBlock } from "@/components/projects/ProjectSubmissionForm";
 import { showAlert } from "@/lib/swal";
 import {
   statusLabel,
@@ -59,6 +59,7 @@ import {
   getOwnerProjectInvestors,
   getOwnerProjectInterestedLeads,
   getOwnerAllInterestedLeads,
+  getOwnerProjectByUuid,
   getShareUserProfile,
   updateShareUserProfile,
   type BuyerInterestedLead,
@@ -188,6 +189,18 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
   const [leadPage, setLeadPage] = useState(1);
   const [leadsPageSize, setLeadsPageSize] = useState(5);
   const [selectedBuyerLead, setSelectedBuyerLead] = useState<BuyerInterestedLead | null>(null);
+  const [ownerDetailAssets, setOwnerDetailAssets] = useState<{
+    images: any[];
+    documents: any[];
+    approxSizeSqFt?: number;
+    perSqFtRate?: number;
+    totalApproxCost?: number;
+  }>({ images: [], documents: [] });
+  const [sellerPreviewAsset, setSellerPreviewAsset] = useState<{
+    url: string;
+    title: string;
+    fileType?: string;
+  } | null>(null);
 
   const reloadProjects = async () => {
     const projectBody = await getOwnerProjects(undefined, 1, 100).catch(() => ({ data: [] }));
@@ -245,6 +258,18 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
           setInterestedLeads({ permitted: false, views: [], favorites: [] });
         })
         .finally(() => setLeadsLoading(false));
+
+      getOwnerProjectByUuid(projectId)
+        .then((proj: any) => {
+          setOwnerDetailAssets({
+            images: Array.isArray(proj?.images) ? proj.images : [],
+            documents: Array.isArray(proj?.documents) ? proj.documents : [],
+            approxSizeSqFt: Number(proj?.approxSizeSqFt || 0),
+            perSqFtRate: Number(proj?.perSqFtRate || 0),
+            totalApproxCost: Number(proj?.totalApproxCost || 0),
+          });
+        })
+        .catch(() => setOwnerDetailAssets({ images: [], documents: [] }));
     } else if (feature === "leads") {
       setAllLeadsLoading(true);
       getOwnerAllInterestedLeads()
@@ -603,7 +628,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                   <MapPin className="h-4 w-4 text-slate-400" />{project.location}
                 </p>
               </div>
-              {(project.status === "draft" || project.status === "rejected" || project.status === "unpublished") && (
+              {(project.status === "draft" || project.status === "pending" || project.status === "rejected" || project.status === "unpublished") && (
                 <Link href={`/dashboard/owner/projects/${project.id}/edit`} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-all">
                   <Edit3 className="h-4 w-4" />Edit Project
                 </Link>
@@ -615,13 +640,24 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                 <p className="mt-1 text-xs text-rose-600">{project.rejectionReason}</p>
               </div>
             )}
-            <p className="mt-5 text-xs leading-relaxed text-slate-600">{project.description}</p>
+            <p className="mt-5 text-xs leading-relaxed text-slate-600 whitespace-pre-line">
+              {stripLegacyEntityBlock(project.description)}
+            </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ["Total Investment", `৳${project.totalInvestmentAmount.toLocaleString()}`],
                 ["Total Shares", project.totalShares.toLocaleString()],
                 ["Price / Share", `৳${project.pricePerShare.toLocaleString()}`],
                 ["Annual Return", `${project.expectedAnnualReturn}%`],
+                ...(ownerDetailAssets.approxSizeSqFt
+                  ? [["Approx. Size / Share", `${ownerDetailAssets.approxSizeSqFt.toLocaleString()} sq.ft`]]
+                  : []),
+                ...(ownerDetailAssets.perSqFtRate
+                  ? [["Construction Cost / Sq.Ft", `৳${ownerDetailAssets.perSqFtRate.toLocaleString()}`]]
+                  : []),
+                ...(ownerDetailAssets.totalApproxCost
+                  ? [["Approx. Cost / Share", `৳${ownerDetailAssets.totalApproxCost.toLocaleString()}`]]
+                  : []),
               ].map(([label, value]) => (
                 <div key={label} className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
                   <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{label}</p>
@@ -629,6 +665,128 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                 </div>
               ))}
             </div>
+
+            {/* Seller Uploaded Images & Documents with Preview */}
+            {(ownerDetailAssets.images.length > 0 || ownerDetailAssets.documents.length > 0) && (
+              <div className="mt-8 border-t border-slate-100 pt-6 space-y-6">
+                {ownerDetailAssets.images.length > 0 && (
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                      <ImageIcon className="h-4 w-4 text-emerald-600" />
+                      আপলোডকৃত প্রজেক্ট ছবি (Uploaded Images)
+                    </h2>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {ownerDetailAssets.images.map((img: any, idx: number) => (
+                        <button
+                          key={`seller-img-${idx}`}
+                          type="button"
+                          onClick={() =>
+                            setSellerPreviewAsset({
+                              url: img.url,
+                              title: img.altText || img.title || `Project Image ${idx + 1}`,
+                              fileType: "image",
+                            })
+                          }
+                          className="group relative h-28 overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+                        >
+                          <img
+                            src={img.url}
+                            alt={img.altText || `Image ${idx + 1}`}
+                            className="h-full w-full object-cover transition group-hover:scale-105"
+                          />
+                          <span className="absolute bottom-1.5 right-1.5 rounded-lg bg-slate-900/75 px-2 py-0.5 text-[10px] font-semibold text-white">
+                            Preview
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {ownerDetailAssets.documents.length > 0 && (
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                      <FileText className="h-4 w-4 text-emerald-600" />
+                      আপলোডকৃত ডকুমেন্টস (Uploaded Documents)
+                    </h2>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {ownerDetailAssets.documents.map((doc: any, idx: number) => (
+                        <div
+                          key={`seller-doc-${idx}`}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3"
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <FileText className="h-4 w-4 shrink-0 text-emerald-600" />
+                            <span className="truncate text-xs font-semibold text-slate-800">
+                              {doc.title || `Document ${idx + 1}`}
+                            </span>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSellerPreviewAsset({
+                                  url: doc.url,
+                                  title: doc.title || `Document ${idx + 1}`,
+                                  fileType: doc.fileType,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                            >
+                              <Eye className="h-3 w-3" />
+                              Preview
+                            </button>
+                            <a
+                              href={doc.url}
+                              download={doc.title || `document-${idx + 1}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                            >
+                              Download
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {sellerPreviewAsset && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-xs">
+                <div className="max-h-[92vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+                  <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+                    <h3 className="truncate text-sm font-bold text-slate-900">{sellerPreviewAsset.title}</h3>
+                    <button
+                      type="button"
+                      onClick={() => setSellerPreviewAsset(null)}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+                  <div className="bg-slate-50 p-4">
+                    {sellerPreviewAsset.fileType === "image" ||
+                    sellerPreviewAsset.url.startsWith("data:image/") ||
+                    /\.(jpe?g|png|jfif|webp)(\?|#|$)/i.test(sellerPreviewAsset.url) ? (
+                      <img
+                        src={sellerPreviewAsset.url}
+                        alt={sellerPreviewAsset.title}
+                        className="mx-auto max-h-[72vh] w-auto rounded-xl object-contain"
+                      />
+                    ) : (
+                      <iframe
+                        src={sellerPreviewAsset.url}
+                        title={sellerPreviewAsset.title}
+                        className="h-[72vh] w-full rounded-xl border border-slate-200 bg-white"
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {project.status === "draft" && (
                 <button
@@ -1673,7 +1831,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                           >
                             <Eye className="h-4 w-4" />
                           </Link>
-                          {(project.status === "draft" || project.status === "rejected" || project.status === "unpublished") && (
+                          {(project.status === "draft" || project.status === "pending" || project.status === "rejected" || project.status === "unpublished") && (
                             <Link
                               href={`/dashboard/owner/projects/${project.id}/edit`}
                               className="rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 transition-colors"
@@ -1794,7 +1952,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                         View Details <ChevronRight className="h-3 w-3" />
                       </Link>
                       <div className="flex items-center gap-1">
-                        {(project.status === "draft" || project.status === "rejected" || project.status === "unpublished") && (
+                        {(project.status === "draft" || project.status === "pending" || project.status === "rejected" || project.status === "unpublished") && (
                           <Link
                             href={`/dashboard/owner/projects/${project.id}/edit`}
                             className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100"
