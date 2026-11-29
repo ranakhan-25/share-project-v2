@@ -68,6 +68,8 @@ export type ProjectCategoryRecord = {
   code?: string;
   name?: string;
   isActive?: boolean;
+  coverImageUrl?: string;
+  defaultImageUrl?: string;
   createdAt?: string;
   [key: string]: unknown;
 };
@@ -357,14 +359,29 @@ export async function getCategories() {
   return unwrap<ProjectCategoryRecord>(res);
 }
 
-export async function createCategory(data: { code: string; name: string; isActive?: boolean }) {
+export async function createCategory(data: {
+  code: string;
+  name: string;
+  isActive?: boolean;
+  coverImageUrl?: string;
+  defaultImageUrl?: string;
+}) {
   return request("/share-project/admin/categories", {
     method: "POST",
     body: data,
   });
 }
 
-export async function updateCategory(uuid: string, data: { code?: string; name?: string; isActive?: boolean }) {
+export async function updateCategory(
+  uuid: string,
+  data: {
+    code?: string;
+    name?: string;
+    isActive?: boolean;
+    coverImageUrl?: string;
+    defaultImageUrl?: string;
+  },
+) {
   return request(`/share-project/admin/categories/${encodeURIComponent(uuid)}`, {
     method: "PATCH",
     body: data,

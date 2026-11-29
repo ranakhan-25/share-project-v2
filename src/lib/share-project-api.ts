@@ -93,10 +93,16 @@ export async function getOwnerProject(uuid: string) {
 }
 
 export async function getPublicCategories() {
-  return cachedGet<Array<{ id: number; uuid: string; code: string; name: string }>>(
-    `${ROOT}/public/categories`,
-    60000,
-  );
+  return cachedGet<
+    Array<{
+      id: number;
+      uuid: string;
+      code: string;
+      name: string;
+      coverImageUrl?: string | null;
+      defaultImageUrl?: string | null;
+    }>
+  >(`${ROOT}/public/categories`, 60000);
 }
 
 export async function createOwnerProject(dto: Record<string, unknown>) {

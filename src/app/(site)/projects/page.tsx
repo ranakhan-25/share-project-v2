@@ -24,6 +24,7 @@ import { useLang } from "@/lib/i18n";
 import { PageHero } from "@/components/site/sections/PageHero";
 import { TopOrganizationsSection } from "@/components/site/sections/TopOrganizationsSection";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
+import { getPublicCategories } from "@/lib/share-project-api";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import type { OwnerProject } from "@/lib/owner-projects";
 import type { InvestorProject } from "@/data/investorProjects";
@@ -56,7 +57,16 @@ export default function ProjectsPage() {
   });
   const [sharingProject, setSharingProject] = useState<{ id: string; name: string; location?: string } | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [categoryMetaList, setCategoryMetaList] = useState<
+    Array<{ id: number; name: string; code: string; coverImageUrl?: string | null; defaultImageUrl?: string | null }>
+  >([]);
   const pageSize = 9;
+
+  useEffect(() => {
+    void getPublicCategories()
+      .then((rows) => setCategoryMetaList(Array.isArray(rows) ? rows : []))
+      .catch(() => setCategoryMetaList([]));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -457,31 +467,58 @@ export default function ProjectsPage() {
           </div>
 
           {/* Business Category Cards */}
-          {categories.length > 1 && (
+          {(categoryMetaList.length > 0 || categories.length > 1) && (
             <div className="mt-6">
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-slate-800">
-                  {t({ bn: "বিজনেস ক্যাটাগরি অনুযায়ী দেখুন", en: "Browse by Business Category" })}
+                  {t({ bn: "বিজনেস ক্যাটাগরি অনুযায়ী দেখুন", en: "Business Category Wise Projects" })}
                 </h3>
+                <a
+                  href="#top-organizations"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  <Building2 className="h-3.5 w-3.5 text-emerald-600" />
+                  {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
+                </a>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                {categories.slice(1).map((cat) => {
-                  const count = ownerPublished.filter((p) => p.category === cat).length;
+              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                {(categoryMetaList.length > 0
+                  ? categoryMetaList
+                  : categories.slice(1).map((name) => ({
+                      id: 0,
+                      name,
+                      code: "",
+                      defaultImageUrl: null,
+                      coverImageUrl: null,
+                    }))
+                ).map((cat) => {
+                  const count = ownerPublished.filter((p) => p.category === cat.name).length;
+                  const cardImg = cat.defaultImageUrl || getProjectDefaultImage(cat.name);
                   return (
                     <Link
-                      key={cat}
-                      href={`/projects/category/${encodeURIComponent(cat)}`}
-                      className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xs transition hover:border-emerald-300 hover:bg-emerald-50/40"
+                      key={cat.name}
+                      href={`/projects/category/${encodeURIComponent(cat.name)}`}
+                      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-sm"
                     >
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-slate-900 group-hover:text-emerald-700">
-                          {cat}
-                        </p>
-                        <p className="text-[11px] text-slate-500">
-                          {count} {t({ bn: "প্রজেক্ট", en: "Projects" })}
-                        </p>
+                      <div className="relative h-24 w-full overflow-hidden bg-slate-100">
+                        <img
+                          src={cardImg}
+                          alt={cat.name}
+                          onError={(e) => {
+                            e.currentTarget.src = getProjectDefaultImage(cat.name);
+                          }}
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                        <span className="absolute right-2 top-2 rounded-full bg-slate-900/75 px-2 py-0.5 text-[10px] font-bold text-white">
+                          {count}
+                        </span>
                       </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+                      <div className="flex items-center justify-between px-3.5 py-2.5">
+                        <p className="truncate text-xs font-bold text-slate-900 group-hover:text-emerald-700">
+                          {cat.name}
+                        </p>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+                      </div>
                     </Link>
                   );
                 })}
@@ -721,7 +758,9 @@ export default function ProjectsPage() {
         </div>
       </section>
 
-      <TopOrganizationsSection />
+      <div id="top-organizations">
+        <TopOrganizationsSection />
+      </div>
 
       {/* Share Project Modal */}
       <ShareProjectModal

@@ -256,7 +256,12 @@ export default function ShareProjectAdminDashboardPage() {
     open: false,
     item: null,
   });
-  const [categoryForm, setCategoryForm] = useState({ name: "", code: "" });
+  const [categoryForm, setCategoryForm] = useState({
+    name: "",
+    code: "",
+    coverImageUrl: "",
+    defaultImageUrl: "",
+  });
 
   const [userModal, setUserModal] = useState<{ open: boolean; item?: ShareUserRecord | null }>({
     open: false,
@@ -796,6 +801,8 @@ export default function ShareProjectAdminDashboardPage() {
         await updateCategory(categoryModal.item.uuid, {
           name: categoryForm.name.trim(),
           code: categoryForm.code.trim() || undefined,
+          coverImageUrl: categoryForm.coverImageUrl.trim(),
+          defaultImageUrl: categoryForm.defaultImageUrl.trim(),
         });
       } else {
         if (!categoryForm.code.trim()) {
@@ -805,6 +812,8 @@ export default function ShareProjectAdminDashboardPage() {
         await createCategory({
           name: categoryForm.name.trim(),
           code: categoryForm.code.trim(),
+          coverImageUrl: categoryForm.coverImageUrl.trim() || undefined,
+          defaultImageUrl: categoryForm.defaultImageUrl.trim() || undefined,
         });
       }
       setCategoryModal({ open: false, item: null });
@@ -2177,7 +2186,7 @@ export default function ShareProjectAdminDashboardPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          setCategoryForm({ name: "", code: "" });
+                          setCategoryForm({ name: "", code: "", coverImageUrl: "", defaultImageUrl: "" });
                           setCategoryModal({ open: true, item: null });
                         }}
                         className="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-800 transition flex items-center gap-1.5"
@@ -2224,7 +2233,12 @@ export default function ShareProjectAdminDashboardPage() {
                                       {
                                         label: "Edit",
                                         onClick: () => {
-                                          setCategoryForm({ name: String(c.name || ""), code: String(c.code || "") });
+                                          setCategoryForm({
+                                            name: String(c.name || ""),
+                                            code: String(c.code || ""),
+                                            coverImageUrl: String(c.coverImageUrl || ""),
+                                            defaultImageUrl: String(c.defaultImageUrl || ""),
+                                          });
                                           setCategoryModal({ open: true, item: c });
                                         },
                                       },
@@ -2585,7 +2599,7 @@ export default function ShareProjectAdminDashboardPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
           <form
             onSubmit={handleSaveCategory}
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-base">
@@ -2625,6 +2639,82 @@ export default function ShareProjectAdminDashboardPage() {
                   placeholder="e.g. AGRO"
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 font-mono uppercase"
                 />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block">
+                  Default Image (Card View)
+                </label>
+                <div className="mt-1 flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={categoryForm.defaultImageUrl}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, defaultImageUrl: e.target.value })}
+                    placeholder="Image URL or upload below"
+                    className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                  />
+                  <label className="cursor-pointer rounded-xl bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100">
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/jpg,.jfif,image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const r = new FileReader();
+                        r.onload = () =>
+                          setCategoryForm((prev) => ({ ...prev, defaultImageUrl: String(r.result || "") }));
+                        r.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                </div>
+                {categoryForm.defaultImageUrl && (
+                  <img
+                    src={categoryForm.defaultImageUrl}
+                    alt="Default Preview"
+                    className="mt-2 h-20 w-full rounded-xl object-cover border border-slate-200"
+                  />
+                )}
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block">
+                  Cover Photo (Full-Wide Category Profile)
+                </label>
+                <div className="mt-1 flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={categoryForm.coverImageUrl}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, coverImageUrl: e.target.value })}
+                    placeholder="Cover Image URL or upload below"
+                    className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                  />
+                  <label className="cursor-pointer rounded-xl bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100">
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/jpg,.jfif,image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const r = new FileReader();
+                        r.onload = () =>
+                          setCategoryForm((prev) => ({ ...prev, coverImageUrl: String(r.result || "") }));
+                        r.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                </div>
+                {categoryForm.coverImageUrl && (
+                  <img
+                    src={categoryForm.coverImageUrl}
+                    alt="Cover Preview"
+                    className="mt-2 h-20 w-full rounded-xl object-cover border border-slate-200"
+                  />
+                )}
               </div>
             </div>
             <div className="mt-5 flex justify-end gap-2">

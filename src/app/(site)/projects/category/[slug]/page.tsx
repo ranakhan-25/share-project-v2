@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
+import { getPublicCategories } from "@/lib/share-project-api";
 
 function categoryTheme(catName: string) {
   const lower = catName.toLowerCase();
@@ -61,8 +62,25 @@ export default function CategoryProjectsPage() {
   const { t, taka, num } = useLang();
 
   const [projects, setProjects] = useState<any[]>([]);
+  const [catMeta, setCatMeta] = useState<{
+    coverImageUrl?: string | null;
+    defaultImageUrl?: string | null;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    void getPublicCategories()
+      .then((cats) => {
+        const match = (cats || []).find(
+          (c) =>
+            c.name.toLowerCase() === categoryName.toLowerCase() ||
+            c.code.toLowerCase() === categoryName.toLowerCase()
+        );
+        if (match) setCatMeta(match);
+      })
+      .catch(() => {});
+  }, [categoryName]);
 
   useEffect(() => {
     const hostname =
@@ -120,23 +138,43 @@ export default function CategoryProjectsPage() {
           {t({ bn: "সকল প্রজেক্টে ফিরে যান", en: "Back to All Projects" })}
         </Link>
 
-        <div className="overflow-hidden rounded-[28px] border border-slate-200 bg-white p-6 sm:p-8 shadow-xs mb-8">
-          <div className={`h-1.5 w-24 rounded-full bg-gradient-to-r ${theme.accent} mb-4`} />
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${theme.badge}`}>
-                {theme.icon}
-                {theme.tag}
-              </span>
-              <h1 className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-slate-900">
-                {categoryName}
-              </h1>
-              <p className="mt-1 text-sm text-slate-500">
-                {t({
-                  bn: `${categoryName} ক্যাটাগরির সকল অনুমোদিত ও লাইভ প্রজেক্ট।`,
-                  en: `All verified live projects filtered under ${categoryName}.`,
-                })}
-              </p>
+        <div className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-xs mb-8">
+          {/* Full-Wide Category Cover Photo */}
+          <div
+            className={`relative h-48 sm:h-64 w-full bg-gradient-to-r ${theme.accent} bg-cover bg-center`}
+            style={
+              catMeta?.coverImageUrl
+                ? { backgroundImage: `url(${catMeta.coverImageUrl})` }
+                : undefined
+            }
+          >
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-900/20 to-transparent" />
+          </div>
+
+          <div className="p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {catMeta?.defaultImageUrl && (
+                <img
+                  src={catMeta.defaultImageUrl}
+                  alt={categoryName}
+                  className="-mt-14 relative z-10 h-20 w-20 rounded-2xl border-4 border-white bg-white object-cover shadow-md"
+                />
+              )}
+              <div>
+                <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${theme.badge}`}>
+                  {theme.icon}
+                  {theme.tag}
+                </span>
+                <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">
+                  {categoryName}
+                </h1>
+                <p className="mt-1 text-sm text-slate-500">
+                  {t({
+                    bn: `${categoryName} ক্যাটাগরির সকল অনুমোদিত ও লাইভ প্রজেক্ট।`,
+                    en: `All verified live projects filtered under ${categoryName}.`,
+                  })}
+                </p>
+              </div>
             </div>
             <div className="relative w-full sm:w-72">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />

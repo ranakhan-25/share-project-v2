@@ -48,6 +48,7 @@ import {
   type ShareApiProject,
 } from "@/lib/share-project-api";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
+import { TopOrganizationsSection } from "@/components/site/sections/TopOrganizationsSection";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 
 const FALLBACK_IMAGE = getProjectDefaultImage();
@@ -73,7 +74,16 @@ export default function AllProjectsDashboardPage() {
 
   // Data states
   const [projects, setProjects] = useState<ProjectItem[]>([]);
-  const [categories, setCategories] = useState<Array<{ id: number; name: string; code?: string }>>([]);
+  const [categories, setCategories] = useState<
+    Array<{
+      id: number;
+      name: string;
+      code?: string;
+      coverImageUrl?: string | null;
+      defaultImageUrl?: string | null;
+    }>
+  >([]);
+  const [browseSection, setBrowseSection] = useState<"all" | "category" | "organization">("all");
   const [wishlist, setWishlist] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
@@ -290,7 +300,33 @@ export default function AllProjectsDashboardPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setBrowseSection((prev) => (prev === "category" ? "all" : "category"))}
+              className={`inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-xs font-bold transition shadow-xs ${
+                browseSection === "category"
+                  ? "border-emerald-600 bg-emerald-600 text-white"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+              }`}
+            >
+              <Layers className="h-4 w-4" />
+              <span>{t({ bn: "বিজনেস ক্যাটাগরি অনুযায়ী", en: "Business Category Wise Projects" })}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setBrowseSection((prev) => (prev === "organization" ? "all" : "organization"))}
+              className={`inline-flex items-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-xs font-bold transition shadow-xs ${
+                browseSection === "organization"
+                  ? "border-slate-900 bg-slate-900 text-white"
+                  : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+              }`}
+            >
+              <Building2 className="h-4 w-4" />
+              <span>{t({ bn: "অর্গানাইজেশন অনুযায়ী", en: "Organization Wise Project" })}</span>
+            </button>
+
             {/* Wishlist quick toggle button */}
             <button
               type="button"
@@ -345,6 +381,86 @@ export default function AllProjectsDashboardPage() {
           )}
         </AnimatePresence>
       </div>
+
+      {/* ── Category Wise / Organization Wise Dedicated Views ── */}
+      {browseSection === "category" && (
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-extrabold text-slate-900">
+                {t({ bn: "বিজনেস ক্যাটাগরি অনুযায়ী প্রজেক্ট", en: "Business Category Wise Projects" })}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {t({
+                  bn: "যেকোনো ক্যাটাগরি কার্ডে ক্লিক করে ওই ক্যাটাগরির প্রোফাইল ও প্রজেক্টগুলো দেখুন।",
+                  en: "Click any category card to open its full-wide category profile and filtered projects.",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBrowseSection("all")}
+              className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              {t({ bn: "সব প্রজেক্ট দেখুন", en: "Back to All Projects" })}
+            </button>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {categories.map((cat) => {
+              const count = projects.filter((p) => p.categoryName === cat.name).length;
+              const cardImg = cat.defaultImageUrl || getProjectDefaultImage(cat.name);
+              return (
+                <Link
+                  key={cat.id || cat.name}
+                  href={`/projects/category/${encodeURIComponent(cat.name)}`}
+                  className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+                >
+                  <div className="relative h-36 w-full overflow-hidden bg-slate-100">
+                    <img
+                      src={cardImg}
+                      alt={cat.name}
+                      onError={(e) => {
+                        e.currentTarget.src = getProjectDefaultImage(cat.name);
+                      }}
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    />
+                    <span className="absolute right-3 top-3 rounded-full bg-slate-900/75 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                      {num(count)} {t({ bn: "প্রজেক্ট", en: "Projects" })}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between p-4">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700">
+                        {cat.name}
+                      </h3>
+                      {cat.code && <p className="text-[11px] font-mono text-slate-400">{cat.code}</p>}
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {browseSection === "organization" && (
+        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
+          <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+            <h2 className="text-base font-extrabold text-slate-900">
+              {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Projects" })}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setBrowseSection("all")}
+              className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              {t({ bn: "সব প্রজেক্ট দেখুন", en: "Back to All Projects" })}
+            </button>
+          </div>
+          <TopOrganizationsSection />
+        </div>
+      )}
 
       {/* ── Filter & Search Toolbar ── */}
       <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:flex-row lg:items-center lg:justify-between">
