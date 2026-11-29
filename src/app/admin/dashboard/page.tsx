@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { setShareUserLeadAccess } from "@/lib/share-project-api";
+import { TopScrollContainer } from "@/components/ui/TopScrollContainer";
 import {
   AlertCircle,
   Building2,
@@ -1624,7 +1625,7 @@ export default function ShareProjectAdminDashboardPage() {
 
                   {/* Projects Table (Sticky Header, Sticky Name & Status Columns, Scrollable Body) */}
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                    <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
+                    <TopScrollContainer className="max-h-[460px] overflow-y-auto">
                       <table className="w-full min-w-[960px] text-left text-xs">
                         <thead className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
                           <tr>
@@ -1808,7 +1809,7 @@ export default function ShareProjectAdminDashboardPage() {
                           )}
                         </tbody>
                       </table>
-                    </div>
+                    </TopScrollContainer>
                     <Pagination
                       currentPage={projectPage}
                       totalItems={filteredProjects.length}
@@ -1857,7 +1858,7 @@ export default function ShareProjectAdminDashboardPage() {
                   </div>
 
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                    <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
+                    <TopScrollContainer className="max-h-[460px] overflow-y-auto">
                       <table className="w-full min-w-[920px] text-left text-xs">
                         <thead className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
                           <tr>
@@ -1974,7 +1975,7 @@ export default function ShareProjectAdminDashboardPage() {
                           )}
                         </tbody>
                       </table>
-                    </div>
+                    </TopScrollContainer>
                     <Pagination
                       currentPage={investmentPage}
                       totalItems={currentInvestmentsList.length}
@@ -2051,7 +2052,7 @@ export default function ShareProjectAdminDashboardPage() {
                   </div>
 
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                    <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
+                    <TopScrollContainer className="max-h-[460px] overflow-y-auto">
                       <table className="w-full min-w-[920px] text-left text-xs">
                         <thead className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
                           <tr>
@@ -2168,7 +2169,7 @@ export default function ShareProjectAdminDashboardPage() {
                           )}
                         </tbody>
                       </table>
-                    </div>
+                    </TopScrollContainer>
                     <Pagination
                       currentPage={userPage}
                       totalItems={filteredUsers.length}
@@ -2208,7 +2209,7 @@ export default function ShareProjectAdminDashboardPage() {
                   </div>
 
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                    <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
+                    <TopScrollContainer className="max-h-[460px] overflow-y-auto">
                       <table className="w-full text-left text-xs">
                         <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
                           <tr>
@@ -2261,7 +2262,7 @@ export default function ShareProjectAdminDashboardPage() {
                           )}
                         </tbody>
                       </table>
-                    </div>
+                    </TopScrollContainer>
                     <Pagination
                       currentPage={categoryPage}
                       totalItems={categories.length}
@@ -2350,7 +2351,7 @@ export default function ShareProjectAdminDashboardPage() {
                     </div>
 
                     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                      <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
+                      <TopScrollContainer className="max-h-[460px] overflow-y-auto">
                         {analyticsTab === "views" ? (
                           <table className="w-full text-left text-xs">
                             <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
@@ -2481,7 +2482,7 @@ export default function ShareProjectAdminDashboardPage() {
                             </tbody>
                           </table>
                         )}
-                      </div>
+                      </TopScrollContainer>
                       <Pagination
                         currentPage={analyticsPage}
                         totalItems={activeList.length}

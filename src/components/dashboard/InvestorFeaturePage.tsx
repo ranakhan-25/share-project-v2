@@ -27,6 +27,7 @@ import {
   getStoredUser,
   setStoredTokens,
 } from "@/lib/admin-auth/adminAuthStorage";
+import { TopScrollContainer } from "@/components/ui/TopScrollContainer";
 
 export type InvestorFeature =
   | "profile"
@@ -402,7 +403,7 @@ export function InvestorFeaturePage({ feature }: { feature: InvestorFeature }) {
           )}
 
           {!loading && rows.length > 0 && (feature === "investments" || feature === "shares") && (
-            <div className="mt-6 overflow-x-auto">
+            <TopScrollContainer className="mt-6">
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 text-xs text-slate-400">
@@ -465,7 +466,7 @@ export function InvestorFeaturePage({ feature }: { feature: InvestorFeature }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TopScrollContainer>
           )}
         </section>
       )}

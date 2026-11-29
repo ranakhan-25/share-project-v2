@@ -40,6 +40,7 @@ import {
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import { ProjectSubmissionForm, stripLegacyEntityBlock } from "@/components/projects/ProjectSubmissionForm";
+import { TopScrollContainer } from "@/components/ui/TopScrollContainer";
 import { showAlert } from "@/lib/swal";
 import {
   statusLabel,
@@ -867,7 +868,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                   এখনও কোনো বায়ারের অনুমোদিত ইনভেস্টমেন্ট নেই। বায়াররা ইনভেস্ট রিকোয়েস্ট পাঠালে এবং এডমিন অনুমোদন দিলে এখানে তাদের তথ্য দেখা যাবে।
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <TopScrollContainer className="rounded-xl border border-slate-200">
                   <table className="w-full text-left text-xs whitespace-nowrap">
                     <thead className="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
                       <tr>
@@ -921,7 +922,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                       })}
                     </tbody>
                   </table>
-                </div>
+                </TopScrollContainer>
               )}
             </div>
 
@@ -963,7 +964,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                       এখনও কোনো বায়ার প্রজেক্ট ডিটেইলস ভিউ করেনি।
                     </div>
                   ) : (
-                    <div className="overflow-x-auto rounded-xl border border-slate-200">
+                    <TopScrollContainer className="rounded-xl border border-slate-200">
                       <table className="w-full text-left text-xs whitespace-nowrap">
                         <thead className="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
                           <tr>
@@ -1015,7 +1016,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                           ))}
                         </tbody>
                       </table>
-                    </div>
+                    </TopScrollContainer>
                   )}
 
                   {/* Favorites List */}
@@ -1173,7 +1174,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <TopScrollContainer>
                 <table className="w-full min-w-[780px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -1355,7 +1356,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                     </button>
                   </div>
                 </div>
-              </div>
+              </TopScrollContainer>
             )}
           </div>
         </div>
@@ -1762,7 +1763,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
             </div>
           ) : viewMode === "table" ? (
             /* Modern Table View */
-            <div className="overflow-x-auto">
+            <TopScrollContainer>
               <table className="w-full text-xs text-left whitespace-nowrap">
                 <thead className="bg-gradient-to-r from-indigo-600 via-indigo-600 to-purple-600 text-white font-bold uppercase tracking-wider">
                   <tr>
@@ -1896,7 +1897,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TopScrollContainer>
           ) : (
             /* Modern Grid Cards View */
             <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
