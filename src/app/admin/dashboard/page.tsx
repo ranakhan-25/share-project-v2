@@ -98,7 +98,7 @@ import { ProjectDetailContent } from "@/components/admin/ProjectDetailContent";
 import { AdminProjectImageSettings } from "@/components/admin/AdminProjectImageSettings";
 import { showAlert } from "@/lib/swal";
 
-type SidebarMenuKey = "dashboard" | "projects" | "investments" | "analytics" | "users" | "categories" | "settings";
+type SidebarMenuKey = "dashboard" | "projects" | "investments" | "analytics" | "users" | "organizations" | "categories" | "settings";
 
 type ProjectFilterStatus =
   | "all"
@@ -287,6 +287,8 @@ export default function ShareProjectAdminDashboardPage() {
     sellerPhone: "",
     website: "",
     facebookPage: "",
+    companyName: "",
+    businessType: "",
     orgLogoUrl: "",
     orgCoverUrl: "",
   });
@@ -715,11 +717,20 @@ export default function ShareProjectAdminDashboardPage() {
           password?: string;
           orgLogoUrl?: string;
           orgCoverUrl?: string;
+          profile?: Record<string, unknown>;
         } = {
           name: userForm.name.trim(),
           phone: userForm.phone.trim(),
           orgLogoUrl: userForm.orgLogoUrl.trim(),
           orgCoverUrl: userForm.orgCoverUrl.trim(),
+          profile: {
+            ...(userForm.companyName.trim() ? { companyName: userForm.companyName.trim() } : {}),
+            ...(userForm.businessType.trim() ? { businessType: userForm.businessType.trim() } : {}),
+            ...(userForm.tradeLicense.trim() ? { tradeLicense: userForm.tradeLicense.trim() } : {}),
+            ...(userForm.officeAddress.trim() ? { officeAddress: userForm.officeAddress.trim() } : {}),
+            ...(userForm.website.trim() ? { website: userForm.website.trim() } : {}),
+            ...(userForm.facebookPage.trim() ? { facebookPage: userForm.facebookPage.trim() } : {}),
+          },
         };
         if (userForm.password.length >= 8) updatePayload.password = userForm.password;
         await updateShareUser(userModal.item.uuid, updatePayload);
@@ -993,6 +1004,29 @@ export default function ShareProjectAdminDashboardPage() {
     { name: "Unpub", count: unpublishedCount, fill: "#64748b" },
   ], [publishedCount, approvedCount, publishRequestedCount, pendingCount, rejectedCount, unpublishedCount]);
 
+  const organizationUsers = useMemo(() => {
+    const orgOwnerIds = new Set(
+      projects
+        .filter((p) => {
+          const ut = String(p.userType || "").toLowerCase();
+          return ut === "organization" || ut === "organisation";
+        })
+        .map((p) => Number(p.ownerId || 0))
+        .filter(Boolean)
+    );
+    return users.filter((u) => {
+      const p = (u.profile || {}) as Record<string, any>;
+      const sellerType = String(p.sellerType || "").toLowerCase();
+      return (
+        String(u.userType || "").toLowerCase() === "seller" &&
+        (sellerType === "organization" ||
+          sellerType === "organisation" ||
+          Boolean(p.companyName) ||
+          orgOwnerIds.has(Number(u.id || 0)))
+      );
+    });
+  }, [users, projects]);
+
   // Sidebar Menu Items - Exactly as requested: Dashboard, All Project, Share User, Category (+ Investments)
   const sidebarItems: Array<{
     key: SidebarMenuKey;
@@ -1005,6 +1039,7 @@ export default function ShareProjectAdminDashboardPage() {
     { key: "investments", label: t({ bn: "ইনভেস্টমেন্ট", en: "Investments" }), icon: Landmark, count: investments.length },
     { key: "analytics", label: t({ bn: "ভিউ ও ফেভারিট", en: "Views & Favorites" }), icon: Heart, count: viewLogs.length },
     { key: "users", label: t({ bn: "শেয়ার ইউজার", en: "Share User" }), icon: Users, count: users.length },
+    { key: "organizations", label: t({ bn: "অর্গানাইজেশন", en: "Organizations" }), icon: Building2, count: organizationUsers.length },
     { key: "categories", label: t({ bn: "ক্যাটাগরি", en: "Category" }), icon: FolderClosed, count: categories.length },
     { key: "settings", label: t({ bn: "সেটিংস", en: "Settings" }), icon: Settings },
   ];
@@ -2037,6 +2072,8 @@ export default function ShareProjectAdminDashboardPage() {
                             sellerPhone: "",
                             website: "",
                             facebookPage: "",
+                            companyName: "",
+                            businessType: "",
                             orgLogoUrl: "",
                             orgCoverUrl: "",
                           });
@@ -2149,12 +2186,19 @@ export default function ShareProjectAdminDashboardPage() {
                                         {
                                           label: "Edit",
                                           onClick: () => {
+                                            const p = (u.profile || {}) as Record<string, any>;
                                             setUserForm((prev) => ({
                                               ...prev,
                                               name: String(u.name || ""),
                                               email: String(u.email || ""),
                                               phone: String(u.phone || u.mobileNo || ""),
                                               password: "",
+                                              companyName: String(p.companyName || ""),
+                                              businessType: String(p.businessType || ""),
+                                              tradeLicense: String(p.tradeLicense || ""),
+                                              officeAddress: String(p.officeAddress || ""),
+                                              website: String(p.website || ""),
+                                              facebookPage: String(p.facebookPage || ""),
                                               orgLogoUrl: String(u.orgLogoUrl || ""),
                                               orgCoverUrl: String(u.orgCoverUrl || ""),
                                             }));
@@ -2188,6 +2232,136 @@ export default function ShareProjectAdminDashboardPage() {
                       onPageChange={setUserPage}
                     />
                   </div>
+                </div>
+              )}
+
+              {/* VIEW: ORGANIZATIONS */}
+              {activeMenu === "organizations" && (
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                      <h1 className="text-xl font-extrabold text-slate-900">
+                        {t({ bn: "সকল অর্গানাইজেশন", en: "All Organizations" })}
+                      </h1>
+                      <p className="text-xs text-slate-500">
+                        {t({
+                          bn: "সকল অর্গানাইজেশনের প্রোফাইল, কভার ব্যানার ও লোগো দেখুন এবং আপডেট করুন।",
+                          en: "View and update all organizations, including cover banner images and logos.",
+                        })}
+                      </p>
+                    </div>
+                    <div className="relative w-full sm:w-72">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder={t({ bn: "অর্গানাইজেশন খুঁজুন...", en: "Search organizations..." })}
+                        className="w-full rounded-xl border border-slate-200 bg-white pl-8 pr-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+
+                  {(() => {
+                    const q = searchQuery.trim().toLowerCase();
+                    const visibleOrgs = organizationUsers.filter((u) => {
+                      if (!q) return true;
+                      const p = (u.profile || {}) as Record<string, any>;
+                      return (
+                        String(p.companyName || "").toLowerCase().includes(q) ||
+                        String(u.name || "").toLowerCase().includes(q) ||
+                        String(u.email || "").toLowerCase().includes(q) ||
+                        String(p.businessType || "").toLowerCase().includes(q)
+                      );
+                    });
+
+                    if (visibleOrgs.length === 0) {
+                      return (
+                        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
+                          {t({ bn: "কোনো অর্গানাইজেশন পাওয়া যায়নি।", en: "No organizations found." })}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                        {visibleOrgs.map((u) => {
+                          const p = (u.profile || {}) as Record<string, any>;
+                          const orgName = String(p.companyName || u.name || "Organization");
+                          const businessType = String(p.businessType || "Private Limited Company");
+                          const orgProjectsCount = projects.filter(
+                            (pr) => Number(pr.ownerId || 0) === Number(u.id || 0)
+                          ).length;
+                          return (
+                            <div
+                              key={u.uuid}
+                              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col justify-between"
+                            >
+                              <div>
+                                <div
+                                  className="h-28 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-800 bg-cover bg-center"
+                                  style={u.orgCoverUrl ? { backgroundImage: `url(${String(u.orgCoverUrl)})` } : undefined}
+                                />
+                                <div className="px-4 pb-4">
+                                  <div className="relative z-10 -mt-8 mb-2.5 flex items-end justify-between">
+                                    <img
+                                      src={String(u.orgLogoUrl || "/image/logo.jpeg")}
+                                      alt={orgName}
+                                      onError={(e) => {
+                                        e.currentTarget.src = "/image/logo.jpeg";
+                                      }}
+                                      className="h-14 w-14 rounded-full border-4 border-white bg-white object-cover shadow-sm"
+                                    />
+                                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-100">
+                                      {orgProjectsCount} {t({ bn: "প্রজেক্ট", en: "Projects" })}
+                                    </span>
+                                  </div>
+                                  <h3 className="truncate text-sm font-bold text-slate-900">{orgName}</h3>
+                                  <p className="truncate text-[11px] text-slate-500">{businessType}</p>
+                                  <p className="mt-1 truncate text-[11px] text-slate-400">
+                                    {u.name} • {u.email}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 bg-slate-50/50">
+                                <Link
+                                  href={`/organizations/${u.id}`}
+                                  target="_blank"
+                                  className="text-xs font-semibold text-emerald-700 hover:underline"
+                                >
+                                  {t({ bn: "চ্যানেল দেখুন", en: "View Channel" })}
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setUserForm((prev) => ({
+                                      ...prev,
+                                      name: String(u.name || ""),
+                                      email: String(u.email || ""),
+                                      phone: String(u.phone || u.mobileNo || ""),
+                                      password: "",
+                                      companyName: String(p.companyName || ""),
+                                      businessType: String(p.businessType || ""),
+                                      tradeLicense: String(p.tradeLicense || ""),
+                                      officeAddress: String(p.officeAddress || ""),
+                                      website: String(p.website || ""),
+                                      facebookPage: String(p.facebookPage || ""),
+                                      orgLogoUrl: String(u.orgLogoUrl || ""),
+                                      orgCoverUrl: String(u.orgCoverUrl || ""),
+                                    }));
+                                    setUserModal({ open: true, item: u });
+                                  }}
+                                  className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition"
+                                >
+                                  {t({ bn: "আপডেট করুন", en: "Update" })}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -2922,9 +3096,81 @@ export default function ShareProjectAdminDashboardPage() {
               {userModal.item && (
                 <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-4 space-y-3 mt-2">
                   <p className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
-                    Organization Channel Branding (Cover Banner &amp; Logo)
+                    Organization Details &amp; Channel Branding (Cover Banner &amp; Logo)
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Organization Name
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.companyName}
+                        onChange={(e) => setUserForm({ ...userForm, companyName: e.target.value })}
+                        placeholder="e.g. Fleek Homes"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Business Type
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.businessType}
+                        onChange={(e) => setUserForm({ ...userForm, businessType: e.target.value })}
+                        placeholder="e.g. Private Limited Company"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Trade License
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.tradeLicense}
+                        onChange={(e) => setUserForm({ ...userForm, tradeLicense: e.target.value })}
+                        placeholder="Trade license number"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Office Address
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.officeAddress}
+                        onChange={(e) => setUserForm({ ...userForm, officeAddress: e.target.value })}
+                        placeholder="Office address"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Website URL
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.website}
+                        onChange={(e) => setUserForm({ ...userForm, website: e.target.value })}
+                        placeholder="https://..."
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Social / Facebook Link
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.facebookPage}
+                        onChange={(e) => setUserForm({ ...userForm, facebookPage: e.target.value })}
+                        placeholder="https://facebook.com/..."
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
                     <div>
                       <label className="text-[11px] font-semibold text-slate-600">
                         Cover Banner Image (URL or Upload)

@@ -36,9 +36,11 @@ export default function OrganizationChannelPage() {
   const [channel, setChannel] = useState<OrganizationChannelData | null>(null);
   const [loading, setLoading] = useState(true);
   const [followBusy, setFollowBusy] = useState(false);
+  const [viewer, setViewer] = useState<{ id?: number; role?: string } | null>(null);
 
   useEffect(() => {
     const user = getStoredUser() as any;
+    setViewer(user ? { id: user?.id ? Number(user.id) : undefined, role: String(user?.role || "") } : null);
     const viewerId = user?.id ? Number(user.id) : undefined;
     setLoading(true);
     void getPublicOrganizationChannel(params.ownerId, viewerId)
@@ -158,7 +160,7 @@ export default function OrganizationChannelPage() {
                   onError={(e) => {
                     e.currentTarget.src = "/image/logo.jpeg";
                   }}
-                  className="-mt-14 h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-white bg-white object-cover shadow-lg"
+                  className="relative z-10 -mt-14 h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-white bg-white object-cover shadow-lg"
                 />
                 <div className="pt-1">
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
@@ -190,8 +192,16 @@ export default function OrganizationChannelPage() {
                 </div>
               </div>
 
-              {/* Follow & Bell Icon Buttons */}
-              <div className="flex items-center gap-2.5">
+              {/* Follow, Bell & Owner/Admin Update Buttons */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                {viewer && (Number(viewer.id) === Number(channel.ownerId) || viewer.role === "super-admin") && (
+                  <Link
+                    href={Number(viewer.id) === Number(channel.ownerId) ? "/dashboard/owner/profile" : "/admin/dashboard"}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100"
+                  >
+                    {t({ bn: "ব্যানার ও তথ্য আপডেট", en: "Update Banner & Info" })}
+                  </Link>
+                )}
                 <button
                   type="button"
                   disabled={followBusy}
