@@ -400,24 +400,24 @@ export default function DashboardPage() {
   const today = new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
 
   return (
-    <div className="space-y-6 pb-12 w-full">
-      {/* ══════════════ Welcome Header & Summary Counting Cards ══════════════ */}
-      <div className="space-y-4">
+    <div className="flex flex-col gap-4 w-full lg:h-[calc(100vh-9rem)] lg:overflow-hidden">
+      {/* ══════════════ Welcome Header & Summary Counting Cards (Static) ══════════════ */}
+      <div className="shrink-0 space-y-3">
         {/* Welcome Header */}
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="flex items-center gap-3">
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${isBuyer ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200" : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"}`}>
+              <div className="flex items-center gap-2.5">
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${isBuyer ? "bg-sky-50 text-sky-700 ring-1 ring-sky-200" : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"}`}>
                   <span className={`h-1.5 w-1.5 rounded-full ${isBuyer ? "bg-sky-500" : "bg-emerald-500"}`} />
                   {isBuyer ? t({ bn: "বায়ার ড্যাশবোর্ড", en: "Buyer Dashboard" }) : t({ bn: "সেলার ড্যাশবোর্ড", en: "Seller Dashboard" })}
                 </span>
-                <p className="flex items-center gap-1.5 text-xs text-slate-400">
-                  <CalendarDays className="h-3.5 w-3.5" />{today}
+                <p className="flex items-center gap-1 text-[11px] text-slate-400">
+                  <CalendarDays className="h-3 w-3" />{today}
                 </p>
               </div>
 
-              <h2 className="mt-2 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+              <h2 className="mt-1.5 text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
                 {isBuyer
                   ? t({
                       bn: `স্বাগতম${userName ? `, ${userName}` : ""}! আপনার বায়ার বিনিয়োগ পোর্টফোলিও`,
@@ -432,7 +432,7 @@ export default function DashboardPage() {
                 </span>
               </h2>
 
-              <p className="mt-1 max-w-2xl text-xs sm:text-sm text-slate-500">
+              <p className="mt-0.5 max-w-2xl text-[11px] sm:text-xs text-slate-500">
                 {isBuyer
                   ? t({
                       bn: "আপনার অর্জিত শেয়ার, বিনিয়োগকৃত প্রজেক্ট ও সম্ভাব্য রিটার্নের হালনাগাদ তথ্য এখানে প্রদর্শিত হচ্ছে।",
@@ -445,13 +445,13 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-3 w-3" />
                 {t({ bn: "এক্সপোর্ট", en: "Export" })}
               </button>
 
@@ -459,15 +459,15 @@ export default function DashboardPage() {
                 <>
                   <Link
                     href="/dashboard/shares"
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
                   >
                     {t({ bn: "আমার শেয়ার", en: "My Shares" })}
                   </Link>
                   <Link
                     href="/projects"
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-sky-500/20 transition hover:scale-[1.02]"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm shadow-sky-500/20 transition hover:scale-[1.02]"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-3 w-3" />
                     {t({ bn: "নতুন প্রজেক্ট খুঁজুন", en: "Explore Projects" })}
                   </Link>
                 </>
@@ -475,15 +475,15 @@ export default function DashboardPage() {
                 <>
                   <Link
                     href="/dashboard/project/share-project/assign-share"
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
                   >
                     {t({ bn: "শেয়ার বরাদ্দ", en: "Assign Share" })}
                   </Link>
                   <Link
                     href="/projects/create"
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-emerald-500/20 transition hover:scale-[1.02]"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm shadow-emerald-500/20 transition hover:scale-[1.02]"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-3 w-3" />
                     {t({ bn: "নতুন প্রজেক্ট তৈরি", en: "Create Project" })}
                   </Link>
                 </>
@@ -493,36 +493,36 @@ export default function DashboardPage() {
         </motion.div>
 
         {/* 4 Summary Counter Cards */}
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           {kpis.map((k, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.04 * i }}
-              className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs min-w-0 transition duration-200 hover:shadow-md"
+              className="rounded-xl border border-slate-200/80 bg-white p-3 shadow-xs min-w-0 transition duration-200 hover:shadow-md"
             >
               <div className="flex items-start justify-between">
-                <span className="grid h-9 w-9 place-items-center rounded-xl" style={{ background: `${k.color}14`, color: k.color }}>
-                  <k.icon className="h-4 w-4" />
+                <span className="grid h-7 w-7 place-items-center rounded-lg" style={{ background: `${k.color}14`, color: k.color }}>
+                  <k.icon className="h-3.5 w-3.5" />
                 </span>
-                <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold ${k.delta >= 0 === k.good ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
-                  {k.delta >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                <span className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${k.delta >= 0 === k.good ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
+                  {k.delta >= 0 ? <ArrowUpRight className="h-2.5 w-2.5" /> : <ArrowDownRight className="h-2.5 w-2.5" />}
                   {num(Math.abs(k.delta), { maximumFractionDigits: 1 })}%
                 </span>
               </div>
-              <p className="mt-3 text-xs font-medium text-slate-500 truncate">{t(k.label)}</p>
+              <p className="mt-2 text-[11px] font-medium text-slate-500 truncate">{t(k.label)}</p>
               <div className="mt-0.5 flex items-end justify-between">
-                <p className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">{k.node}</p>
-                <Sparkline values={k.spark} color={k.color} width={80} height={28} />
+                <p className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">{k.node}</p>
+                <Sparkline values={k.spark} color={k.color} width={64} height={22} />
               </div>
             </motion.div>
           ))}
         </div>
       </div>
 
-      {/* ══════════════ GRAPHS, CHARTS, AND LIST DATA ══════════════ */}
-      <div className="space-y-6">
+      {/* ══════════════ GRAPHS, CHARTS, AND LIST DATA (Scrollable) ══════════════ */}
+      <div className="flex-1 min-h-0 lg:overflow-y-auto space-y-6 pr-1 pb-6">
         {/* Growth + Allocation */}
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <section className={card}>
