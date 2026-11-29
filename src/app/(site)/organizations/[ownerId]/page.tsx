@@ -146,10 +146,18 @@ export default function OrganizationChannelPage() {
 
         {/* YouTube-Style Channel Header */}
         <div className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
-          <div
-            className="h-44 sm:h-56 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-900 bg-cover bg-center"
-            style={channel.coverUrl ? { backgroundImage: `url(${channel.coverUrl})` } : undefined}
-          />
+          <div className="relative h-44 sm:h-56 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-900">
+            {channel.coverUrl && (
+              <img
+                src={channel.coverUrl}
+                alt={`${channel.organizationName} cover`}
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
+                className="h-full w-full object-cover"
+              />
+            )}
+          </div>
 
           <div className="px-6 pb-6 sm:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">

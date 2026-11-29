@@ -1,6 +1,13 @@
 import api from "@/lib/api";
 
 const ROOT = "/realbizpro/api/v1/share-project";
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5002").replace(/\/+$/, "");
+
+export function resolveBackendAssetUrl(url?: string | null): string {
+  if (!url) return "";
+  if (url.startsWith("/realbizpro/")) return `${API_BASE}${url}`;
+  return url;
+}
 
 export type ShareApiProject = {
   uuid: string;
@@ -646,13 +653,31 @@ export interface UserNotificationItem {
 }
 
 export async function getPublicTopOrganizations() {
-  return cachedGet<TopOrganizationSummary[]>(`${ROOT}/public/organizations`, 30000);
+  const rows = await cachedGet<TopOrganizationSummary[]>(`${ROOT}/public/organizations`, 30000);
+  return Array.isArray(rows)
+    ? rows.map((org) => ({
+        ...org,
+        logoUrl: resolveBackendAssetUrl(org.logoUrl),
+        coverUrl: resolveBackendAssetUrl(org.coverUrl),
+      }))
+    : [];
 }
 
 export async function getPublicOrganizationChannel(ownerId: number | string, viewerUserId?: number) {
   const qs = viewerUserId ? `?viewerUserId=${viewerUserId}` : "";
   const res = await api.get(`${ROOT}/public/organizations/${encodeURIComponent(String(ownerId))}${qs}`);
-  return unwrap<OrganizationChannelData>(res.data);
+  const data = unwrap<OrganizationChannelData>(res.data);
+  return {
+    ...data,
+    logoUrl: resolveBackendAssetUrl(data.logoUrl),
+    coverUrl: resolveBackendAssetUrl(data.coverUrl),
+    projects: Array.isArray(data.projects)
+      ? data.projects.map((p) => ({
+          ...p,
+          thumbnailUrl: resolveBackendAssetUrl(p.thumbnailUrl),
+        }))
+      : [],
+  };
 }
 
 export async function toggleOrganizationFollow(ownerId: number | string) {
