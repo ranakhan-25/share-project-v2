@@ -468,11 +468,16 @@ export default function ProjectsPage() {
 
           {/* Business Category Cards */}
           {(categoryMetaList.length > 0 || categories.length > 1) && (
-            <div className="mt-6">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-slate-800">
-                  {t({ bn: "বিজনেস ক্যাটাগরি অনুযায়ী দেখুন", en: "Business Category Wise Projects" })}
-                </h3>
+            <div className="mt-6 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5">
+              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                    {t({ bn: "ক্যাটাগরি", en: "Categories" })}
+                  </span>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {t({ bn: "বিজনেস ক্যাটাগরি অনুযায়ী দেখুন", en: "Business Category Wise Projects" })}
+                  </h3>
+                </div>
                 <a
                   href="#top-organizations"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
@@ -526,7 +531,23 @@ export default function ProjectsPage() {
             </div>
           )}
 
-          <div className="mt-6 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+          {/* All Projects Section Heading & Grid */}
+          <div className="mt-8 border-t border-slate-200 pt-7">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex items-center rounded-full bg-sky-100/80 px-2.5 py-0.5 text-[11px] font-bold text-sky-800">
+                  {t({ bn: "প্রজেক্ট", en: "Projects" })}
+                </span>
+                <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+                  {t({ bn: "সকল প্রজেক্টসমূহ", en: "All Projects" })}
+                </h2>
+              </div>
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+                {num(filtered.length)} {t({ bn: "টি প্রজেক্ট", en: "Projects" })}
+              </span>
+            </div>
+
+            <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
             {loading && ownerPublished.length === 0 ? (
               Array.from({ length: 6 }).map((_, idx) => (
                 <div
@@ -695,6 +716,7 @@ export default function ProjectsPage() {
                   </article>
                 );
               })}
+            </div>
           </div>
           {!loading && totalPages > 1 && (
             <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 sm:flex-row">
