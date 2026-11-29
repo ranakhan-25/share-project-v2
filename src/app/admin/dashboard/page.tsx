@@ -1165,7 +1165,11 @@ export default function ShareProjectAdminDashboardPage() {
             </div>
 
             {/* Content Area */}
-            <main className="flex-1 lg:overflow-y-auto p-4 sm:p-6 lg:p-8">
+            <main
+              className={`flex-1 min-h-0 p-4 sm:p-6 lg:p-8 ${
+                activeMenu === "dashboard" ? "lg:overflow-hidden" : "lg:overflow-y-auto"
+              }`}
+            >
               {error && (
                 <div className="mb-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-700">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -1178,7 +1182,7 @@ export default function ShareProjectAdminDashboardPage() {
 
               {/* VIEW: DASHBOARD OVERVIEW */}
               {activeMenu === "dashboard" && (
-                <div className="flex h-[calc(100vh-8.5rem)] flex-col gap-5">
+                <div className="flex lg:h-full flex-col gap-5">
                   <div className="shrink-0 space-y-4">
                     <div>
                       <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
