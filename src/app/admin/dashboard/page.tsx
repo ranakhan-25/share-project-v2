@@ -287,6 +287,8 @@ export default function ShareProjectAdminDashboardPage() {
     sellerPhone: "",
     website: "",
     facebookPage: "",
+    orgLogoUrl: "",
+    orgCoverUrl: "",
   });
 
   // Project details inside dashboard
@@ -707,9 +709,17 @@ export default function ShareProjectAdminDashboardPage() {
     if (!userForm.name.trim()) return toast.error("Name is required");
     try {
       if (userModal.item?.uuid) {
-        const updatePayload: { name?: string; phone?: string; password?: string } = {
+        const updatePayload: {
+          name?: string;
+          phone?: string;
+          password?: string;
+          orgLogoUrl?: string;
+          orgCoverUrl?: string;
+        } = {
           name: userForm.name.trim(),
           phone: userForm.phone.trim(),
+          orgLogoUrl: userForm.orgLogoUrl.trim(),
+          orgCoverUrl: userForm.orgCoverUrl.trim(),
         };
         if (userForm.password.length >= 8) updatePayload.password = userForm.password;
         await updateShareUser(userModal.item.uuid, updatePayload);
@@ -2027,6 +2037,8 @@ export default function ShareProjectAdminDashboardPage() {
                             sellerPhone: "",
                             website: "",
                             facebookPage: "",
+                            orgLogoUrl: "",
+                            orgCoverUrl: "",
                           });
                           setUserModal({ open: true, item: null });
                         }}
@@ -2143,6 +2155,8 @@ export default function ShareProjectAdminDashboardPage() {
                                               email: String(u.email || ""),
                                               phone: String(u.phone || u.mobileNo || ""),
                                               password: "",
+                                              orgLogoUrl: String(u.orgLogoUrl || ""),
+                                              orgCoverUrl: String(u.orgCoverUrl || ""),
                                             }));
                                             setUserModal({ open: true, item: u });
                                           },
@@ -2902,6 +2916,80 @@ export default function ShareProjectAdminDashboardPage() {
                     placeholder="Min 8 characters"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
                   />
+                </div>
+              )}
+
+              {userModal.item && (
+                <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-4 space-y-3 mt-2">
+                  <p className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+                    Organization Channel Branding (Cover Banner &amp; Logo)
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Cover Banner Image (URL or Upload)
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.orgCoverUrl}
+                        onChange={(e) => setUserForm({ ...userForm, orgCoverUrl: e.target.value })}
+                        placeholder="https://... or upload image"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () =>
+                            setUserForm((prev) => ({ ...prev, orgCoverUrl: String(reader.result || "") }));
+                          reader.readAsDataURL(file);
+                        }}
+                        className="mt-1.5 block w-full text-[11px] text-slate-500 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-2.5 file:py-1 file:text-[11px] file:font-semibold file:text-emerald-700 hover:file:bg-emerald-200"
+                      />
+                      {userForm.orgCoverUrl && (
+                        <img
+                          src={userForm.orgCoverUrl}
+                          alt="Cover preview"
+                          className="mt-2 h-16 w-full rounded-lg border border-slate-200 object-cover"
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Organization Logo (URL or Upload)
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.orgLogoUrl}
+                        onChange={(e) => setUserForm({ ...userForm, orgLogoUrl: e.target.value })}
+                        placeholder="/image/logo.jpeg or upload"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () =>
+                            setUserForm((prev) => ({ ...prev, orgLogoUrl: String(reader.result || "") }));
+                          reader.readAsDataURL(file);
+                        }}
+                        className="mt-1.5 block w-full text-[11px] text-slate-500 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-2.5 file:py-1 file:text-[11px] file:font-semibold file:text-emerald-700 hover:file:bg-emerald-200"
+                      />
+                      {userForm.orgLogoUrl && (
+                        <img
+                          src={userForm.orgLogoUrl}
+                          alt="Logo preview"
+                          className="mt-2 h-14 w-14 rounded-full border border-slate-200 bg-white object-cover"
+                        />
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
 

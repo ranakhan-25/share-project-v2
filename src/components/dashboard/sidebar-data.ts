@@ -50,6 +50,7 @@ export const sidebarMenu: MenuGroup[] = [
         children: [
           { label: { bn: "সেলার ওভারভিউ", en: "Seller Overview" }, href: "/dashboard/owner" },
           { label: { bn: "ইন্টারেস্টেড লিডস", en: "Interested Leads" }, href: "/dashboard/owner/leads" },
+          { label: { bn: "প্রোফাইল ও চ্যানেল", en: "Profile & Channel" }, href: "/dashboard/owner/profile" },
         ],
       },
       {

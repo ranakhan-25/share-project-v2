@@ -408,7 +408,10 @@ export async function createShareUser(data: Record<string, unknown>) {
   });
 }
 
-export async function updateShareUser(uuid: string, data: { name?: string; phone?: string; password?: string }) {
+export async function updateShareUser(
+  uuid: string,
+  data: { name?: string; phone?: string; password?: string; orgLogoUrl?: string; orgCoverUrl?: string }
+) {
   return request(`/share-user/${encodeURIComponent(uuid)}/admin-update`, {
     method: "PATCH",
     body: data,

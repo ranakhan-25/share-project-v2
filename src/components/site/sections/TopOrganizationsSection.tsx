@@ -78,7 +78,7 @@ export function TopOrganizationsSection() {
                 </div>
 
                 <div className="px-4 pb-4">
-                  <div className="-mt-8 mb-2.5 flex items-end justify-between">
+                  <div className="relative z-10 -mt-8 mb-2.5 flex items-end justify-between">
                     <img
                       src={org.logoUrl || "/image/logo.jpeg"}
                       alt={org.organizationName}
