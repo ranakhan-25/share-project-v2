@@ -30,6 +30,7 @@ import {
 } from "@/lib/admin-auth/adminAuthStorage";
 import { Navbar } from "@/components/site/Navbar";
 import { ProjectDetailContent } from "@/components/admin/ProjectDetailContent";
+import { useLang } from "@/lib/i18n";
 
 export default function AdminProjectDetailsPage({
   params,
@@ -37,6 +38,7 @@ export default function AdminProjectDetailsPage({
   params: Promise<{ uuid: string }>;
 }) {
   const router = useRouter();
+  const { t } = useLang();
   const resolvedParams = use(params);
   const uuid = resolvedParams?.uuid;
 
@@ -84,11 +86,11 @@ export default function AdminProjectDetailsPage({
   };
 
   const sidebarItems = [
-    { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/admin/dashboard" },
-    { key: "projects", label: "All Project", icon: Building2, href: "/admin/dashboard" },
-    { key: "investments", label: "Investments", icon: Landmark, href: "/admin/dashboard" },
-    { key: "users", label: "Share User", icon: Users, href: "/admin/dashboard" },
-    { key: "categories", label: "Category", icon: FolderClosed, href: "/admin/dashboard" },
+    { key: "dashboard", label: t({ bn: "ড্যাশবোর্ড", en: "Dashboard" }), icon: LayoutDashboard, href: "/admin/dashboard" },
+    { key: "projects", label: t({ bn: "সব প্রজেক্ট", en: "All Project" }), icon: Building2, href: "/admin/dashboard" },
+    { key: "investments", label: t({ bn: "ইনভেস্টমেন্ট", en: "Investments" }), icon: Landmark, href: "/admin/dashboard" },
+    { key: "users", label: t({ bn: "শেয়ার ইউজার", en: "Share User" }), icon: Users, href: "/admin/dashboard" },
+    { key: "categories", label: t({ bn: "ক্যাটাগরি", en: "Category" }), icon: FolderClosed, href: "/admin/dashboard" },
   ];
 
   return (
@@ -120,8 +122,12 @@ export default function AdminProjectDetailsPage({
                   <ShieldCheck className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold leading-tight truncate text-slate-900">Admin Console</p>
-                  <p className="text-[10px] font-semibold text-emerald-700 leading-tight truncate">Share Project Core</p>
+                  <p className="text-xs font-bold leading-tight truncate text-slate-900">
+                    {t({ bn: "এডমিন কনসোল", en: "Admin Console" })}
+                  </p>
+                  <p className="text-[10px] font-semibold text-emerald-700 leading-tight truncate">
+                    {t({ bn: "শেয়ার প্রজেক্ট কোর", en: "Share Project Core" })}
+                  </p>
                 </div>
               </div>
             </div>

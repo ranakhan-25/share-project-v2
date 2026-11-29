@@ -990,13 +990,13 @@ export default function ShareProjectAdminDashboardPage() {
     icon: any;
     count?: number;
   }> = [
-    { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { key: "projects", label: "All Project", icon: Building2, count: projects.length },
-    { key: "investments", label: "Investments", icon: Landmark, count: investments.length },
-    { key: "analytics", label: "Views & Favorites", icon: Heart, count: viewLogs.length },
-    { key: "users", label: "Share User", icon: Users, count: users.length },
-    { key: "categories", label: "Category", icon: FolderClosed, count: categories.length },
-    { key: "settings", label: "Settings", icon: Settings },
+    { key: "dashboard", label: t({ bn: "ড্যাশবোর্ড", en: "Dashboard" }), icon: LayoutDashboard },
+    { key: "projects", label: t({ bn: "সব প্রজেক্ট", en: "All Project" }), icon: Building2, count: projects.length },
+    { key: "investments", label: t({ bn: "ইনভেস্টমেন্ট", en: "Investments" }), icon: Landmark, count: investments.length },
+    { key: "analytics", label: t({ bn: "ভিউ ও ফেভারিট", en: "Views & Favorites" }), icon: Heart, count: viewLogs.length },
+    { key: "users", label: t({ bn: "শেয়ার ইউজার", en: "Share User" }), icon: Users, count: users.length },
+    { key: "categories", label: t({ bn: "ক্যাটাগরি", en: "Category" }), icon: FolderClosed, count: categories.length },
+    { key: "settings", label: t({ bn: "সেটিংস", en: "Settings" }), icon: Settings },
   ];
 
   // Filtering tabs inside "All Project" page for all the sub-statuses from the user's screenshot
@@ -1040,8 +1040,12 @@ export default function ShareProjectAdminDashboardPage() {
                   <ShieldCheck className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold leading-tight truncate text-slate-900">Admin Console</p>
-                  <p className="text-[10px] font-semibold text-emerald-700 leading-tight truncate">Share Project Core</p>
+                  <p className="text-xs font-bold leading-tight truncate text-slate-900">
+                    {t({ bn: "এডমিন কনসোল", en: "Admin Console" })}
+                  </p>
+                  <p className="text-[10px] font-semibold text-emerald-700 leading-tight truncate">
+                    {t({ bn: "শেয়ার প্রজেক্ট কোর", en: "Share Project Core" })}
+                  </p>
                 </div>
               </div>
             </div>
