@@ -41,6 +41,7 @@ import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import { ProjectSubmissionForm, stripLegacyEntityBlock } from "@/components/projects/ProjectSubmissionForm";
 import { TopScrollContainer } from "@/components/ui/TopScrollContainer";
+import { ActionDropdown } from "@/components/ui/ActionDropdown";
 import { showAlert } from "@/lib/swal";
 import {
   statusLabel,
@@ -1824,74 +1825,74 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                         <StatusBadge status={project.status} />
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Link
-                            href={`/dashboard/owner/projects/${project.id}`}
-                            className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 transition-colors"
-                            title="View Project"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Link>
-                          {(project.status === "draft" || project.status === "pending" || project.status === "rejected" || project.status === "unpublished") && (
-                            <Link
-                              href={`/dashboard/owner/projects/${project.id}/edit`}
-                              className="rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 transition-colors"
-                              title="Edit Project"
-                            >
-                              <Edit3 className="h-4 w-4" />
-                            </Link>
-                          )}
-                          {project.status === "draft" && (
-                            <button
-                              type="button"
-                              onClick={() => changeStatus(project, "pending")}
-                              className="rounded-lg p-1.5 text-emerald-600 hover:bg-emerald-50 transition-colors"
-                              title="Submit for Approval"
-                            >
-                              <Send className="h-4 w-4" />
-                            </button>
-                          )}
-                          {project.status === "rejected" && (
-                            <button
-                              type="button"
-                              onClick={() => changeStatus(project, "pending")}
-                              className="rounded-lg p-1.5 text-amber-600 hover:bg-amber-50 transition-colors"
-                              title="Resubmit for Approval"
-                            >
-                              <Send className="h-4 w-4" />
-                            </button>
-                          )}
-                          {(project.status === "approved" || project.status === "unpublished") && (
-                            <button
-                              type="button"
-                              onClick={() => handlePublishRequest(project)}
-                              className="rounded-lg p-1.5 text-purple-600 hover:bg-purple-50 transition-colors"
-                              title="Publish Request (পাবলিশ রিকোয়েস্ট পাঠান)"
-                            >
-                              <Globe className="h-4 w-4" />
-                            </button>
-                          )}
-                          {project.status === "published" && (
-                            <button
-                              type="button"
-                              onClick={() => handleUnpublish(project)}
-                              className="rounded-lg p-1.5 text-amber-600 hover:bg-amber-50 transition-colors"
-                              title="Unpublish (আনপাবলিশ করুন)"
-                            >
-                              <EyeOff className="h-4 w-4" />
-                            </button>
-                          )}
-                          {(project.status === "draft" || project.status === "pending" || project.status === "rejected" || project.status === "unpublished") && (
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(project)}
-                              className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 transition-colors"
-                              title="Delete Project"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
-                        </div>
+                        <ActionDropdown
+                          items={[
+                            {
+                              label: "View Details",
+                              href: `/dashboard/owner/projects/${project.id}`,
+                            },
+                            ...(project.status === "draft" ||
+                            project.status === "pending" ||
+                            project.status === "rejected" ||
+                            project.status === "unpublished"
+                              ? [
+                                  {
+                                    label: "Edit Project",
+                                    tone: "indigo" as const,
+                                    href: `/dashboard/owner/projects/${project.id}/edit`,
+                                  },
+                                ]
+                              : []),
+                            ...(project.status === "draft"
+                              ? [
+                                  {
+                                    label: "Submit for Approval",
+                                    tone: "emerald" as const,
+                                    onClick: () => changeStatus(project, "pending"),
+                                  },
+                                ]
+                              : []),
+                            ...(project.status === "rejected"
+                              ? [
+                                  {
+                                    label: "Resubmit Project",
+                                    tone: "amber" as const,
+                                    onClick: () => changeStatus(project, "pending"),
+                                  },
+                                ]
+                              : []),
+                            ...(project.status === "approved" || project.status === "unpublished"
+                              ? [
+                                  {
+                                    label: "Publish Request",
+                                    tone: "indigo" as const,
+                                    onClick: () => handlePublishRequest(project),
+                                  },
+                                ]
+                              : []),
+                            ...(project.status === "published"
+                              ? [
+                                  {
+                                    label: "Unpublish",
+                                    tone: "amber" as const,
+                                    onClick: () => handleUnpublish(project),
+                                  },
+                                ]
+                              : []),
+                            ...(project.status === "draft" ||
+                            project.status === "pending" ||
+                            project.status === "rejected" ||
+                            project.status === "unpublished"
+                              ? [
+                                  {
+                                    label: "Delete Project",
+                                    tone: "rose" as const,
+                                    onClick: () => handleDelete(project),
+                                  },
+                                ]
+                              : []),
+                          ]}
+                        />
                       </td>
                     </tr>
                   ))}

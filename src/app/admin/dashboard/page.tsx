@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { setShareUserLeadAccess } from "@/lib/share-project-api";
 import { TopScrollContainer } from "@/components/ui/TopScrollContainer";
+import { ActionDropdown, type ActionMenuItem } from "@/components/ui/ActionDropdown";
 import {
   AlertCircle,
   Building2,
@@ -1733,75 +1734,63 @@ export default function ShareProjectAdminDashboardPage() {
                                     )}
                                   </td>
                                   <td className="px-4 py-3.5 text-right">
-                                    <div className="flex items-center justify-end gap-1.5">
-                                      <button
-                                        type="button"
-                                        onClick={() => handleOpenProjectDetail(p.uuid)}
-                                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
-                                      >
-                                        Details
-                                      </button>
-
-                                      {st === "pending" && (
-                                        <>
-                                          <button
-                                            disabled={isActionLoading}
-                                            onClick={() => handleApproveProject(p.uuid)}
-                                            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-                                          >
-                                            Approve
-                                          </button>
-                                          <button
-                                            disabled={isActionLoading}
-                                            onClick={() => setRejectingProject(p)}
-                                            className="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
-                                          >
-                                            Reject
-                                          </button>
-                                        </>
-                                      )}
-
-                                      {["approved", "unpublished", "publish_requested"].includes(st) &&
-                                        projectStatusFilter !== "trash" && (
-                                          <button
-                                            disabled={isActionLoading}
-                                            onClick={() => handlePublishProject(p.uuid)}
-                                            className="rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
-                                          >
-                                            Publish
-                                          </button>
-                                        )}
-
-                                      {st === "published" && projectStatusFilter !== "trash" && (
-                                        <button
-                                          disabled={isActionLoading}
-                                          onClick={() => handleUnpublishProject(p.uuid)}
-                                          className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
-                                        >
-                                          Unpublish
-                                        </button>
-                                      )}
-
-                                      {projectStatusFilter === "trash" ? (
-                                        <button
-                                          disabled={isActionLoading}
-                                          onClick={() => handleRestoreProject(p.uuid)}
-                                          className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 flex items-center gap-1"
-                                        >
-                                          <RotateCcw className="h-3 w-3" />
-                                          Restore
-                                        </button>
-                                      ) : (
-                                        <button
-                                          disabled={isActionLoading}
-                                          onClick={() => handleDeleteProject(p.uuid)}
-                                          title="Move to trash"
-                                          className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                                        >
-                                          <Trash2 className="h-4 w-4" />
-                                        </button>
-                                      )}
-                                    </div>
+                                    <ActionDropdown
+                                      disabled={isActionLoading}
+                                      items={[
+                                        {
+                                          label: "Details",
+                                          onClick: () => handleOpenProjectDetail(p.uuid),
+                                        },
+                                        ...(st === "pending"
+                                          ? [
+                                              {
+                                                label: "Approve",
+                                                tone: "emerald" as const,
+                                                onClick: () => handleApproveProject(p.uuid),
+                                              },
+                                              {
+                                                label: "Reject",
+                                                tone: "rose" as const,
+                                                onClick: () => setRejectingProject(p),
+                                              },
+                                            ]
+                                          : []),
+                                        ...(["approved", "unpublished", "publish_requested"].includes(st) &&
+                                        projectStatusFilter !== "trash"
+                                          ? [
+                                              {
+                                                label: "Publish",
+                                                tone: "indigo" as const,
+                                                onClick: () => handlePublishProject(p.uuid),
+                                              },
+                                            ]
+                                          : []),
+                                        ...(st === "published" && projectStatusFilter !== "trash"
+                                          ? [
+                                              {
+                                                label: "Unpublish",
+                                                tone: "amber" as const,
+                                                onClick: () => handleUnpublishProject(p.uuid),
+                                              },
+                                            ]
+                                          : []),
+                                        ...(projectStatusFilter === "trash"
+                                          ? [
+                                              {
+                                                label: "Restore",
+                                                tone: "emerald" as const,
+                                                onClick: () => handleRestoreProject(p.uuid),
+                                              },
+                                            ]
+                                          : [
+                                              {
+                                                label: "Move to Trash",
+                                                tone: "rose" as const,
+                                                onClick: () => handleDeleteProject(p.uuid),
+                                              },
+                                            ]),
+                                      ]}
+                                    />
                                   </td>
                                 </tr>
                               );
@@ -1932,43 +1921,43 @@ export default function ShareProjectAdminDashboardPage() {
                                   )}
                                 </td>
                                 <td className="px-4 py-3.5 text-right">
-                                  <div className="flex items-center justify-end gap-1.5">
-                                    {!investmentTrashView ? (
-                                      <>
-                                        {String(inv.status).toLowerCase() !== "confirmed" && (
-                                          <button
-                                            onClick={() => handleApproveInvestment(inv.uuid)}
-                                            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
-                                          >
-                                            Approve
-                                          </button>
-                                        )}
-                                        {String(inv.status).toLowerCase() !== "cancelled" && (
-                                          <button
-                                            onClick={() => setRejectingInvestment(inv)}
-                                            className="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700"
-                                          >
-                                            Reject
-                                          </button>
-                                        )}
-                                        <button
-                                          onClick={() => handleDeleteInvestment(inv.uuid)}
-                                          title="Move to trash"
-                                          className="p-1 text-slate-400 hover:text-red-500"
-                                        >
-                                          <Trash2 className="h-4 w-4" />
-                                        </button>
-                                      </>
-                                    ) : (
-                                      <button
-                                        onClick={() => handleRestoreInvestment(inv.uuid)}
-                                        className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 flex items-center gap-1"
-                                      >
-                                        <RotateCcw className="h-3 w-3" />
-                                        Restore
-                                      </button>
-                                    )}
-                                  </div>
+                                  <ActionDropdown
+                                    items={
+                                      !investmentTrashView
+                                        ? [
+                                            ...(String(inv.status).toLowerCase() !== "confirmed"
+                                              ? [
+                                                  {
+                                                    label: "Approve",
+                                                    tone: "emerald" as const,
+                                                    onClick: () => handleApproveInvestment(inv.uuid),
+                                                  },
+                                                ]
+                                              : []),
+                                            ...(String(inv.status).toLowerCase() !== "cancelled"
+                                              ? [
+                                                  {
+                                                    label: "Reject",
+                                                    tone: "rose" as const,
+                                                    onClick: () => setRejectingInvestment(inv),
+                                                  },
+                                                ]
+                                              : []),
+                                            {
+                                              label: "Move to Trash",
+                                              tone: "rose" as const,
+                                              onClick: () => handleDeleteInvestment(inv.uuid),
+                                            },
+                                          ]
+                                        : [
+                                            {
+                                              label: "Restore",
+                                              tone: "emerald" as const,
+                                              onClick: () => handleRestoreInvestment(inv.uuid),
+                                            },
+                                          ]
+                                    }
+                                  />
                                 </td>
                               </tr>
                             ))
@@ -2125,43 +2114,34 @@ export default function ShareProjectAdminDashboardPage() {
                                     {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "-"}
                                   </td>
                                   <td className="px-4 py-3.5 text-right">
-                                    <div className="flex items-center justify-end gap-1.5">
-                                      <button
-                                        onClick={() => {
-                                          setUserForm((prev) => ({
-                                            ...prev,
-                                            name: String(u.name || ""),
-                                            email: String(u.email || ""),
-                                            phone: String(u.phone || u.mobileNo || ""),
-                                            password: "",
-                                          }));
-                                          setUserModal({ open: true, item: u });
-                                        }}
-                                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                                      >
-                                        Edit
-                                      </button>
-                                      <button
-                                        onClick={() => handleToggleBlockUser(u)}
-                                        disabled={actionLoadingUuid === u.uuid}
-                                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition disabled:opacity-50 ${
-                                          isBlocked
-                                            ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                                            : "bg-rose-50 text-rose-700 hover:bg-rose-100"
-                                        }`}
-                                      >
-                                        {isBlocked ? "Unblock" : "Block"}
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleDeleteUser(u)}
-                                        disabled={actionLoadingUuid === u.uuid}
-                                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition disabled:opacity-50"
-                                        title="Delete User (Soft Delete)"
-                                      >
-                                        <Trash2 className="h-4 w-4" />
-                                      </button>
-                                    </div>
+                                    <ActionDropdown
+                                      disabled={actionLoadingUuid === u.uuid}
+                                      items={[
+                                        {
+                                          label: "Edit",
+                                          onClick: () => {
+                                            setUserForm((prev) => ({
+                                              ...prev,
+                                              name: String(u.name || ""),
+                                              email: String(u.email || ""),
+                                              phone: String(u.phone || u.mobileNo || ""),
+                                              password: "",
+                                            }));
+                                            setUserModal({ open: true, item: u });
+                                          },
+                                        },
+                                        {
+                                          label: isBlocked ? "Unblock" : "Block",
+                                          tone: isBlocked ? "emerald" : "amber",
+                                          onClick: () => handleToggleBlockUser(u),
+                                        },
+                                        {
+                                          label: "Delete User",
+                                          tone: "rose",
+                                          onClick: () => handleDeleteUser(u),
+                                        },
+                                      ]}
+                                    />
                                   </td>
                                 </tr>
                               );
@@ -2239,23 +2219,22 @@ export default function ShareProjectAdminDashboardPage() {
                                   {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "-"}
                                 </td>
                                 <td className="px-4 py-3.5 text-right">
-                                  <div className="flex items-center justify-end gap-1.5">
-                                    <button
-                                      onClick={() => {
-                                        setCategoryForm({ name: String(c.name || ""), code: String(c.code || "") });
-                                        setCategoryModal({ open: true, item: c });
-                                      }}
-                                      className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                                    >
-                                      Edit
-                                    </button>
-                                    <button
-                                      onClick={() => handleDeleteCategory(c)}
-                                      className="rounded-lg p-1 text-slate-400 hover:text-red-500"
-                                    >
-                                      <Trash2 className="h-4 w-4" />
-                                    </button>
-                                  </div>
+                                  <ActionDropdown
+                                    items={[
+                                      {
+                                        label: "Edit",
+                                        onClick: () => {
+                                          setCategoryForm({ name: String(c.name || ""), code: String(c.code || "") });
+                                          setCategoryModal({ open: true, item: c });
+                                        },
+                                      },
+                                      {
+                                        label: "Delete",
+                                        tone: "rose",
+                                        onClick: () => handleDeleteCategory(c),
+                                      },
+                                    ]}
+                                  />
                                 </td>
                               </tr>
                             ))
