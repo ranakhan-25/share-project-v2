@@ -96,11 +96,11 @@ export function Footer() {
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Phone className="h-4 w-4 shrink-0 text-emerald-300" />
-                  <span dir="ltr">+880 1700-000000</span>
+                  <span dir="ltr">01897621295</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Mail className="h-4 w-4 shrink-0 text-emerald-300" />
-                  hello@shareproject.com
+                  malikana@gmail.com
                 </li>
               </ul>
             </div>
@@ -109,7 +109,7 @@ export function Footer() {
 
         <div className="mt-16 flex flex-col items-center justify-between gap-5 border-t border-slate-200 pt-7 text-xs text-slate-500 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} Share Project.{" "}
+            © {new Date().getFullYear()} {t({ bn: "মালিকানা।", en: "Malikana." })}{" "}
             {t({ bn: "সর্বস্বত্ব সংরক্ষিত।", en: "All rights reserved." })}
           </p>
           <div className="flex items-center gap-3">

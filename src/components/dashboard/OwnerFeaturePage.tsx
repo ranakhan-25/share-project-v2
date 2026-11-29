@@ -39,6 +39,9 @@ import {
 } from "lucide-react";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
+import { ProjectSubmissionForm, stripLegacyEntityBlock } from "@/components/projects/ProjectSubmissionForm";
+import { TopScrollContainer } from "@/components/ui/TopScrollContainer";
+import { ActionDropdown } from "@/components/ui/ActionDropdown";
 import { showAlert } from "@/lib/swal";
 import {
   statusLabel,
@@ -58,6 +61,7 @@ import {
   getOwnerProjectInvestors,
   getOwnerProjectInterestedLeads,
   getOwnerAllInterestedLeads,
+  getOwnerProjectByUuid,
   getShareUserProfile,
   updateShareUserProfile,
   type BuyerInterestedLead,
@@ -187,6 +191,18 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
   const [leadPage, setLeadPage] = useState(1);
   const [leadsPageSize, setLeadsPageSize] = useState(5);
   const [selectedBuyerLead, setSelectedBuyerLead] = useState<BuyerInterestedLead | null>(null);
+  const [ownerDetailAssets, setOwnerDetailAssets] = useState<{
+    images: any[];
+    documents: any[];
+    approxSizeSqFt?: number;
+    perSqFtRate?: number;
+    totalApproxCost?: number;
+  }>({ images: [], documents: [] });
+  const [sellerPreviewAsset, setSellerPreviewAsset] = useState<{
+    url: string;
+    title: string;
+    fileType?: string;
+  } | null>(null);
 
   const reloadProjects = async () => {
     const projectBody = await getOwnerProjects(undefined, 1, 100).catch(() => ({ data: [] }));
@@ -244,6 +260,18 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
           setInterestedLeads({ permitted: false, views: [], favorites: [] });
         })
         .finally(() => setLeadsLoading(false));
+
+      getOwnerProjectByUuid(projectId)
+        .then((proj: any) => {
+          setOwnerDetailAssets({
+            images: Array.isArray(proj?.images) ? proj.images : [],
+            documents: Array.isArray(proj?.documents) ? proj.documents : [],
+            approxSizeSqFt: Number(proj?.approxSizeSqFt || 0),
+            perSqFtRate: Number(proj?.perSqFtRate || 0),
+            totalApproxCost: Number(proj?.totalApproxCost || 0),
+          });
+        })
+        .catch(() => setOwnerDetailAssets({ images: [], documents: [] }));
     } else if (feature === "leads") {
       setAllLeadsLoading(true);
       getOwnerAllInterestedLeads()
@@ -561,21 +589,12 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
     );
   }
 
-  // Handle Create or Edit View
+  // Handle Create or Edit View (uses unified ProjectSubmissionForm with Individual/Community/Organization pattern)
   if (feature === "create" || feature === "edit") {
     return (
-      <ProjectForm
-        title={feature === "edit" ? "Edit Project" : "Create Project"}
-        subtitle={feature === "edit" ? "Update project details and resubmit if rejected." : "Add project information and save it as a draft or submit it for approval."}
-        form={form}
-        categories={categories}
-        saving={saving}
-        error={error}
-        message={message}
-        updateForm={updateForm}
-        onBack={() => window.history.back()}
-        onSave={() => void saveProject(false)}
-        onSubmit={() => void saveProject(true)}
+      <ProjectSubmissionForm
+        editProjectId={feature === "edit" ? projectId : undefined}
+        inDashboard
       />
     );
   }
@@ -611,7 +630,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                   <MapPin className="h-4 w-4 text-slate-400" />{project.location}
                 </p>
               </div>
-              {(project.status === "draft" || project.status === "rejected" || project.status === "unpublished") && (
+              {(project.status === "draft" || project.status === "pending" || project.status === "rejected" || project.status === "unpublished") && (
                 <Link href={`/dashboard/owner/projects/${project.id}/edit`} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-all">
                   <Edit3 className="h-4 w-4" />Edit Project
                 </Link>
@@ -623,13 +642,24 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                 <p className="mt-1 text-xs text-rose-600">{project.rejectionReason}</p>
               </div>
             )}
-            <p className="mt-5 text-xs leading-relaxed text-slate-600">{project.description}</p>
+            <p className="mt-5 text-xs leading-relaxed text-slate-600 whitespace-pre-line">
+              {stripLegacyEntityBlock(project.description)}
+            </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ["Total Investment", `৳${project.totalInvestmentAmount.toLocaleString()}`],
                 ["Total Shares", project.totalShares.toLocaleString()],
                 ["Price / Share", `৳${project.pricePerShare.toLocaleString()}`],
                 ["Annual Return", `${project.expectedAnnualReturn}%`],
+                ...(ownerDetailAssets.approxSizeSqFt
+                  ? [["Approx. Size / Share", `${ownerDetailAssets.approxSizeSqFt.toLocaleString()} sq.ft`]]
+                  : []),
+                ...(ownerDetailAssets.perSqFtRate
+                  ? [["Construction Cost / Sq.Ft", `৳${ownerDetailAssets.perSqFtRate.toLocaleString()}`]]
+                  : []),
+                ...(ownerDetailAssets.totalApproxCost
+                  ? [["Approx. Cost / Share", `৳${ownerDetailAssets.totalApproxCost.toLocaleString()}`]]
+                  : []),
               ].map(([label, value]) => (
                 <div key={label} className="rounded-xl border border-slate-100 bg-slate-50/50 p-4">
                   <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{label}</p>
@@ -637,6 +667,128 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                 </div>
               ))}
             </div>
+
+            {/* Seller Uploaded Images & Documents with Preview */}
+            {(ownerDetailAssets.images.length > 0 || ownerDetailAssets.documents.length > 0) && (
+              <div className="mt-8 border-t border-slate-100 pt-6 space-y-6">
+                {ownerDetailAssets.images.length > 0 && (
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                      <ImageIcon className="h-4 w-4 text-emerald-600" />
+                      আপলোডকৃত প্রজেক্ট ছবি (Uploaded Images)
+                    </h2>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {ownerDetailAssets.images.map((img: any, idx: number) => (
+                        <button
+                          key={`seller-img-${idx}`}
+                          type="button"
+                          onClick={() =>
+                            setSellerPreviewAsset({
+                              url: img.url,
+                              title: img.altText || img.title || `Project Image ${idx + 1}`,
+                              fileType: "image",
+                            })
+                          }
+                          className="group relative h-28 overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+                        >
+                          <img
+                            src={img.url}
+                            alt={img.altText || `Image ${idx + 1}`}
+                            className="h-full w-full object-cover transition group-hover:scale-105"
+                          />
+                          <span className="absolute bottom-1.5 right-1.5 rounded-lg bg-slate-900/75 px-2 py-0.5 text-[10px] font-semibold text-white">
+                            Preview
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {ownerDetailAssets.documents.length > 0 && (
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                      <FileText className="h-4 w-4 text-emerald-600" />
+                      আপলোডকৃত ডকুমেন্টস (Uploaded Documents)
+                    </h2>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {ownerDetailAssets.documents.map((doc: any, idx: number) => (
+                        <div
+                          key={`seller-doc-${idx}`}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3"
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <FileText className="h-4 w-4 shrink-0 text-emerald-600" />
+                            <span className="truncate text-xs font-semibold text-slate-800">
+                              {doc.title || `Document ${idx + 1}`}
+                            </span>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSellerPreviewAsset({
+                                  url: doc.url,
+                                  title: doc.title || `Document ${idx + 1}`,
+                                  fileType: doc.fileType,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                            >
+                              <Eye className="h-3 w-3" />
+                              Preview
+                            </button>
+                            <a
+                              href={doc.url}
+                              download={doc.title || `document-${idx + 1}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                            >
+                              Download
+                            </a>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {sellerPreviewAsset && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-xs">
+                <div className="max-h-[92vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+                  <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+                    <h3 className="truncate text-sm font-bold text-slate-900">{sellerPreviewAsset.title}</h3>
+                    <button
+                      type="button"
+                      onClick={() => setSellerPreviewAsset(null)}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+                  <div className="bg-slate-50 p-4">
+                    {sellerPreviewAsset.fileType === "image" ||
+                    sellerPreviewAsset.url.startsWith("data:image/") ||
+                    /\.(jpe?g|png|jfif|webp)(\?|#|$)/i.test(sellerPreviewAsset.url) ? (
+                      <img
+                        src={sellerPreviewAsset.url}
+                        alt={sellerPreviewAsset.title}
+                        className="mx-auto max-h-[72vh] w-auto rounded-xl object-contain"
+                      />
+                    ) : (
+                      <iframe
+                        src={sellerPreviewAsset.url}
+                        title={sellerPreviewAsset.title}
+                        className="h-[72vh] w-full rounded-xl border border-slate-200 bg-white"
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {project.status === "draft" && (
                 <button
@@ -717,7 +869,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                   এখনও কোনো বায়ারের অনুমোদিত ইনভেস্টমেন্ট নেই। বায়াররা ইনভেস্ট রিকোয়েস্ট পাঠালে এবং এডমিন অনুমোদন দিলে এখানে তাদের তথ্য দেখা যাবে।
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <TopScrollContainer className="rounded-xl border border-slate-200">
                   <table className="w-full text-left text-xs whitespace-nowrap">
                     <thead className="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
                       <tr>
@@ -771,7 +923,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                       })}
                     </tbody>
                   </table>
-                </div>
+                </TopScrollContainer>
               )}
             </div>
 
@@ -813,7 +965,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                       এখনও কোনো বায়ার প্রজেক্ট ডিটেইলস ভিউ করেনি।
                     </div>
                   ) : (
-                    <div className="overflow-x-auto rounded-xl border border-slate-200">
+                    <TopScrollContainer className="rounded-xl border border-slate-200">
                       <table className="w-full text-left text-xs whitespace-nowrap">
                         <thead className="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
                           <tr>
@@ -865,7 +1017,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                           ))}
                         </tbody>
                       </table>
-                    </div>
+                    </TopScrollContainer>
                   )}
 
                   {/* Favorites List */}
@@ -1023,7 +1175,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <TopScrollContainer>
                 <table className="w-full min-w-[780px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -1205,7 +1357,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                     </button>
                   </div>
                 </div>
-              </div>
+              </TopScrollContainer>
             )}
           </div>
         </div>
@@ -1612,7 +1764,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
             </div>
           ) : viewMode === "table" ? (
             /* Modern Table View */
-            <div className="overflow-x-auto">
+            <TopScrollContainer>
               <table className="w-full text-xs text-left whitespace-nowrap">
                 <thead className="bg-gradient-to-r from-indigo-600 via-indigo-600 to-purple-600 text-white font-bold uppercase tracking-wider">
                   <tr>
@@ -1673,80 +1825,80 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                         <StatusBadge status={project.status} />
                       </td>
                       <td className="px-4 py-3 text-center">
-                        <div className="inline-flex items-center gap-1.5">
-                          <Link
-                            href={`/dashboard/owner/projects/${project.id}`}
-                            className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 transition-colors"
-                            title="View Project"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Link>
-                          {(project.status === "draft" || project.status === "rejected" || project.status === "unpublished") && (
-                            <Link
-                              href={`/dashboard/owner/projects/${project.id}/edit`}
-                              className="rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 transition-colors"
-                              title="Edit Project"
-                            >
-                              <Edit3 className="h-4 w-4" />
-                            </Link>
-                          )}
-                          {project.status === "draft" && (
-                            <button
-                              type="button"
-                              onClick={() => changeStatus(project, "pending")}
-                              className="rounded-lg p-1.5 text-emerald-600 hover:bg-emerald-50 transition-colors"
-                              title="Submit for Approval"
-                            >
-                              <Send className="h-4 w-4" />
-                            </button>
-                          )}
-                          {project.status === "rejected" && (
-                            <button
-                              type="button"
-                              onClick={() => changeStatus(project, "pending")}
-                              className="rounded-lg p-1.5 text-amber-600 hover:bg-amber-50 transition-colors"
-                              title="Resubmit for Approval"
-                            >
-                              <Send className="h-4 w-4" />
-                            </button>
-                          )}
-                          {(project.status === "approved" || project.status === "unpublished") && (
-                            <button
-                              type="button"
-                              onClick={() => handlePublishRequest(project)}
-                              className="rounded-lg p-1.5 text-purple-600 hover:bg-purple-50 transition-colors"
-                              title="Publish Request (পাবলিশ রিকোয়েস্ট পাঠান)"
-                            >
-                              <Globe className="h-4 w-4" />
-                            </button>
-                          )}
-                          {project.status === "published" && (
-                            <button
-                              type="button"
-                              onClick={() => handleUnpublish(project)}
-                              className="rounded-lg p-1.5 text-amber-600 hover:bg-amber-50 transition-colors"
-                              title="Unpublish (আনপাবলিশ করুন)"
-                            >
-                              <EyeOff className="h-4 w-4" />
-                            </button>
-                          )}
-                          {(project.status === "draft" || project.status === "pending" || project.status === "rejected" || project.status === "unpublished") && (
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(project)}
-                              className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 transition-colors"
-                              title="Delete Project"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
-                        </div>
+                        <ActionDropdown
+                          items={[
+                            {
+                              label: "View Details",
+                              href: `/dashboard/owner/projects/${project.id}`,
+                            },
+                            ...(project.status === "draft" ||
+                            project.status === "pending" ||
+                            project.status === "rejected" ||
+                            project.status === "unpublished"
+                              ? [
+                                  {
+                                    label: "Edit Project",
+                                    tone: "indigo" as const,
+                                    href: `/dashboard/owner/projects/${project.id}/edit`,
+                                  },
+                                ]
+                              : []),
+                            ...(project.status === "draft"
+                              ? [
+                                  {
+                                    label: "Submit for Approval",
+                                    tone: "emerald" as const,
+                                    onClick: () => changeStatus(project, "pending"),
+                                  },
+                                ]
+                              : []),
+                            ...(project.status === "rejected"
+                              ? [
+                                  {
+                                    label: "Resubmit Project",
+                                    tone: "amber" as const,
+                                    onClick: () => changeStatus(project, "pending"),
+                                  },
+                                ]
+                              : []),
+                            ...(project.status === "approved" || project.status === "unpublished"
+                              ? [
+                                  {
+                                    label: "Publish Request",
+                                    tone: "indigo" as const,
+                                    onClick: () => handlePublishRequest(project),
+                                  },
+                                ]
+                              : []),
+                            ...(project.status === "published"
+                              ? [
+                                  {
+                                    label: "Unpublish",
+                                    tone: "amber" as const,
+                                    onClick: () => handleUnpublish(project),
+                                  },
+                                ]
+                              : []),
+                            ...(project.status === "draft" ||
+                            project.status === "pending" ||
+                            project.status === "rejected" ||
+                            project.status === "unpublished"
+                              ? [
+                                  {
+                                    label: "Delete Project",
+                                    tone: "rose" as const,
+                                    onClick: () => handleDelete(project),
+                                  },
+                                ]
+                              : []),
+                          ]}
+                        />
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TopScrollContainer>
           ) : (
             /* Modern Grid Cards View */
             <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -1802,7 +1954,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                         View Details <ChevronRight className="h-3 w-3" />
                       </Link>
                       <div className="flex items-center gap-1">
-                        {(project.status === "draft" || project.status === "rejected" || project.status === "unpublished") && (
+                        {(project.status === "draft" || project.status === "pending" || project.status === "rejected" || project.status === "unpublished") && (
                           <Link
                             href={`/dashboard/owner/projects/${project.id}/edit`}
                             className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100"
@@ -2045,34 +2197,78 @@ function ProjectForm({
 }
 
 function ProfileSettings() {
-  const [form, setForm] = useState({ name: "", email: "", phone: "", organization: "", bio: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    organization: "",
+    businessType: "Private Limited Company",
+    tradeLicense: "",
+    website: "",
+    facebookPage: "",
+    officeAddress: "",
+    orgLogoUrl: "/image/logo.jpeg",
+    orgCoverUrl: "",
+    bio: "",
+  });
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     void getShareUserProfile()
-      .then((profile) =>
+      .then((profile: any) => {
+        const p = (profile.profile as Record<string, any>) || {};
         setForm({
           name: String(profile.name || ""),
           email: String(profile.email || ""),
           phone: String(profile.phone || ""),
-          organization: "",
-          bio: "",
-        })
-      )
+          organization: String(p.companyName || ""),
+          businessType: String(p.businessType || "Private Limited Company"),
+          tradeLicense: String(p.tradeLicense || p.tradeLicenseNo || ""),
+          website: String(p.website || ""),
+          facebookPage: String(p.facebookPage || p.socialLink || ""),
+          officeAddress: String(p.officeAddress || ""),
+          orgLogoUrl: String(profile.orgLogoUrl || "/image/logo.jpeg"),
+          orgCoverUrl: String(profile.orgCoverUrl || ""),
+          bio: String(p.bio || ""),
+        });
+      })
       .catch((cause) => setError(cause instanceof Error ? cause.message : "Could not load profile."))
       .finally(() => setLoading(false));
   }, []);
+
+  const handleImageFile = (fieldKey: "orgLogoUrl" | "orgCoverUrl", file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setForm((prev) => ({ ...prev, [fieldKey]: String(reader.result || "") }));
+    };
+    reader.readAsDataURL(file);
+  };
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
     setSaved(false);
     try {
-      await updateShareUserProfile({ name: form.name.trim(), phone: form.phone.trim() });
+      await updateShareUserProfile({
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        orgLogoUrl: form.orgLogoUrl.trim() || "/image/logo.jpeg",
+        orgCoverUrl: form.orgCoverUrl.trim(),
+        profile: {
+          companyName: form.organization.trim(),
+          businessType: form.businessType.trim(),
+          tradeLicense: form.tradeLicense.trim(),
+          website: form.website.trim(),
+          facebookPage: form.facebookPage.trim(),
+          officeAddress: form.officeAddress.trim(),
+          bio: form.bio.trim(),
+        },
+      });
       setSaved(true);
-      toast.success("Profile saved successfully.");
+      toast.success("Profile & Organization channel branding saved successfully.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save profile.");
       toast.error("Could not save profile.");
@@ -2083,10 +2279,12 @@ function ProfileSettings() {
     "mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100";
 
   return (
-    <form onSubmit={save} className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-5">
+    <form onSubmit={save} className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6">
       <div>
-        <h2 className="text-base font-bold text-slate-900">Profile Settings</h2>
-        <p className="text-xs text-slate-500 mt-0.5">Manage your personal information and contact details</p>
+        <h2 className="text-base font-bold text-slate-900">Profile &amp; Organization Channel Settings</h2>
+        <p className="text-xs text-slate-500 mt-0.5">
+          Manage your personal info, Organization Cover Banner, Logo, Trade License, Website &amp; Social links
+        </p>
       </div>
 
       {saved && (
@@ -2100,29 +2298,133 @@ function ProfileSettings() {
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {[
-          ["name", "Full Name"],
-          ["email", "Email Address"],
-          ["phone", "Phone Number"],
-          ["organization", "Organization"],
-        ].map(([keyName, label]) => (
-          <label key={keyName}>
-            <span className="text-xs font-semibold text-slate-700">{label}</span>
+      {/* YouTube-style Cover & Logo Preview */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+        <div
+          className="relative h-36 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-800 bg-cover bg-center"
+          style={form.orgCoverUrl ? { backgroundImage: `url(${form.orgCoverUrl})` } : undefined}
+        >
+          <label className="absolute right-3 top-3 cursor-pointer rounded-xl bg-white/90 px-3 py-1.5 text-[11px] font-bold text-slate-800 shadow-xs hover:bg-white">
+            Upload Cover Banner
             <input
-              type={keyName === "email" ? "email" : "text"}
-              required={keyName !== "organization"}
-              readOnly={keyName === "email" || keyName === "organization"}
-              value={form[keyName as keyof typeof form]}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, [keyName]: event.target.value }))
-              }
-              className={`${field} ${
-                keyName === "email" || keyName === "organization" ? "bg-slate-100 text-slate-500 cursor-not-allowed" : ""
-              }`}
+              type="file"
+              accept="image/jpeg,image/png,image/jpg,.jfif,image/*"
+              className="hidden"
+              onChange={(e) => handleImageFile("orgCoverUrl", e.target.files?.[0])}
             />
           </label>
-        ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 bg-white">
+          <div className="flex items-center gap-3.5">
+            <img
+              src={form.orgLogoUrl || "/image/logo.jpeg"}
+              alt="Organization Logo"
+              className="-mt-10 h-16 w-16 rounded-full border-4 border-white bg-white object-cover shadow-md"
+            />
+            <div>
+              <p className="text-sm font-bold text-slate-900">{form.organization || form.name || "Your Organization"}</p>
+              <p className="text-xs text-slate-500">{form.businessType}</p>
+            </div>
+          </div>
+          <label className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+            Change Organization Logo
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/jpg,.jfif,image/*"
+              className="hidden"
+              onChange={(e) => handleImageFile("orgLogoUrl", e.target.files?.[0])}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Full Name</span>
+          <input
+            type="text"
+            required
+            value={form.name}
+            onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))}
+            className={field}
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Email Address</span>
+          <input
+            type="email"
+            readOnly
+            value={form.email}
+            className={`${field} bg-slate-100 text-slate-500 cursor-not-allowed`}
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Phone Number</span>
+          <input
+            type="text"
+            required
+            value={form.phone}
+            onChange={(e) => setForm((c) => ({ ...c, phone: e.target.value }))}
+            className={field}
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Organization Name</span>
+          <input
+            type="text"
+            value={form.organization}
+            onChange={(e) => setForm((c) => ({ ...c, organization: e.target.value }))}
+            className={field}
+            placeholder="Company / Organization Name"
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Business Type</span>
+          <input
+            type="text"
+            value={form.businessType}
+            onChange={(e) => setForm((c) => ({ ...c, businessType: e.target.value }))}
+            className={field}
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Trade License No</span>
+          <input
+            type="text"
+            value={form.tradeLicense}
+            onChange={(e) => setForm((c) => ({ ...c, tradeLicense: e.target.value }))}
+            className={field}
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Website URL</span>
+          <input
+            type="text"
+            value={form.website}
+            onChange={(e) => setForm((c) => ({ ...c, website: e.target.value }))}
+            className={field}
+            placeholder="https://..."
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Social / Facebook Link</span>
+          <input
+            type="text"
+            value={form.facebookPage}
+            onChange={(e) => setForm((c) => ({ ...c, facebookPage: e.target.value }))}
+            className={field}
+            placeholder="https://facebook.com/..."
+          />
+        </label>
+        <label className="md:col-span-2">
+          <span className="text-xs font-semibold text-slate-700">Office Address</span>
+          <input
+            type="text"
+            value={form.officeAddress}
+            onChange={(e) => setForm((c) => ({ ...c, officeAddress: e.target.value }))}
+            className={field}
+          />
+        </label>
         <label className="md:col-span-2">
           <span className="text-xs font-semibold text-slate-700">Bio</span>
           <textarea

@@ -119,6 +119,16 @@ body {
 .scroll-thin::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 999px; }
 .scroll-thin::-webkit-scrollbar-track { background: transparent; }
 
+/* Top-positioned horizontal scrollbar for wide tables */
+.top-x-scrollbar::-webkit-scrollbar { height: 8px; }
+.top-x-scrollbar::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.5); border-radius: 999px; }
+.top-x-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.75); }
+.top-x-scrollbar::-webkit-scrollbar-track { background: rgba(241,245,249,0.95); }
+.hide-bottom-x-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.hide-bottom-x-scrollbar::-webkit-scrollbar { width: 6px; height: 0px; }
+.hide-bottom-x-scrollbar::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 999px; }
+.hide-bottom-x-scrollbar::-webkit-scrollbar-track { background: transparent; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

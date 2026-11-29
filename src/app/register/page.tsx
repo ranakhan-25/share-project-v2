@@ -89,6 +89,17 @@ export default function RegisterPage() {
   const [userType, setUserType] = useState<RoleType>("seller");
   const [entityType, setEntityType] = useState<EntityType>("individual");
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const qs = new URLSearchParams(window.location.search);
+    const r = qs.get("role");
+    const em = qs.get("email");
+    const ph = qs.get("phone");
+    if (r === "seller" || r === "buyer") setUserType(r);
+    if (em) setEmail(em);
+    if (ph) setPhone(ph);
+  }, []);
+
   // 1. Individual Details
   const [nidNumber, setNidNumber] = useState("");
   const [profession, setProfession] = useState("");
@@ -347,9 +358,9 @@ export default function RegisterPage() {
   };
 
   const inputBase =
-    "w-full rounded-2xl border border-slate-200 bg-white py-3 text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50";
-  const inputCls = `${inputBase} pl-11 pr-4`;
-  const inputNoIconCls = `${inputBase} px-4`;
+    "w-full rounded-xl border border-slate-200 bg-white py-2 text-xs font-medium text-slate-800 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50";
+  const inputCls = `${inputBase} pl-9 pr-3`;
+  const inputNoIconCls = `${inputBase} px-3`;
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-slate-50 px-4 pt-28 pb-14 text-slate-800 antialiased">
@@ -372,7 +383,7 @@ export default function RegisterPage() {
         initial={{ opacity: 0, y: 30, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="relative w-full max-w-6xl overflow-hidden rounded-[32px] border border-slate-200/90 bg-white shadow-[0_25px_70px_-15px_rgba(0,0,0,0.08)] lg:grid lg:grid-cols-12 h-[88vh] max-h-[820px] min-h-[620px]"
+        className="relative w-full max-w-6xl overflow-hidden rounded-[28px] border border-slate-200/90 bg-white shadow-[0_25px_70px_-15px_rgba(0,0,0,0.08)] lg:grid lg:grid-cols-12"
       >
         {/* LEFT — photo carousel (5 cols) */}
         <div className="relative hidden h-full flex-col justify-between overflow-hidden bg-slate-900 p-10 lg:flex lg:col-span-5">
@@ -425,7 +436,7 @@ export default function RegisterPage() {
         </div>
 
         {/* RIGHT — registration form (7 cols) */}
-        <div className="relative flex h-full flex-col bg-white overflow-hidden lg:col-span-7">
+        <div className="relative flex flex-col bg-white lg:col-span-7">
           {isSuccess ? (
             <div className="flex flex-1 items-center justify-center p-6 sm:p-10">
               <motion.div
@@ -456,16 +467,16 @@ export default function RegisterPage() {
             </div>
           ) : (
             <>
-              {/* STATIC PINNED HEADER */}
-              <div className="shrink-0 px-6 pt-5 sm:px-10 sm:pt-7 pb-3 border-b border-slate-100 bg-white z-10 shadow-[0_4px_12px_-4px_rgba(0,0,0,0.03)]">
+              {/* COMPACT HEADER */}
+              <div className="px-5 pt-4 sm:px-8 sm:pt-5 pb-3 border-b border-slate-100 bg-white">
                 <div className="lg:hidden mb-2">
                   <Logo tone="dark" />
                 </div>
                 <div className="space-y-0.5">
-                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                  <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
                     {t({ bn: "নতুন অ্যাকাউন্ট তৈরি করুন", en: "Create Share Account" })}
                   </h1>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[11px] text-slate-500">
                     {t({
                       bn: "সেলার (উদ্যোক্তা) অথবা বায়ার (বিনিয়োগকারী) হিসেবে নিবন্ধন করুন।",
                       en: "Register to join as a Seller (Creator) or Buyer (Investor).",
@@ -473,134 +484,52 @@ export default function RegisterPage() {
                   </p>
                 </div>
 
-                {/* 1. ROLE SELECTOR */}
-                <div className="mt-3 grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setUserType("seller")}
-                    className={`flex items-center gap-2.5 rounded-xl border p-2 text-left transition ${
-                      userType === "seller"
-                        ? "border-emerald-500 bg-emerald-50/80 shadow-xs ring-2 ring-emerald-500/20"
-                        : "border-slate-200 bg-slate-50/60 hover:bg-slate-100/70"
-                    }`}
-                  >
-                    <div
-                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition ${
-                        userType === "seller"
-                          ? "bg-emerald-600 text-white shadow-xs"
-                          : "bg-white text-slate-500 border border-slate-200"
-                      }`}
+                {/* 1 & 2. ROLE & ENTITY TYPE DROPDOWNS */}
+                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      {t({ bn: "অ্যাকাউন্ট ধরন (Account Role)", en: "Account Role" })}
+                    </label>
+                    <select
+                      value={userType}
+                      onChange={(e) => setUserType(e.target.value as RoleType)}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20"
                     >
-                      <Building2 className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <p className={`text-xs font-bold ${userType === "seller" ? "text-emerald-950" : "text-slate-800"}`}>
-                          {t({ bn: "সেলার (Seller)", en: "Seller" })}
-                        </p>
-                        {userType === "seller" && (
-                          <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-emerald-600 text-white">
-                            <Check className="h-2.5 w-2.5 stroke-[3]" />
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[10px] text-slate-500 truncate">
-                        {t({ bn: "প্রজেক্ট বিক্রয় ও শেয়ার", en: "Sell projects & shares" })}
-                      </p>
-                    </div>
-                  </button>
+                      <option value="seller">
+                        {t({ bn: "সেলার (Seller — প্রজেক্ট বিক্রয় ও শেয়ার)", en: "Seller (Sell projects & shares)" })}
+                      </option>
+                      <option value="buyer">
+                        {t({ bn: "বায়ার (Buyer — শেয়ার ক্রয় ও বিনিয়োগ)", en: "Buyer (Buy shares & invest)" })}
+                      </option>
+                    </select>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setUserType("buyer")}
-                    className={`flex items-center gap-2.5 rounded-xl border p-2 text-left transition ${
-                      userType === "buyer"
-                        ? "border-emerald-500 bg-emerald-50/80 shadow-xs ring-2 ring-emerald-500/20"
-                        : "border-slate-200 bg-slate-50/60 hover:bg-slate-100/70"
-                    }`}
-                  >
-                    <div
-                      className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition ${
-                        userType === "buyer"
-                          ? "bg-emerald-600 text-white shadow-xs"
-                          : "bg-white text-slate-500 border border-slate-200"
-                      }`}
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      {t({ bn: "সত্ত্বার ধরন (Entity Type)", en: "Entity Type" })}
+                    </label>
+                    <select
+                      value={entityType}
+                      onChange={(e) => setEntityType(e.target.value as EntityType)}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20"
                     >
-                      <TrendingUp className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <p className={`text-xs font-bold ${userType === "buyer" ? "text-emerald-950" : "text-slate-800"}`}>
-                          {t({ bn: "বায়ার (Buyer)", en: "Buyer" })}
-                        </p>
-                        {userType === "buyer" && (
-                          <span className="grid h-3.5 w-3.5 place-items-center rounded-full bg-emerald-600 text-white">
-                            <Check className="h-2.5 w-2.5 stroke-[3]" />
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[10px] text-slate-500 truncate">
-                        {t({ bn: "শেয়ার ক্রয় ও বিনিয়োগ", en: "Buy shares & invest" })}
-                      </p>
-                    </div>
-                  </button>
-                </div>
-
-                {/* 2. ENTITY TYPE SELECTOR */}
-                <div className="mt-2.5">
-                  <div className="grid grid-cols-3 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEntityType("individual")}
-                      className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-xl border text-center transition ${
-                        entityType === "individual"
-                          ? "border-emerald-500 bg-emerald-50/90 text-emerald-900 shadow-xs ring-2 ring-emerald-500/20 font-bold"
-                          : "border-slate-200 bg-slate-50/60 text-slate-700 hover:bg-slate-100/70 font-medium"
-                      }`}
-                    >
-                      <User className={`h-3.5 w-3.5 mb-0.5 ${entityType === "individual" ? "text-emerald-600" : "text-slate-400"}`} />
-                      <span className="text-[11px] leading-tight">
-                        {t({ bn: "ইন্ডিভিজুয়াল", en: "Individual" })}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setEntityType("community")}
-                      className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-xl border text-center transition ${
-                        entityType === "community"
-                          ? "border-emerald-500 bg-emerald-50/90 text-emerald-900 shadow-xs ring-2 ring-emerald-500/20 font-bold"
-                          : "border-slate-200 bg-slate-50/60 text-slate-700 hover:bg-slate-100/70 font-medium"
-                      }`}
-                    >
-                      <Users className={`h-3.5 w-3.5 mb-0.5 ${entityType === "community" ? "text-emerald-600" : "text-slate-400"}`} />
-                      <span className="text-[11px] leading-tight">
-                        {t({ bn: "কমিউনিটি", en: "Community" })}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setEntityType("organisation")}
-                      className={`flex flex-col items-center justify-center py-1.5 px-2 rounded-xl border text-center transition ${
-                        entityType === "organisation"
-                          ? "border-emerald-500 bg-emerald-50/90 text-emerald-900 shadow-xs ring-2 ring-emerald-500/20 font-bold"
-                          : "border-slate-200 bg-slate-50/60 text-slate-700 hover:bg-slate-100/70 font-medium"
-                      }`}
-                    >
-                      <Building2 className={`h-3.5 w-3.5 mb-0.5 ${entityType === "organisation" ? "text-emerald-600" : "text-slate-400"}`} />
-                      <span className="text-[11px] leading-tight">
-                        {t({ bn: "অর্গানাইজেশন", en: "Organisation" })}
-                      </span>
-                    </button>
+                      <option value="individual">
+                        {t({ bn: "ইন্ডিভিজুয়াল (Individual)", en: "Individual" })}
+                      </option>
+                      <option value="community">
+                        {t({ bn: "কমিউনিটি (Community)", en: "Community" })}
+                      </option>
+                      <option value="organisation">
+                        {t({ bn: "অর্গানাইজেশন (Organisation)", en: "Organisation" })}
+                      </option>
+                    </select>
                   </div>
                 </div>
               </div>
 
-              {/* FORM WITH SCROLLABLE MIDDLE & STATIC PINNED FOOTER */}
-              <form onSubmit={submit} className="flex flex-1 flex-col overflow-hidden">
-                {/* Scrollable Form Fields */}
-                <div className="flex-1 overflow-y-auto px-6 py-4 sm:px-10 space-y-4">
+              {/* FORM WITHOUT INTERNAL SCROLLBAR */}
+              <form onSubmit={submit} className="flex flex-1 flex-col">
+                <div className="px-5 py-3 sm:px-8 space-y-2.5">
                   {/* Section 1: Basic Credentials */}
                   <div className="space-y-3">
                     <div className="grid gap-3 sm:grid-cols-2">

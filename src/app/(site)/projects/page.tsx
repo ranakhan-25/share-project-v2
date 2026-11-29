@@ -22,7 +22,9 @@ import {
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { PageHero } from "@/components/site/sections/PageHero";
+import { TopOrganizationsSection } from "@/components/site/sections/TopOrganizationsSection";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
+import { getPublicCategories } from "@/lib/share-project-api";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import type { OwnerProject } from "@/lib/owner-projects";
 import type { InvestorProject } from "@/data/investorProjects";
@@ -55,7 +57,16 @@ export default function ProjectsPage() {
   });
   const [sharingProject, setSharingProject] = useState<{ id: string; name: string; location?: string } | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [categoryMetaList, setCategoryMetaList] = useState<
+    Array<{ id: number; name: string; code: string; coverImageUrl?: string | null; defaultImageUrl?: string | null }>
+  >([]);
   const pageSize = 9;
+
+  useEffect(() => {
+    void getPublicCategories()
+      .then((rows) => setCategoryMetaList(Array.isArray(rows) ? rows : []))
+      .catch(() => setCategoryMetaList([]));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -455,6 +466,66 @@ export default function ProjectsPage() {
             </div>
           </div>
 
+          {/* Business Category Cards */}
+          {(categoryMetaList.length > 0 || categories.length > 1) && (
+            <div className="mt-6">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-slate-800">
+                  {t({ bn: "বিজনেস ক্যাটাগরি অনুযায়ী দেখুন", en: "Business Category Wise Projects" })}
+                </h3>
+                <a
+                  href="#top-organizations"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  <Building2 className="h-3.5 w-3.5 text-emerald-600" />
+                  {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
+                </a>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                {(categoryMetaList.length > 0
+                  ? categoryMetaList
+                  : categories.slice(1).map((name) => ({
+                      id: 0,
+                      name,
+                      code: "",
+                      defaultImageUrl: null,
+                      coverImageUrl: null,
+                    }))
+                ).map((cat) => {
+                  const count = ownerPublished.filter((p) => p.category === cat.name).length;
+                  const cardImg = cat.defaultImageUrl || getProjectDefaultImage(cat.name);
+                  return (
+                    <Link
+                      key={cat.name}
+                      href={`/projects/category/${encodeURIComponent(cat.name)}`}
+                      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-sm"
+                    >
+                      <div className="relative h-24 w-full overflow-hidden bg-slate-100">
+                        <img
+                          src={cardImg}
+                          alt={cat.name}
+                          onError={(e) => {
+                            e.currentTarget.src = getProjectDefaultImage(cat.name);
+                          }}
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                        <span className="absolute right-2 top-2 rounded-full bg-slate-900/75 px-2 py-0.5 text-[10px] font-bold text-white">
+                          {count}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between px-3.5 py-2.5">
+                        <p className="truncate text-xs font-bold text-slate-900 group-hover:text-emerald-700">
+                          {cat.name}
+                        </p>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="mt-6 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
             {loading && ownerPublished.length === 0 ? (
               Array.from({ length: 6 }).map((_, idx) => (
@@ -686,6 +757,10 @@ export default function ProjectsPage() {
           )}
         </div>
       </section>
+
+      <div id="top-organizations">
+        <TopOrganizationsSection />
+      </div>
 
       {/* Share Project Modal */}
       <ShareProjectModal

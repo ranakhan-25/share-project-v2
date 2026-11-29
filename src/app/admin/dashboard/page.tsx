@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { setShareUserLeadAccess } from "@/lib/share-project-api";
+import { TopScrollContainer } from "@/components/ui/TopScrollContainer";
+import { ActionDropdown, type ActionMenuItem } from "@/components/ui/ActionDropdown";
 import {
   AlertCircle,
   Building2,
@@ -96,7 +98,7 @@ import { ProjectDetailContent } from "@/components/admin/ProjectDetailContent";
 import { AdminProjectImageSettings } from "@/components/admin/AdminProjectImageSettings";
 import { showAlert } from "@/lib/swal";
 
-type SidebarMenuKey = "dashboard" | "projects" | "investments" | "analytics" | "users" | "categories" | "settings";
+type SidebarMenuKey = "dashboard" | "projects" | "investments" | "analytics" | "users" | "organizations" | "categories" | "settings";
 
 type ProjectFilterStatus =
   | "all"
@@ -254,7 +256,12 @@ export default function ShareProjectAdminDashboardPage() {
     open: false,
     item: null,
   });
-  const [categoryForm, setCategoryForm] = useState({ name: "", code: "" });
+  const [categoryForm, setCategoryForm] = useState({
+    name: "",
+    code: "",
+    coverImageUrl: "",
+    defaultImageUrl: "",
+  });
 
   const [userModal, setUserModal] = useState<{ open: boolean; item?: ShareUserRecord | null }>({
     open: false,
@@ -280,6 +287,10 @@ export default function ShareProjectAdminDashboardPage() {
     sellerPhone: "",
     website: "",
     facebookPage: "",
+    companyName: "",
+    businessType: "",
+    orgLogoUrl: "",
+    orgCoverUrl: "",
   });
 
   // Project details inside dashboard
@@ -700,9 +711,26 @@ export default function ShareProjectAdminDashboardPage() {
     if (!userForm.name.trim()) return toast.error("Name is required");
     try {
       if (userModal.item?.uuid) {
-        const updatePayload: { name?: string; phone?: string; password?: string } = {
+        const updatePayload: {
+          name?: string;
+          phone?: string;
+          password?: string;
+          orgLogoUrl?: string;
+          orgCoverUrl?: string;
+          profile?: Record<string, unknown>;
+        } = {
           name: userForm.name.trim(),
           phone: userForm.phone.trim(),
+          orgLogoUrl: userForm.orgLogoUrl.trim(),
+          orgCoverUrl: userForm.orgCoverUrl.trim(),
+          profile: {
+            ...(userForm.companyName.trim() ? { companyName: userForm.companyName.trim() } : {}),
+            ...(userForm.businessType.trim() ? { businessType: userForm.businessType.trim() } : {}),
+            ...(userForm.tradeLicense.trim() ? { tradeLicense: userForm.tradeLicense.trim() } : {}),
+            ...(userForm.officeAddress.trim() ? { officeAddress: userForm.officeAddress.trim() } : {}),
+            ...(userForm.website.trim() ? { website: userForm.website.trim() } : {}),
+            ...(userForm.facebookPage.trim() ? { facebookPage: userForm.facebookPage.trim() } : {}),
+          },
         };
         if (userForm.password.length >= 8) updatePayload.password = userForm.password;
         await updateShareUser(userModal.item.uuid, updatePayload);
@@ -794,6 +822,8 @@ export default function ShareProjectAdminDashboardPage() {
         await updateCategory(categoryModal.item.uuid, {
           name: categoryForm.name.trim(),
           code: categoryForm.code.trim() || undefined,
+          coverImageUrl: categoryForm.coverImageUrl.trim(),
+          defaultImageUrl: categoryForm.defaultImageUrl.trim(),
         });
       } else {
         if (!categoryForm.code.trim()) {
@@ -803,6 +833,8 @@ export default function ShareProjectAdminDashboardPage() {
         await createCategory({
           name: categoryForm.name.trim(),
           code: categoryForm.code.trim(),
+          coverImageUrl: categoryForm.coverImageUrl.trim() || undefined,
+          defaultImageUrl: categoryForm.defaultImageUrl.trim() || undefined,
         });
       }
       setCategoryModal({ open: false, item: null });
@@ -972,6 +1004,29 @@ export default function ShareProjectAdminDashboardPage() {
     { name: "Unpub", count: unpublishedCount, fill: "#64748b" },
   ], [publishedCount, approvedCount, publishRequestedCount, pendingCount, rejectedCount, unpublishedCount]);
 
+  const organizationUsers = useMemo(() => {
+    const orgOwnerIds = new Set(
+      projects
+        .filter((p) => {
+          const ut = String(p.userType || "").toLowerCase();
+          return ut === "organization" || ut === "organisation";
+        })
+        .map((p) => Number(p.ownerId || 0))
+        .filter(Boolean)
+    );
+    return users.filter((u) => {
+      const p = (u.profile || {}) as Record<string, any>;
+      const sellerType = String(p.sellerType || "").toLowerCase();
+      return (
+        String(u.userType || "").toLowerCase() === "seller" &&
+        (sellerType === "organization" ||
+          sellerType === "organisation" ||
+          Boolean(p.companyName) ||
+          orgOwnerIds.has(Number(u.id || 0)))
+      );
+    });
+  }, [users, projects]);
+
   // Sidebar Menu Items - Exactly as requested: Dashboard, All Project, Share User, Category (+ Investments)
   const sidebarItems: Array<{
     key: SidebarMenuKey;
@@ -979,13 +1034,14 @@ export default function ShareProjectAdminDashboardPage() {
     icon: any;
     count?: number;
   }> = [
-    { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { key: "projects", label: "All Project", icon: Building2, count: projects.length },
-    { key: "investments", label: "Investments", icon: Landmark, count: investments.length },
-    { key: "analytics", label: "Views & Favorites", icon: Heart, count: viewLogs.length },
-    { key: "users", label: "Share User", icon: Users, count: users.length },
-    { key: "categories", label: "Category", icon: FolderClosed, count: categories.length },
-    { key: "settings", label: "Settings", icon: Settings },
+    { key: "dashboard", label: t({ bn: "ড্যাশবোর্ড", en: "Dashboard" }), icon: LayoutDashboard },
+    { key: "projects", label: t({ bn: "সব প্রজেক্ট", en: "All Project" }), icon: Building2, count: projects.length },
+    { key: "investments", label: t({ bn: "ইনভেস্টমেন্ট", en: "Investments" }), icon: Landmark, count: investments.length },
+    { key: "analytics", label: t({ bn: "ভিউ ও ফেভারিট", en: "Views & Favorites" }), icon: Heart, count: viewLogs.length },
+    { key: "users", label: t({ bn: "শেয়ার ইউজার", en: "Share User" }), icon: Users, count: users.length },
+    { key: "organizations", label: t({ bn: "অর্গানাইজেশন", en: "Organizations" }), icon: Building2, count: organizationUsers.length },
+    { key: "categories", label: t({ bn: "ক্যাটাগরি", en: "Category" }), icon: FolderClosed, count: categories.length },
+    { key: "settings", label: t({ bn: "সেটিংস", en: "Settings" }), icon: Settings },
   ];
 
   // Filtering tabs inside "All Project" page for all the sub-statuses from the user's screenshot
@@ -1029,8 +1085,12 @@ export default function ShareProjectAdminDashboardPage() {
                   <ShieldCheck className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold leading-tight truncate text-slate-900">Admin Console</p>
-                  <p className="text-[10px] font-semibold text-emerald-700 leading-tight truncate">Share Project Core</p>
+                  <p className="text-xs font-bold leading-tight truncate text-slate-900">
+                    {t({ bn: "এডমিন কনসোল", en: "Admin Console" })}
+                  </p>
+                  <p className="text-[10px] font-semibold text-emerald-700 leading-tight truncate">
+                    {t({ bn: "শেয়ার প্রজেক্ট কোর", en: "Share Project Core" })}
+                  </p>
                 </div>
               </div>
             </div>
@@ -1154,7 +1214,11 @@ export default function ShareProjectAdminDashboardPage() {
             </div>
 
             {/* Content Area */}
-            <main className="flex-1 lg:overflow-y-auto p-4 sm:p-6 lg:p-8">
+            <main
+              className={`flex-1 min-h-0 p-4 sm:p-6 lg:p-8 ${
+                activeMenu === "dashboard" ? "lg:overflow-hidden" : "lg:overflow-y-auto"
+              }`}
+            >
               {error && (
                 <div className="mb-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-700">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -1167,7 +1231,7 @@ export default function ShareProjectAdminDashboardPage() {
 
               {/* VIEW: DASHBOARD OVERVIEW */}
               {activeMenu === "dashboard" && (
-                <div className="flex h-[calc(100vh-8.5rem)] flex-col gap-5">
+                <div className="flex lg:h-full flex-col gap-5">
                   <div className="shrink-0 space-y-4">
                     <div>
                       <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
@@ -1595,51 +1659,48 @@ export default function ShareProjectAdminDashboardPage() {
                     </div>
                   </div>
 
-                  {/* Status Filtering Inputs as requested: Pending, Approved, Published, Rejected, Unpublished, Trash */}
-                  <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xs">
-                    <div className="flex min-w-max items-center gap-1.5">
-                      <span className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-400">
+                  {/* Static Dropdown Project Status Filter */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
                         <Filter className="h-3.5 w-3.5" />
-                        Status:
+                        Filter by Status:
                       </span>
-                      {projectFilterTabs.map((tab) => {
-                        const isSelected = projectStatusFilter === tab.key;
-                        return (
-                          <button
-                            key={tab.key}
-                            type="button"
-                            onClick={() => setProjectStatusFilter(tab.key)}
-                            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                              isSelected
-                                ? "bg-slate-900 text-white shadow-xs"
-                                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                            }`}
-                          >
-                            <span>{tab.label}</span>
-                            <span
-                              className={`rounded-md px-1.5 py-0.2 text-[10px] ${
-                                isSelected ? "bg-slate-800 text-slate-200" : "bg-slate-100 text-slate-600"
-                              }`}
-                            >
-                              {tab.count}
-                            </span>
-                          </button>
-                        );
-                      })}
+                      <select
+                        value={projectStatusFilter}
+                        onChange={(e) => {
+                          setProjectStatusFilter(e.target.value as ProjectFilterStatus);
+                          setProjectPage(1);
+                        }}
+                        className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+                      >
+                        {projectFilterTabs.map((tab) => (
+                          <option key={tab.key} value={tab.key}>
+                            {tab.label} ({tab.count})
+                          </option>
+                        ))}
+                      </select>
                     </div>
+                    <span className="text-xs font-semibold text-slate-500">
+                      Showing {filteredProjects.length} projects
+                    </span>
                   </div>
 
-                  {/* Projects Table (Sticky Header & Pagination, Scrollable Body) */}
+                  {/* Projects Table (Sticky Header, Sticky Name & Status Columns, Scrollable Body) */}
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                    <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
-                      <table className="w-full text-left text-xs">
-                        <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
+                    <TopScrollContainer className="max-h-[460px] overflow-y-auto">
+                      <table className="w-full min-w-[960px] text-left text-xs">
+                        <thead className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
                           <tr>
-                            <th className="px-4 py-3.5">Project</th>
+                            <th className="sticky left-0 z-30 min-w-[210px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              Project
+                            </th>
+                            <th className="sticky left-[210px] z-30 min-w-[130px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              Status
+                            </th>
                             <th className="px-4 py-3.5">Category</th>
                             <th className="px-4 py-3.5">Location</th>
                             <th className="px-4 py-3.5">Financials</th>
-                            <th className="px-4 py-3.5">Status</th>
                             <th className="px-4 py-3.5 text-center">Lead Permit</th>
                             <th className="px-4 py-3.5 text-right">Actions</th>
                           </tr>
@@ -1663,12 +1724,12 @@ export default function ShareProjectAdminDashboardPage() {
                               const isActionLoading = actionLoadingUuid === p.uuid;
                               const st = String(p.status || "draft").toLowerCase();
                               return (
-                                <tr key={String(p.uuid || p.id)} className="hover:bg-slate-50/60 transition">
-                                  <td className="px-4 py-3.5">
+                                <tr key={String(p.uuid || p.id)} className="group hover:bg-slate-50/80 transition">
+                                  <td className="sticky left-0 z-10 min-w-[210px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
                                     <button
                                       type="button"
                                       onClick={() => handleOpenProjectDetail(p.uuid)}
-                                      className="font-bold text-slate-900 hover:text-emerald-600 block text-sm text-left truncate"
+                                      className="font-bold text-slate-900 hover:text-emerald-600 block text-sm text-left truncate max-w-[180px]"
                                     >
                                       {String(p.name || p.code || "Untitled")}
                                     </button>
@@ -1676,23 +1737,7 @@ export default function ShareProjectAdminDashboardPage() {
                                       {String(p.code || p.uuid?.slice(0, 8) || "")}
                                     </span>
                                   </td>
-                                  <td className="px-4 py-3.5">
-                                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
-                                      {String((p.category as any)?.name || "General")}
-                                    </span>
-                                  </td>
-                                  <td className="px-4 py-3.5 text-slate-500">
-                                    {String(p.location || "-")}
-                                  </td>
-                                  <td className="px-4 py-3.5">
-                                    <p className="font-semibold text-slate-900">
-                                      Tk {Number(p.totalInvestmentAmount || 0).toLocaleString()}
-                                    </p>
-                                    <p className="text-[10px] text-slate-400">
-                                      {p.totalShares || 0} Shares • Tk {p.pricePerShare || 0}/share
-                                    </p>
-                                  </td>
-                                  <td className="px-4 py-3.5">
+                                  <td className="sticky left-[210px] z-10 min-w-[130px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
                                     <span
                                       className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                                         st === "published"
@@ -1712,12 +1757,28 @@ export default function ShareProjectAdminDashboardPage() {
                                     </span>
                                     {Boolean(p.rejectionReason) && (
                                       <p
-                                        className="mt-1 text-[10px] text-rose-600 truncate max-w-xs"
+                                        className="mt-1 text-[10px] text-rose-600 truncate max-w-[120px]"
                                         title={String(p.rejectionReason)}
                                       >
                                         Reason: {String(p.rejectionReason)}
                                       </p>
                                     )}
+                                  </td>
+                                  <td className="px-4 py-3.5 whitespace-nowrap">
+                                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
+                                      {String((p.category as any)?.name || "General")}
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-3.5 text-slate-500 whitespace-nowrap">
+                                    {String(p.location || "-")}
+                                  </td>
+                                  <td className="px-4 py-3.5 whitespace-nowrap">
+                                    <p className="font-semibold text-slate-900">
+                                      Tk {Number(p.totalInvestmentAmount || 0).toLocaleString()}
+                                    </p>
+                                    <p className="text-[10px] text-slate-400">
+                                      {p.totalShares || 0} Shares • Tk {p.pricePerShare || 0}/share
+                                    </p>
                                   </td>
                                   <td className="px-4 py-3.5 text-center">
                                     {p.uuid && (
@@ -1735,75 +1796,63 @@ export default function ShareProjectAdminDashboardPage() {
                                     )}
                                   </td>
                                   <td className="px-4 py-3.5 text-right">
-                                    <div className="flex items-center justify-end gap-1.5">
-                                      <button
-                                        type="button"
-                                        onClick={() => handleOpenProjectDetail(p.uuid)}
-                                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
-                                      >
-                                        Details
-                                      </button>
-
-                                      {st === "pending" && (
-                                        <>
-                                          <button
-                                            disabled={isActionLoading}
-                                            onClick={() => handleApproveProject(p.uuid)}
-                                            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-                                          >
-                                            Approve
-                                          </button>
-                                          <button
-                                            disabled={isActionLoading}
-                                            onClick={() => setRejectingProject(p)}
-                                            className="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
-                                          >
-                                            Reject
-                                          </button>
-                                        </>
-                                      )}
-
-                                      {["approved", "unpublished", "publish_requested"].includes(st) &&
-                                        projectStatusFilter !== "trash" && (
-                                          <button
-                                            disabled={isActionLoading}
-                                            onClick={() => handlePublishProject(p.uuid)}
-                                            className="rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
-                                          >
-                                            Publish
-                                          </button>
-                                        )}
-
-                                      {st === "published" && projectStatusFilter !== "trash" && (
-                                        <button
-                                          disabled={isActionLoading}
-                                          onClick={() => handleUnpublishProject(p.uuid)}
-                                          className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
-                                        >
-                                          Unpublish
-                                        </button>
-                                      )}
-
-                                      {projectStatusFilter === "trash" ? (
-                                        <button
-                                          disabled={isActionLoading}
-                                          onClick={() => handleRestoreProject(p.uuid)}
-                                          className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 flex items-center gap-1"
-                                        >
-                                          <RotateCcw className="h-3 w-3" />
-                                          Restore
-                                        </button>
-                                      ) : (
-                                        <button
-                                          disabled={isActionLoading}
-                                          onClick={() => handleDeleteProject(p.uuid)}
-                                          title="Move to trash"
-                                          className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                                        >
-                                          <Trash2 className="h-4 w-4" />
-                                        </button>
-                                      )}
-                                    </div>
+                                    <ActionDropdown
+                                      disabled={isActionLoading}
+                                      items={[
+                                        {
+                                          label: "Details",
+                                          onClick: () => handleOpenProjectDetail(p.uuid),
+                                        },
+                                        ...(st === "pending"
+                                          ? [
+                                              {
+                                                label: "Approve",
+                                                tone: "emerald" as const,
+                                                onClick: () => handleApproveProject(p.uuid),
+                                              },
+                                              {
+                                                label: "Reject",
+                                                tone: "rose" as const,
+                                                onClick: () => setRejectingProject(p),
+                                              },
+                                            ]
+                                          : []),
+                                        ...(["approved", "unpublished", "publish_requested"].includes(st) &&
+                                        projectStatusFilter !== "trash"
+                                          ? [
+                                              {
+                                                label: "Publish",
+                                                tone: "indigo" as const,
+                                                onClick: () => handlePublishProject(p.uuid),
+                                              },
+                                            ]
+                                          : []),
+                                        ...(st === "published" && projectStatusFilter !== "trash"
+                                          ? [
+                                              {
+                                                label: "Unpublish",
+                                                tone: "amber" as const,
+                                                onClick: () => handleUnpublishProject(p.uuid),
+                                              },
+                                            ]
+                                          : []),
+                                        ...(projectStatusFilter === "trash"
+                                          ? [
+                                              {
+                                                label: "Restore",
+                                                tone: "emerald" as const,
+                                                onClick: () => handleRestoreProject(p.uuid),
+                                              },
+                                            ]
+                                          : [
+                                              {
+                                                label: "Move to Trash",
+                                                tone: "rose" as const,
+                                                onClick: () => handleDeleteProject(p.uuid),
+                                              },
+                                            ]),
+                                      ]}
+                                    />
                                   </td>
                                 </tr>
                               );
@@ -1811,7 +1860,7 @@ export default function ShareProjectAdminDashboardPage() {
                           )}
                         </tbody>
                       </table>
-                    </div>
+                    </TopScrollContainer>
                     <Pagination
                       currentPage={projectPage}
                       totalItems={filteredProjects.length}
@@ -1860,16 +1909,20 @@ export default function ShareProjectAdminDashboardPage() {
                   </div>
 
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                    <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
-                      <table className="w-full text-left text-xs">
-                        <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
+                    <TopScrollContainer className="max-h-[460px] overflow-y-auto">
+                      <table className="w-full min-w-[920px] text-left text-xs">
+                        <thead className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
                           <tr>
-                            <th className="px-4 py-3.5">Buyer</th>
+                            <th className="sticky left-0 z-30 min-w-[200px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              Buyer
+                            </th>
+                            <th className="sticky left-[200px] z-30 min-w-[115px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              Status
+                            </th>
                             <th className="px-4 py-3.5">Project</th>
                             <th className="px-4 py-3.5">Shares</th>
                             <th className="px-4 py-3.5">Amount</th>
                             <th className="px-4 py-3.5">Payment</th>
-                            <th className="px-4 py-3.5">Status</th>
                             <th className="px-4 py-3.5 text-right">Actions</th>
                           </tr>
                         </thead>
@@ -1882,41 +1935,17 @@ export default function ShareProjectAdminDashboardPage() {
                             </tr>
                           ) : (
                             paginatedInvestments.map((inv) => (
-                              <tr key={String(inv.uuid || inv.id)} className="hover:bg-slate-50/60 transition">
-                                <td className="px-4 py-3.5">
-                                  <p className="font-bold text-slate-900">
+                              <tr key={String(inv.uuid || inv.id)} className="group hover:bg-slate-50/80 transition">
+                                <td className="sticky left-0 z-10 min-w-[200px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
+                                  <p className="font-bold text-slate-900 truncate max-w-[180px]">
                                     {inv.investorName || (inv.user as any)?.name || "Anonymous"}
                                   </p>
-                                  <p className="text-[11px] text-slate-400">
+                                  <p className="text-[11px] text-slate-400 truncate max-w-[180px]">
                                     {String(inv.investorEmail || (inv.user as any)?.email || "-")} •{" "}
                                     {String(inv.investorPhone || (inv.user as any)?.phone || "")}
                                   </p>
                                 </td>
-                                <td className="px-4 py-3.5">
-                                  <span className="font-semibold text-slate-800">
-                                    {(inv.project as any)?.name || "Project"}
-                                  </span>
-                                  {(inv.project as any)?.code && (
-                                    <p className="text-[10px] text-slate-400">{(inv.project as any).code}</p>
-                                  )}
-                                </td>
-                                <td className="px-4 py-3.5 font-bold text-slate-900">
-                                  {String(inv.shares || inv.quantity || 1)}
-                                </td>
-                                <td className="px-4 py-3.5 font-bold text-emerald-600">
-                                  Tk {Number(inv.totalAmount || inv.amount || 0).toLocaleString()}
-                                </td>
-                                <td className="px-4 py-3.5">
-                                  <p className="font-medium text-slate-700 capitalize">
-                                    {inv.paymentMethod || "Bank / Manual"}
-                                  </p>
-                                  {inv.transactionId && (
-                                    <p className="text-[10px] font-mono text-slate-400">
-                                      Trx: {inv.transactionId}
-                                    </p>
-                                  )}
-                                </td>
-                                <td className="px-4 py-3.5">
+                                <td className="sticky left-[200px] z-10 min-w-[115px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
                                   <span
                                     className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                                       String(inv.status).toLowerCase() === "confirmed"
@@ -1929,51 +1958,75 @@ export default function ShareProjectAdminDashboardPage() {
                                     {inv.status || "Pending"}
                                   </span>
                                 </td>
+                                <td className="px-4 py-3.5 whitespace-nowrap">
+                                  <span className="font-semibold text-slate-800">
+                                    {(inv.project as any)?.name || "Project"}
+                                  </span>
+                                  {(inv.project as any)?.code && (
+                                    <p className="text-[10px] text-slate-400">{(inv.project as any).code}</p>
+                                  )}
+                                </td>
+                                <td className="px-4 py-3.5 font-bold text-slate-900 whitespace-nowrap">
+                                  {String(inv.shares || inv.quantity || 1)}
+                                </td>
+                                <td className="px-4 py-3.5 font-bold text-emerald-600 whitespace-nowrap">
+                                  Tk {Number(inv.totalAmount || inv.amount || 0).toLocaleString()}
+                                </td>
+                                <td className="px-4 py-3.5 whitespace-nowrap">
+                                  <p className="font-medium text-slate-700 capitalize">
+                                    {inv.paymentMethod || "Bank / Manual"}
+                                  </p>
+                                  {inv.transactionId && (
+                                    <p className="text-[10px] font-mono text-slate-400">
+                                      Trx: {inv.transactionId}
+                                    </p>
+                                  )}
+                                </td>
                                 <td className="px-4 py-3.5 text-right">
-                                  <div className="flex items-center justify-end gap-1.5">
-                                    {!investmentTrashView ? (
-                                      <>
-                                        {String(inv.status).toLowerCase() !== "confirmed" && (
-                                          <button
-                                            onClick={() => handleApproveInvestment(inv.uuid)}
-                                            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
-                                          >
-                                            Approve
-                                          </button>
-                                        )}
-                                        {String(inv.status).toLowerCase() !== "cancelled" && (
-                                          <button
-                                            onClick={() => setRejectingInvestment(inv)}
-                                            className="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-700"
-                                          >
-                                            Reject
-                                          </button>
-                                        )}
-                                        <button
-                                          onClick={() => handleDeleteInvestment(inv.uuid)}
-                                          title="Move to trash"
-                                          className="p-1 text-slate-400 hover:text-red-500"
-                                        >
-                                          <Trash2 className="h-4 w-4" />
-                                        </button>
-                                      </>
-                                    ) : (
-                                      <button
-                                        onClick={() => handleRestoreInvestment(inv.uuid)}
-                                        className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 flex items-center gap-1"
-                                      >
-                                        <RotateCcw className="h-3 w-3" />
-                                        Restore
-                                      </button>
-                                    )}
-                                  </div>
+                                  <ActionDropdown
+                                    items={
+                                      !investmentTrashView
+                                        ? [
+                                            ...(String(inv.status).toLowerCase() !== "confirmed"
+                                              ? [
+                                                  {
+                                                    label: "Approve",
+                                                    tone: "emerald" as const,
+                                                    onClick: () => handleApproveInvestment(inv.uuid),
+                                                  },
+                                                ]
+                                              : []),
+                                            ...(String(inv.status).toLowerCase() !== "cancelled"
+                                              ? [
+                                                  {
+                                                    label: "Reject",
+                                                    tone: "rose" as const,
+                                                    onClick: () => setRejectingInvestment(inv),
+                                                  },
+                                                ]
+                                              : []),
+                                            {
+                                              label: "Move to Trash",
+                                              tone: "rose" as const,
+                                              onClick: () => handleDeleteInvestment(inv.uuid),
+                                            },
+                                          ]
+                                        : [
+                                            {
+                                              label: "Restore",
+                                              tone: "emerald" as const,
+                                              onClick: () => handleRestoreInvestment(inv.uuid),
+                                            },
+                                          ]
+                                    }
+                                  />
                                 </td>
                               </tr>
                             ))
                           )}
                         </tbody>
                       </table>
-                    </div>
+                    </TopScrollContainer>
                     <Pagination
                       currentPage={investmentPage}
                       totalItems={currentInvestmentsList.length}
@@ -2019,6 +2072,10 @@ export default function ShareProjectAdminDashboardPage() {
                             sellerPhone: "",
                             website: "",
                             facebookPage: "",
+                            companyName: "",
+                            businessType: "",
+                            orgLogoUrl: "",
+                            orgCoverUrl: "",
                           });
                           setUserModal({ open: true, item: null });
                         }}
@@ -2050,14 +2107,18 @@ export default function ShareProjectAdminDashboardPage() {
                   </div>
 
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                    <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
-                      <table className="w-full text-left text-xs">
-                        <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
+                    <TopScrollContainer className="max-h-[460px] overflow-y-auto">
+                      <table className="w-full min-w-[920px] text-left text-xs">
+                        <thead className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
                           <tr>
-                            <th className="px-4 py-3.5">User</th>
+                            <th className="sticky left-0 z-30 min-w-[200px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              User
+                            </th>
+                            <th className="sticky left-[200px] z-30 min-w-[110px] bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]">
+                              Status
+                            </th>
                             <th className="px-4 py-3.5">Phone</th>
                             <th className="px-4 py-3.5">Role</th>
-                            <th className="px-4 py-3.5">Status</th>
                             <th className="px-4 py-3.5">Lead Access</th>
                             <th className="px-4 py-3.5">Registered</th>
                             <th className="px-4 py-3.5 text-right">Actions</th>
@@ -2076,20 +2137,12 @@ export default function ShareProjectAdminDashboardPage() {
                             paginatedUsers.map((u) => {
                               const isBlocked = u.status?.toLowerCase() === "blocked";
                               return (
-                                <tr key={String(u.uuid || u.id)} className="hover:bg-slate-50/60 transition">
-                                  <td className="px-4 py-3.5">
-                                    <p className="font-bold text-slate-900">{u.name || "User"}</p>
-                                    <p className="text-[11px] text-slate-400">{u.email}</p>
+                                <tr key={String(u.uuid || u.id)} className="group hover:bg-slate-50/80 transition">
+                                  <td className="sticky left-0 z-10 min-w-[200px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
+                                    <p className="font-bold text-slate-900 truncate max-w-[180px]">{u.name || "User"}</p>
+                                    <p className="text-[11px] text-slate-400 truncate max-w-[180px]">{u.email}</p>
                                   </td>
-                                  <td className="px-4 py-3.5 text-slate-600">
-                                    {u.phone || u.mobileNo || "-"}
-                                  </td>
-                                  <td className="px-4 py-3.5">
-                                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 capitalize">
-                                      {u.role || "Owner"}
-                                    </span>
-                                  </td>
-                                  <td className="px-4 py-3.5">
+                                  <td className="sticky left-[200px] z-10 min-w-[110px] bg-white group-hover:bg-slate-50 px-4 py-3.5 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.06)]">
                                     <span
                                       className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                                         isBlocked
@@ -2098,6 +2151,14 @@ export default function ShareProjectAdminDashboardPage() {
                                       }`}
                                     >
                                       {u.status || "Active"}
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-3.5 text-slate-600 whitespace-nowrap">
+                                    {u.phone || u.mobileNo || "-"}
+                                  </td>
+                                  <td className="px-4 py-3.5 whitespace-nowrap">
+                                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 capitalize">
+                                      {u.role || "Owner"}
                                     </span>
                                   </td>
                                   <td className="px-4 py-3.5">
@@ -2119,43 +2180,43 @@ export default function ShareProjectAdminDashboardPage() {
                                     {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "-"}
                                   </td>
                                   <td className="px-4 py-3.5 text-right">
-                                    <div className="flex items-center justify-end gap-1.5">
-                                      <button
-                                        onClick={() => {
-                                          setUserForm((prev) => ({
-                                            ...prev,
-                                            name: String(u.name || ""),
-                                            email: String(u.email || ""),
-                                            phone: String(u.phone || u.mobileNo || ""),
-                                            password: "",
-                                          }));
-                                          setUserModal({ open: true, item: u });
-                                        }}
-                                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                                      >
-                                        Edit
-                                      </button>
-                                      <button
-                                        onClick={() => handleToggleBlockUser(u)}
-                                        disabled={actionLoadingUuid === u.uuid}
-                                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition disabled:opacity-50 ${
-                                          isBlocked
-                                            ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                                            : "bg-rose-50 text-rose-700 hover:bg-rose-100"
-                                        }`}
-                                      >
-                                        {isBlocked ? "Unblock" : "Block"}
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleDeleteUser(u)}
-                                        disabled={actionLoadingUuid === u.uuid}
-                                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition disabled:opacity-50"
-                                        title="Delete User (Soft Delete)"
-                                      >
-                                        <Trash2 className="h-4 w-4" />
-                                      </button>
-                                    </div>
+                                    <ActionDropdown
+                                      disabled={actionLoadingUuid === u.uuid}
+                                      items={[
+                                        {
+                                          label: "Edit",
+                                          onClick: () => {
+                                            const p = (u.profile || {}) as Record<string, any>;
+                                            setUserForm((prev) => ({
+                                              ...prev,
+                                              name: String(u.name || ""),
+                                              email: String(u.email || ""),
+                                              phone: String(u.phone || u.mobileNo || ""),
+                                              password: "",
+                                              companyName: String(p.companyName || ""),
+                                              businessType: String(p.businessType || ""),
+                                              tradeLicense: String(p.tradeLicense || ""),
+                                              officeAddress: String(p.officeAddress || ""),
+                                              website: String(p.website || ""),
+                                              facebookPage: String(p.facebookPage || ""),
+                                              orgLogoUrl: String(u.orgLogoUrl || ""),
+                                              orgCoverUrl: String(u.orgCoverUrl || ""),
+                                            }));
+                                            setUserModal({ open: true, item: u });
+                                          },
+                                        },
+                                        {
+                                          label: isBlocked ? "Unblock" : "Block",
+                                          tone: isBlocked ? "emerald" : "amber",
+                                          onClick: () => handleToggleBlockUser(u),
+                                        },
+                                        {
+                                          label: "Delete User",
+                                          tone: "rose",
+                                          onClick: () => handleDeleteUser(u),
+                                        },
+                                      ]}
+                                    />
                                   </td>
                                 </tr>
                               );
@@ -2163,7 +2224,7 @@ export default function ShareProjectAdminDashboardPage() {
                           )}
                         </tbody>
                       </table>
-                    </div>
+                    </TopScrollContainer>
                     <Pagination
                       currentPage={userPage}
                       totalItems={filteredUsers.length}
@@ -2171,6 +2232,136 @@ export default function ShareProjectAdminDashboardPage() {
                       onPageChange={setUserPage}
                     />
                   </div>
+                </div>
+              )}
+
+              {/* VIEW: ORGANIZATIONS */}
+              {activeMenu === "organizations" && (
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                      <h1 className="text-xl font-extrabold text-slate-900">
+                        {t({ bn: "সকল অর্গানাইজেশন", en: "All Organizations" })}
+                      </h1>
+                      <p className="text-xs text-slate-500">
+                        {t({
+                          bn: "সকল অর্গানাইজেশনের প্রোফাইল, কভার ব্যানার ও লোগো দেখুন এবং আপডেট করুন।",
+                          en: "View and update all organizations, including cover banner images and logos.",
+                        })}
+                      </p>
+                    </div>
+                    <div className="relative w-full sm:w-72">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder={t({ bn: "অর্গানাইজেশন খুঁজুন...", en: "Search organizations..." })}
+                        className="w-full rounded-xl border border-slate-200 bg-white pl-8 pr-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+
+                  {(() => {
+                    const q = searchQuery.trim().toLowerCase();
+                    const visibleOrgs = organizationUsers.filter((u) => {
+                      if (!q) return true;
+                      const p = (u.profile || {}) as Record<string, any>;
+                      return (
+                        String(p.companyName || "").toLowerCase().includes(q) ||
+                        String(u.name || "").toLowerCase().includes(q) ||
+                        String(u.email || "").toLowerCase().includes(q) ||
+                        String(p.businessType || "").toLowerCase().includes(q)
+                      );
+                    });
+
+                    if (visibleOrgs.length === 0) {
+                      return (
+                        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-xs text-slate-500">
+                          {t({ bn: "কোনো অর্গানাইজেশন পাওয়া যায়নি।", en: "No organizations found." })}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                        {visibleOrgs.map((u) => {
+                          const p = (u.profile || {}) as Record<string, any>;
+                          const orgName = String(p.companyName || u.name || "Organization");
+                          const businessType = String(p.businessType || "Private Limited Company");
+                          const orgProjectsCount = projects.filter(
+                            (pr) => Number(pr.ownerId || 0) === Number(u.id || 0)
+                          ).length;
+                          return (
+                            <div
+                              key={u.uuid}
+                              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col justify-between"
+                            >
+                              <div>
+                                <div
+                                  className="h-28 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-800 bg-cover bg-center"
+                                  style={u.orgCoverUrl ? { backgroundImage: `url(${String(u.orgCoverUrl)})` } : undefined}
+                                />
+                                <div className="px-4 pb-4">
+                                  <div className="relative z-10 -mt-8 mb-2.5 flex items-end justify-between">
+                                    <img
+                                      src={String(u.orgLogoUrl || "/image/logo.jpeg")}
+                                      alt={orgName}
+                                      onError={(e) => {
+                                        e.currentTarget.src = "/image/logo.jpeg";
+                                      }}
+                                      className="h-14 w-14 rounded-full border-4 border-white bg-white object-cover shadow-sm"
+                                    />
+                                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-100">
+                                      {orgProjectsCount} {t({ bn: "প্রজেক্ট", en: "Projects" })}
+                                    </span>
+                                  </div>
+                                  <h3 className="truncate text-sm font-bold text-slate-900">{orgName}</h3>
+                                  <p className="truncate text-[11px] text-slate-500">{businessType}</p>
+                                  <p className="mt-1 truncate text-[11px] text-slate-400">
+                                    {u.name} • {u.email}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 bg-slate-50/50">
+                                <Link
+                                  href={`/organizations/${u.id}`}
+                                  target="_blank"
+                                  className="text-xs font-semibold text-emerald-700 hover:underline"
+                                >
+                                  {t({ bn: "চ্যানেল দেখুন", en: "View Channel" })}
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setUserForm((prev) => ({
+                                      ...prev,
+                                      name: String(u.name || ""),
+                                      email: String(u.email || ""),
+                                      phone: String(u.phone || u.mobileNo || ""),
+                                      password: "",
+                                      companyName: String(p.companyName || ""),
+                                      businessType: String(p.businessType || ""),
+                                      tradeLicense: String(p.tradeLicense || ""),
+                                      officeAddress: String(p.officeAddress || ""),
+                                      website: String(p.website || ""),
+                                      facebookPage: String(p.facebookPage || ""),
+                                      orgLogoUrl: String(u.orgLogoUrl || ""),
+                                      orgCoverUrl: String(u.orgCoverUrl || ""),
+                                    }));
+                                    setUserModal({ open: true, item: u });
+                                  }}
+                                  className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition"
+                                >
+                                  {t({ bn: "আপডেট করুন", en: "Update" })}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
@@ -2191,7 +2382,7 @@ export default function ShareProjectAdminDashboardPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          setCategoryForm({ name: "", code: "" });
+                          setCategoryForm({ name: "", code: "", coverImageUrl: "", defaultImageUrl: "" });
                           setCategoryModal({ open: true, item: null });
                         }}
                         className="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-800 transition flex items-center gap-1.5"
@@ -2203,7 +2394,7 @@ export default function ShareProjectAdminDashboardPage() {
                   </div>
 
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                    <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
+                    <TopScrollContainer className="max-h-[460px] overflow-y-auto">
                       <table className="w-full text-left text-xs">
                         <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
                           <tr>
@@ -2233,30 +2424,34 @@ export default function ShareProjectAdminDashboardPage() {
                                   {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "-"}
                                 </td>
                                 <td className="px-4 py-3.5 text-right">
-                                  <div className="flex items-center justify-end gap-1.5">
-                                    <button
-                                      onClick={() => {
-                                        setCategoryForm({ name: String(c.name || ""), code: String(c.code || "") });
-                                        setCategoryModal({ open: true, item: c });
-                                      }}
-                                      className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                                    >
-                                      Edit
-                                    </button>
-                                    <button
-                                      onClick={() => handleDeleteCategory(c)}
-                                      className="rounded-lg p-1 text-slate-400 hover:text-red-500"
-                                    >
-                                      <Trash2 className="h-4 w-4" />
-                                    </button>
-                                  </div>
+                                  <ActionDropdown
+                                    items={[
+                                      {
+                                        label: "Edit",
+                                        onClick: () => {
+                                          setCategoryForm({
+                                            name: String(c.name || ""),
+                                            code: String(c.code || ""),
+                                            coverImageUrl: String(c.coverImageUrl || ""),
+                                            defaultImageUrl: String(c.defaultImageUrl || ""),
+                                          });
+                                          setCategoryModal({ open: true, item: c });
+                                        },
+                                      },
+                                      {
+                                        label: "Delete",
+                                        tone: "rose",
+                                        onClick: () => handleDeleteCategory(c),
+                                      },
+                                    ]}
+                                  />
                                 </td>
                               </tr>
                             ))
                           )}
                         </tbody>
                       </table>
-                    </div>
+                    </TopScrollContainer>
                     <Pagination
                       currentPage={categoryPage}
                       totalItems={categories.length}
@@ -2345,7 +2540,7 @@ export default function ShareProjectAdminDashboardPage() {
                     </div>
 
                     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-                      <div className="max-h-[460px] overflow-x-auto overflow-y-auto">
+                      <TopScrollContainer className="max-h-[460px] overflow-y-auto">
                         {analyticsTab === "views" ? (
                           <table className="w-full text-left text-xs">
                             <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
@@ -2476,7 +2671,7 @@ export default function ShareProjectAdminDashboardPage() {
                             </tbody>
                           </table>
                         )}
-                      </div>
+                      </TopScrollContainer>
                       <Pagination
                         currentPage={analyticsPage}
                         totalItems={activeList.length}
@@ -2600,7 +2795,7 @@ export default function ShareProjectAdminDashboardPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
           <form
             onSubmit={handleSaveCategory}
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-base">
@@ -2640,6 +2835,82 @@ export default function ShareProjectAdminDashboardPage() {
                   placeholder="e.g. AGRO"
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 font-mono uppercase"
                 />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block">
+                  Default Image (Card View)
+                </label>
+                <div className="mt-1 flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={categoryForm.defaultImageUrl}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, defaultImageUrl: e.target.value })}
+                    placeholder="Image URL or upload below"
+                    className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                  />
+                  <label className="cursor-pointer rounded-xl bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100">
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/jpg,.jfif,image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const r = new FileReader();
+                        r.onload = () =>
+                          setCategoryForm((prev) => ({ ...prev, defaultImageUrl: String(r.result || "") }));
+                        r.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                </div>
+                {categoryForm.defaultImageUrl && (
+                  <img
+                    src={categoryForm.defaultImageUrl}
+                    alt="Default Preview"
+                    className="mt-2 h-20 w-full rounded-xl object-cover border border-slate-200"
+                  />
+                )}
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-600 block">
+                  Cover Photo (Full-Wide Category Profile)
+                </label>
+                <div className="mt-1 flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={categoryForm.coverImageUrl}
+                    onChange={(e) => setCategoryForm({ ...categoryForm, coverImageUrl: e.target.value })}
+                    placeholder="Cover Image URL or upload below"
+                    className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                  />
+                  <label className="cursor-pointer rounded-xl bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100">
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/jpg,.jfif,image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const r = new FileReader();
+                        r.onload = () =>
+                          setCategoryForm((prev) => ({ ...prev, coverImageUrl: String(r.result || "") }));
+                        r.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                </div>
+                {categoryForm.coverImageUrl && (
+                  <img
+                    src={categoryForm.coverImageUrl}
+                    alt="Cover Preview"
+                    className="mt-2 h-20 w-full rounded-xl object-cover border border-slate-200"
+                  />
+                )}
               </div>
             </div>
             <div className="mt-5 flex justify-end gap-2">
@@ -2819,6 +3090,152 @@ export default function ShareProjectAdminDashboardPage() {
                     placeholder="Min 8 characters"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
                   />
+                </div>
+              )}
+
+              {userModal.item && (
+                <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/40 p-4 space-y-3 mt-2">
+                  <p className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
+                    Organization Details &amp; Channel Branding (Cover Banner &amp; Logo)
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Organization Name
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.companyName}
+                        onChange={(e) => setUserForm({ ...userForm, companyName: e.target.value })}
+                        placeholder="e.g. Fleek Homes"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Business Type
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.businessType}
+                        onChange={(e) => setUserForm({ ...userForm, businessType: e.target.value })}
+                        placeholder="e.g. Private Limited Company"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Trade License
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.tradeLicense}
+                        onChange={(e) => setUserForm({ ...userForm, tradeLicense: e.target.value })}
+                        placeholder="Trade license number"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Office Address
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.officeAddress}
+                        onChange={(e) => setUserForm({ ...userForm, officeAddress: e.target.value })}
+                        placeholder="Office address"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Website URL
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.website}
+                        onChange={(e) => setUserForm({ ...userForm, website: e.target.value })}
+                        placeholder="https://..."
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Social / Facebook Link
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.facebookPage}
+                        onChange={(e) => setUserForm({ ...userForm, facebookPage: e.target.value })}
+                        placeholder="https://facebook.com/..."
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Cover Banner Image (URL or Upload)
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.orgCoverUrl}
+                        onChange={(e) => setUserForm({ ...userForm, orgCoverUrl: e.target.value })}
+                        placeholder="https://... or upload image"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () =>
+                            setUserForm((prev) => ({ ...prev, orgCoverUrl: String(reader.result || "") }));
+                          reader.readAsDataURL(file);
+                        }}
+                        className="mt-1.5 block w-full text-[11px] text-slate-500 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-2.5 file:py-1 file:text-[11px] file:font-semibold file:text-emerald-700 hover:file:bg-emerald-200"
+                      />
+                      {userForm.orgCoverUrl && (
+                        <img
+                          src={userForm.orgCoverUrl}
+                          alt="Cover preview"
+                          className="mt-2 h-16 w-full rounded-lg border border-slate-200 object-cover"
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-600">
+                        Organization Logo (URL or Upload)
+                      </label>
+                      <input
+                        type="text"
+                        value={userForm.orgLogoUrl}
+                        onChange={(e) => setUserForm({ ...userForm, orgLogoUrl: e.target.value })}
+                        placeholder="/image/logo.jpeg or upload"
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () =>
+                            setUserForm((prev) => ({ ...prev, orgLogoUrl: String(reader.result || "") }));
+                          reader.readAsDataURL(file);
+                        }}
+                        className="mt-1.5 block w-full text-[11px] text-slate-500 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-2.5 file:py-1 file:text-[11px] file:font-semibold file:text-emerald-700 hover:file:bg-emerald-200"
+                      />
+                      {userForm.orgLogoUrl && (
+                        <img
+                          src={userForm.orgLogoUrl}
+                          alt="Logo preview"
+                          className="mt-2 h-14 w-14 rounded-full border border-slate-200 bg-white object-cover"
+                        />
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
 
