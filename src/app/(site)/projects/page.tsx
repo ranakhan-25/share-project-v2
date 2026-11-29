@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { PageHero } from "@/components/site/sections/PageHero";
+import { TopOrganizationsSection } from "@/components/site/sections/TopOrganizationsSection";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import type { OwnerProject } from "@/lib/owner-projects";
@@ -455,6 +456,39 @@ export default function ProjectsPage() {
             </div>
           </div>
 
+          {/* Business Category Cards */}
+          {categories.length > 1 && (
+            <div className="mt-6">
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-sm font-bold text-slate-800">
+                  {t({ bn: "বিজনেস ক্যাটাগরি অনুযায়ী দেখুন", en: "Browse by Business Category" })}
+                </h3>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                {categories.slice(1).map((cat) => {
+                  const count = ownerPublished.filter((p) => p.category === cat).length;
+                  return (
+                    <Link
+                      key={cat}
+                      href={`/projects/category/${encodeURIComponent(cat)}`}
+                      className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xs transition hover:border-emerald-300 hover:bg-emerald-50/40"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-slate-900 group-hover:text-emerald-700">
+                          {cat}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {count} {t({ bn: "প্রজেক্ট", en: "Projects" })}
+                        </p>
+                      </div>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="mt-6 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
             {loading && ownerPublished.length === 0 ? (
               Array.from({ length: 6 }).map((_, idx) => (
@@ -686,6 +720,8 @@ export default function ProjectsPage() {
           )}
         </div>
       </section>
+
+      <TopOrganizationsSection />
 
       {/* Share Project Modal */}
       <ShareProjectModal

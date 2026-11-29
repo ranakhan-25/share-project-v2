@@ -89,6 +89,17 @@ export default function RegisterPage() {
   const [userType, setUserType] = useState<RoleType>("seller");
   const [entityType, setEntityType] = useState<EntityType>("individual");
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const qs = new URLSearchParams(window.location.search);
+    const r = qs.get("role");
+    const em = qs.get("email");
+    const ph = qs.get("phone");
+    if (r === "seller" || r === "buyer") setUserType(r);
+    if (em) setEmail(em);
+    if (ph) setPhone(ph);
+  }, []);
+
   // 1. Individual Details
   const [nidNumber, setNidNumber] = useState("");
   const [profession, setProfession] = useState("");

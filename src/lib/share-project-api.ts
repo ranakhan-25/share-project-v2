@@ -168,7 +168,13 @@ export async function getShareUserProfile() {
   return unwrap<Record<string, unknown>>(response.data);
 }
 
-export async function updateShareUserProfile(dto: { name?: string; phone?: string }) {
+export async function updateShareUserProfile(dto: {
+  name?: string;
+  phone?: string;
+  orgLogoUrl?: string;
+  orgCoverUrl?: string;
+  profile?: Record<string, unknown>;
+}) {
   const response = await api.patch("/realbizpro/api/v1/share-user/profile", dto);
   return unwrap<Record<string, unknown>>(response.data);
 }
@@ -600,6 +606,84 @@ export async function applyOwnerDefaultImageToEmptyApi(defaultImageUrl: string) 
   });
   clearClientProjectCache();
   return unwrap<{ updatedCount: number }>(res.data);
+}
+
+export interface TopOrganizationSummary {
+  ownerId: number;
+  organizationName: string;
+  businessType: string;
+  websiteUrl: string;
+  socialLink: string;
+  officeAddress: string;
+  logoUrl: string;
+  coverUrl: string;
+  publishedCount: number;
+  followerCount: number;
+}
+
+export interface OrganizationChannelData extends TopOrganizationSummary {
+  ownerUuid: string;
+  isFollowing: boolean;
+  bellEnabled: boolean;
+  projects: ShareApiProject[];
+}
+
+export interface UserNotificationItem {
+  id: number;
+  uuid: string;
+  title: string;
+  message: string;
+  link?: string;
+  type?: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export async function getPublicTopOrganizations() {
+  return cachedGet<TopOrganizationSummary[]>(`${ROOT}/public/organizations`, 30000);
+}
+
+export async function getPublicOrganizationChannel(ownerId: number | string, viewerUserId?: number) {
+  const qs = viewerUserId ? `?viewerUserId=${viewerUserId}` : "";
+  const res = await api.get(`${ROOT}/public/organizations/${encodeURIComponent(String(ownerId))}${qs}`);
+  return unwrap<OrganizationChannelData>(res.data);
+}
+
+export async function toggleOrganizationFollow(ownerId: number | string) {
+  const res = await api.post(`${ROOT}/user/organizations/${encodeURIComponent(String(ownerId))}/follow`, {});
+  return unwrap<{ isFollowing: boolean; bellEnabled: boolean; followerCount: number }>(res.data);
+}
+
+export async function toggleOrganizationBell(ownerId: number | string, bellEnabled: boolean) {
+  const res = await api.patch(`${ROOT}/user/organizations/${encodeURIComponent(String(ownerId))}/bell`, {
+    bellEnabled,
+  });
+  return unwrap<{ isFollowing: boolean; bellEnabled: boolean }>(res.data);
+}
+
+export async function getUserNotifications() {
+  const res = await api.get(`${ROOT}/user/notifications`);
+  return unwrap<{ unreadCount: number; notifications: UserNotificationItem[] }>(res.data);
+}
+
+export async function markUserNotificationRead(id: number) {
+  const res = await api.patch(`${ROOT}/user/notifications/${id}/read`, {});
+  return unwrap<{ success: boolean }>(res.data);
+}
+
+export async function markAllUserNotificationsRead() {
+  const res = await api.patch(`${ROOT}/user/notifications/read-all`, {});
+  return unwrap<{ success: boolean }>(res.data);
+}
+
+export async function checkInvestorAccount(email?: string, phone?: string) {
+  const res = await api.post(`${ROOT}/public/check-investor-account`, { email, phone });
+  return unwrap<{ exists: boolean; role?: string | null }>(res.data);
+}
+
+export async function getOwnerProjectByUuid(uuid: string) {
+  const res = await api.get(`${ROOT}/owner/projects/${encodeURIComponent(uuid)}`);
+  return unwrap<ShareApiProject & Record<string, any>>(res.data);
 }
 
 

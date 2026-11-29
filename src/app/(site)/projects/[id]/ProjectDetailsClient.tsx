@@ -11,6 +11,7 @@ import {
   Coins,
   Download,
   ExternalLink,
+  Eye,
   FileText,
   Heart,
   Lock,
@@ -28,12 +29,14 @@ import toast from "react-hot-toast";
 import { useLang } from "@/lib/i18n";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import {
+  checkInvestorAccount,
   getProjectFavoriteStatusApi,
   getPublicProject,
   recordPublicProjectView,
   requestPublicInvestment,
   toggleProjectFavoriteApi,
 } from "@/lib/share-project-api";
+import { stripLegacyEntityBlock } from "@/components/projects/ProjectSubmissionForm";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { showAlert } from "@/lib/swal";
 
@@ -101,6 +104,15 @@ export default function ProjectDetailsClient() {
   const [favorited, setFavorited] = useState(false);
   const [favoriteLoading, setFavoriteLoading] = useState(false);
   const [loggedInUser, setLoggedInUser] = useState<any>(null);
+  const [previewDoc, setPreviewDoc] = useState<ProjectDoc | null>(null);
+  const [projectMeta, setProjectMeta] = useState<{
+    ownerId?: number;
+    userType?: string;
+    companyName?: string;
+    approxSizeSqFt?: number;
+    perSqFtRate?: number;
+    totalApproxCost?: number;
+  }>({});
   const available = project
     ? Math.max(0, project.totalShares - project.soldShares)
     : 0;
@@ -111,19 +123,30 @@ export default function ProjectDetailsClient() {
     void getPublicProject(params.id)
       .then((row: any) => {
         const rawDocs = row.documents || [];
+        const apiBase =
+          process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5002";
         const parsedDocs: ProjectDoc[] = rawDocs.map((doc: any) => {
           if (typeof doc === "string") {
-            return { title: doc.split("/").pop() || "Document", url: doc };
+            const u = doc.startsWith("/") ? `${apiBase}${doc}` : doc;
+            return { title: doc.split("/").pop() || "Document", url: u };
           }
+          const rawUrl = String(doc.url || "#");
           return {
             title: doc.title || "Project Document",
-            url: doc.url || "#",
+            url: rawUrl.startsWith("/") ? `${apiBase}${rawUrl}` : rawUrl,
             fileType: doc.fileType || "PDF",
           };
         });
 
-        const apiBase =
-          process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5002";
+        setProjectMeta({
+          ownerId: row.ownerId ? Number(row.ownerId) : undefined,
+          userType: row.userType || "",
+          companyName: row.companyName || "",
+          approxSizeSqFt: Number(row.approxSizeSqFt || 0),
+          perSqFtRate: Number(row.perSqFtRate || 0),
+          totalApproxCost: Number(row.totalApproxCost || 0),
+        });
+
         const rawThumb = String(row.thumbnailUrl || "");
         const resolvedThumb = rawThumb.startsWith("/")
           ? `${apiBase}${rawThumb}`
@@ -248,15 +271,46 @@ export default function ProjectDetailsClient() {
     event.preventDefault();
     setInvestmentError("");
 
+    const enteredEmail =
+      investorType === "INDIVIDUAL" ? individualForm.email.trim() : orgForm.email.trim();
+    const enteredPhone =
+      investorType === "INDIVIDUAL" ? individualForm.phone.trim() : orgForm.officePhone.trim();
+
     const currentUser = getStoredUser();
     if (!currentUser) {
+      let accountExists = false;
+      if (enteredEmail || enteredPhone) {
+        try {
+          const check = await checkInvestorAccount(enteredEmail, enteredPhone);
+          accountExists = Boolean(check?.exists);
+        } catch {
+          accountExists = false;
+        }
+      }
+
+      if (!accountExists) {
+        await showAlert.warning(
+          t({ bn: "সেলার/অ্যাকাউন্ট নেই", en: "Registration Required" }),
+          t({
+            bn: "আপনার এখন পর্যন্ত কোনো Seller অ্যাকাউন্ট নেই, Interested হলে Seller হিসেবে রেজিস্ট্রেশন করতে হবে।",
+            en: "আপনার এখন পর্যন্ত কোনো Seller অ্যাকাউন্ট নেই, Interested হলে Seller হিসেবে রেজিস্ট্রেশন করতে হবে।",
+          }),
+        );
+        const qs = new URLSearchParams({ role: "seller" });
+        if (enteredEmail) qs.set("email", enteredEmail);
+        if (enteredPhone) qs.set("phone", enteredPhone);
+        router.push(`/register?${qs.toString()}`);
+        return;
+      }
+
       await showAlert.warning(
         t({ bn: "লগইন প্রয়োজন", en: "Login First" }),
         t({
-          bn: "ইনভেস্ট করার জন্য অনুগ্রহ করে আগে লগইন করুন।",
-          en: "Please log in first before submitting an investment request.",
+          bn: "এই ইমেইল/ফোন দিয়ে আপনার অ্যাকাউন্ট রয়েছে। ইনভেস্ট করার জন্য অনুগ্রহ করে আগে লগইন করুন।",
+          en: "An account exists with these credentials. Please log in first to invest.",
         }),
       );
+      router.push("/login");
       return;
     }
 
@@ -485,8 +539,41 @@ export default function ProjectDetailsClient() {
                 {t({ bn: "প্রজেক্ট পরিচিতি", en: "Project overview" })}
               </h2>
               <p className="mt-3 max-w-3xl leading-relaxed text-slate-600 whitespace-pre-line">
-                {t(project.description)}
+                {stripLegacyEntityBlock(t(project.description))}
               </p>
+
+              {(projectMeta.ownerId && ["organization", "organisation"].includes((projectMeta.userType || "").toLowerCase())) ||
+              (projectMeta.approxSizeSqFt || 0) > 0 ||
+              (projectMeta.perSqFtRate || 0) > 0 ||
+              (projectMeta.totalApproxCost || 0) > 0 ? (
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  {projectMeta.ownerId &&
+                    ["organization", "organisation"].includes((projectMeta.userType || "").toLowerCase()) && (
+                      <Link
+                        href={`/organizations/${projectMeta.ownerId}`}
+                        className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
+                      >
+                        <Building2 className="h-4 w-4 text-emerald-600" />
+                        {projectMeta.companyName || "Organization Channel"} — Visit Channel &amp; Follow
+                      </Link>
+                    )}
+                  {(projectMeta.approxSizeSqFt || 0) > 0 && (
+                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                      Approx. Size: {num(projectMeta.approxSizeSqFt || 0)} sq.ft
+                    </span>
+                  )}
+                  {(projectMeta.perSqFtRate || 0) > 0 && (
+                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                      Dev Rate: {taka(projectMeta.perSqFtRate || 0)} / sq.ft
+                    </span>
+                  )}
+                  {(projectMeta.totalApproxCost || 0) > 0 && (
+                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                      Total Approx. Dev Cost: {taka(projectMeta.totalApproxCost || 0)}
+                    </span>
+                  )}
+                </div>
+              ) : null}
 
               <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
@@ -697,16 +784,15 @@ export default function ProjectDetailsClient() {
                           </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-1.5">
-                          <a
-                            href={doc.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <button
+                            type="button"
+                            onClick={() => setPreviewDoc(doc)}
                             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
-                            title="View Document"
+                            title="Preview Document"
                           >
-                            <ExternalLink className="h-3 w-3" />
-                            View
-                          </a>
+                            <Eye className="h-3 w-3" />
+                            Preview
+                          </button>
                           <a
                             href={doc.url}
                             download={doc.title || "document"}
@@ -1234,6 +1320,57 @@ export default function ProjectDetailsClient() {
               >
                 {t({ bn: "এই পেজেই থাকুন", en: "Stay on this page" })}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Document Preview Modal (PDF & JPEG/PNG/JFIF/JPG) */}
+      {previewDoc && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 p-4 backdrop-blur-xs">
+          <div className="max-h-[92vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+              <div className="min-w-0">
+                <h3 className="truncate text-sm font-bold text-slate-900">{previewDoc.title}</h3>
+                <p className="text-[11px] text-slate-500 uppercase">{previewDoc.fileType || "Document"}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={previewDoc.url}
+                  download={previewDoc.title || "document"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Download
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewDoc(null)}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+            <div className="bg-slate-50 p-4">
+              {previewDoc.url.toLowerCase().includes(".pdf") ||
+              previewDoc.title.toLowerCase().includes(".pdf") ||
+              (previewDoc.fileType || "").toLowerCase().includes("pdf") ||
+              previewDoc.url.includes("/documents/") ? (
+                <iframe
+                  src={previewDoc.url}
+                  title={previewDoc.title}
+                  className="h-[72vh] w-full rounded-xl border border-slate-200 bg-white"
+                />
+              ) : (
+                <img
+                  src={previewDoc.url}
+                  alt={previewDoc.title}
+                  className="mx-auto max-h-[72vh] w-auto rounded-xl object-contain"
+                />
+              )}
             </div>
           </div>
         </div>

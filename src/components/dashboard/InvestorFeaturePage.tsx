@@ -18,6 +18,7 @@ import {
   getShareProjectNotifications,
   getShareProjectPortfolio,
   getShareUserProfile,
+  getUserNotifications,
   updateShareUserProfile,
 } from "@/lib/share-project-api";
 import {
@@ -93,8 +94,19 @@ export function InvestorFeaturePage({ feature }: { feature: InvestorFeature }) {
         }
       } else if (feature === "notifications") {
         if (hasToken) {
-          const data = await getShareProjectNotifications();
-          setNotifications(data);
+          const [data, orgRes] = await Promise.all([
+            getShareProjectNotifications().catch(() => []),
+            getUserNotifications().catch(() => ({ unreadCount: 0, notifications: [] })),
+          ]);
+          const orgItems = (orgRes?.notifications || []).map((n) => ({
+            id: `org-${n.id}`,
+            title: n.title,
+            message: n.message,
+            createdAt: n.createdAt,
+            read: n.isRead,
+            link: n.link,
+          }));
+          setNotifications([...orgItems, ...(Array.isArray(data) ? data : [])]);
         }
       }
     } catch (cause) {

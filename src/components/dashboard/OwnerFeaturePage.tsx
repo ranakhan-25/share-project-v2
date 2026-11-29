@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
+import { ProjectSubmissionForm } from "@/components/projects/ProjectSubmissionForm";
 import { showAlert } from "@/lib/swal";
 import {
   statusLabel,
@@ -561,21 +562,12 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
     );
   }
 
-  // Handle Create or Edit View
+  // Handle Create or Edit View (uses unified ProjectSubmissionForm with Individual/Community/Organization pattern)
   if (feature === "create" || feature === "edit") {
     return (
-      <ProjectForm
-        title={feature === "edit" ? "Edit Project" : "Create Project"}
-        subtitle={feature === "edit" ? "Update project details and resubmit if rejected." : "Add project information and save it as a draft or submit it for approval."}
-        form={form}
-        categories={categories}
-        saving={saving}
-        error={error}
-        message={message}
-        updateForm={updateForm}
-        onBack={() => window.history.back()}
-        onSave={() => void saveProject(false)}
-        onSubmit={() => void saveProject(true)}
+      <ProjectSubmissionForm
+        editProjectId={feature === "edit" ? projectId : undefined}
+        inDashboard
       />
     );
   }
@@ -2045,34 +2037,78 @@ function ProjectForm({
 }
 
 function ProfileSettings() {
-  const [form, setForm] = useState({ name: "", email: "", phone: "", organization: "", bio: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    organization: "",
+    businessType: "Private Limited Company",
+    tradeLicense: "",
+    website: "",
+    facebookPage: "",
+    officeAddress: "",
+    orgLogoUrl: "/image/logo.jpeg",
+    orgCoverUrl: "",
+    bio: "",
+  });
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     void getShareUserProfile()
-      .then((profile) =>
+      .then((profile: any) => {
+        const p = (profile.profile as Record<string, any>) || {};
         setForm({
           name: String(profile.name || ""),
           email: String(profile.email || ""),
           phone: String(profile.phone || ""),
-          organization: "",
-          bio: "",
-        })
-      )
+          organization: String(p.companyName || ""),
+          businessType: String(p.businessType || "Private Limited Company"),
+          tradeLicense: String(p.tradeLicense || p.tradeLicenseNo || ""),
+          website: String(p.website || ""),
+          facebookPage: String(p.facebookPage || p.socialLink || ""),
+          officeAddress: String(p.officeAddress || ""),
+          orgLogoUrl: String(profile.orgLogoUrl || "/image/logo.jpeg"),
+          orgCoverUrl: String(profile.orgCoverUrl || ""),
+          bio: String(p.bio || ""),
+        });
+      })
       .catch((cause) => setError(cause instanceof Error ? cause.message : "Could not load profile."))
       .finally(() => setLoading(false));
   }, []);
+
+  const handleImageFile = (fieldKey: "orgLogoUrl" | "orgCoverUrl", file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setForm((prev) => ({ ...prev, [fieldKey]: String(reader.result || "") }));
+    };
+    reader.readAsDataURL(file);
+  };
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
     setSaved(false);
     try {
-      await updateShareUserProfile({ name: form.name.trim(), phone: form.phone.trim() });
+      await updateShareUserProfile({
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        orgLogoUrl: form.orgLogoUrl.trim() || "/image/logo.jpeg",
+        orgCoverUrl: form.orgCoverUrl.trim(),
+        profile: {
+          companyName: form.organization.trim(),
+          businessType: form.businessType.trim(),
+          tradeLicense: form.tradeLicense.trim(),
+          website: form.website.trim(),
+          facebookPage: form.facebookPage.trim(),
+          officeAddress: form.officeAddress.trim(),
+          bio: form.bio.trim(),
+        },
+      });
       setSaved(true);
-      toast.success("Profile saved successfully.");
+      toast.success("Profile & Organization channel branding saved successfully.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save profile.");
       toast.error("Could not save profile.");
@@ -2083,10 +2119,12 @@ function ProfileSettings() {
     "mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100";
 
   return (
-    <form onSubmit={save} className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-5">
+    <form onSubmit={save} className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6">
       <div>
-        <h2 className="text-base font-bold text-slate-900">Profile Settings</h2>
-        <p className="text-xs text-slate-500 mt-0.5">Manage your personal information and contact details</p>
+        <h2 className="text-base font-bold text-slate-900">Profile &amp; Organization Channel Settings</h2>
+        <p className="text-xs text-slate-500 mt-0.5">
+          Manage your personal info, Organization Cover Banner, Logo, Trade License, Website &amp; Social links
+        </p>
       </div>
 
       {saved && (
@@ -2100,29 +2138,133 @@ function ProfileSettings() {
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {[
-          ["name", "Full Name"],
-          ["email", "Email Address"],
-          ["phone", "Phone Number"],
-          ["organization", "Organization"],
-        ].map(([keyName, label]) => (
-          <label key={keyName}>
-            <span className="text-xs font-semibold text-slate-700">{label}</span>
+      {/* YouTube-style Cover & Logo Preview */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+        <div
+          className="relative h-36 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-800 bg-cover bg-center"
+          style={form.orgCoverUrl ? { backgroundImage: `url(${form.orgCoverUrl})` } : undefined}
+        >
+          <label className="absolute right-3 top-3 cursor-pointer rounded-xl bg-white/90 px-3 py-1.5 text-[11px] font-bold text-slate-800 shadow-xs hover:bg-white">
+            Upload Cover Banner
             <input
-              type={keyName === "email" ? "email" : "text"}
-              required={keyName !== "organization"}
-              readOnly={keyName === "email" || keyName === "organization"}
-              value={form[keyName as keyof typeof form]}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, [keyName]: event.target.value }))
-              }
-              className={`${field} ${
-                keyName === "email" || keyName === "organization" ? "bg-slate-100 text-slate-500 cursor-not-allowed" : ""
-              }`}
+              type="file"
+              accept="image/jpeg,image/png,image/jpg,.jfif,image/*"
+              className="hidden"
+              onChange={(e) => handleImageFile("orgCoverUrl", e.target.files?.[0])}
             />
           </label>
-        ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 bg-white">
+          <div className="flex items-center gap-3.5">
+            <img
+              src={form.orgLogoUrl || "/image/logo.jpeg"}
+              alt="Organization Logo"
+              className="-mt-10 h-16 w-16 rounded-full border-4 border-white bg-white object-cover shadow-md"
+            />
+            <div>
+              <p className="text-sm font-bold text-slate-900">{form.organization || form.name || "Your Organization"}</p>
+              <p className="text-xs text-slate-500">{form.businessType}</p>
+            </div>
+          </div>
+          <label className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+            Change Organization Logo
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/jpg,.jfif,image/*"
+              className="hidden"
+              onChange={(e) => handleImageFile("orgLogoUrl", e.target.files?.[0])}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Full Name</span>
+          <input
+            type="text"
+            required
+            value={form.name}
+            onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))}
+            className={field}
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Email Address</span>
+          <input
+            type="email"
+            readOnly
+            value={form.email}
+            className={`${field} bg-slate-100 text-slate-500 cursor-not-allowed`}
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Phone Number</span>
+          <input
+            type="text"
+            required
+            value={form.phone}
+            onChange={(e) => setForm((c) => ({ ...c, phone: e.target.value }))}
+            className={field}
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Organization Name</span>
+          <input
+            type="text"
+            value={form.organization}
+            onChange={(e) => setForm((c) => ({ ...c, organization: e.target.value }))}
+            className={field}
+            placeholder="Company / Organization Name"
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Business Type</span>
+          <input
+            type="text"
+            value={form.businessType}
+            onChange={(e) => setForm((c) => ({ ...c, businessType: e.target.value }))}
+            className={field}
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Trade License No</span>
+          <input
+            type="text"
+            value={form.tradeLicense}
+            onChange={(e) => setForm((c) => ({ ...c, tradeLicense: e.target.value }))}
+            className={field}
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Website URL</span>
+          <input
+            type="text"
+            value={form.website}
+            onChange={(e) => setForm((c) => ({ ...c, website: e.target.value }))}
+            className={field}
+            placeholder="https://..."
+          />
+        </label>
+        <label>
+          <span className="text-xs font-semibold text-slate-700">Social / Facebook Link</span>
+          <input
+            type="text"
+            value={form.facebookPage}
+            onChange={(e) => setForm((c) => ({ ...c, facebookPage: e.target.value }))}
+            className={field}
+            placeholder="https://facebook.com/..."
+          />
+        </label>
+        <label className="md:col-span-2">
+          <span className="text-xs font-semibold text-slate-700">Office Address</span>
+          <input
+            type="text"
+            value={form.officeAddress}
+            onChange={(e) => setForm((c) => ({ ...c, officeAddress: e.target.value }))}
+            className={field}
+          />
+        </label>
         <label className="md:col-span-2">
           <span className="text-xs font-semibold text-slate-700">Bio</span>
           <textarea
