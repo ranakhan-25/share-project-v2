@@ -652,6 +652,21 @@ export interface UserNotificationItem {
   createdAt: string;
 }
 
+export const HERO_IMAGE_CHANGED_EVENT = "share-project:hero-image-changed";
+
+export async function getPublicSiteSettings() {
+  try {
+    const res = await api.get(`${ROOT}/public/site-settings`);
+    const data = unwrap<{ heroImageUrl?: string; updatedAt?: string }>(res.data);
+    return {
+      heroImageUrl: resolveBackendAssetUrl(data?.heroImageUrl) || "/image/images1.jpg",
+      updatedAt: data?.updatedAt,
+    };
+  } catch {
+    return { heroImageUrl: "/image/images1.jpg" };
+  }
+}
+
 export async function getPublicTopOrganizations() {
   const rows = await cachedGet<TopOrganizationSummary[]>(`${ROOT}/public/organizations`, 30000);
   return Array.isArray(rows)

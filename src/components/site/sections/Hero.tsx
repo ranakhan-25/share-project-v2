@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, PlayCircle } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { CountUp } from "@/components/ui/CountUp";
-import Image from "next/image";
+import { getPublicSiteSettings, HERO_IMAGE_CHANGED_EVENT } from "@/lib/share-project-api";
 
 const AVATARS = [
   "from-emerald-400 to-teal-500",
@@ -15,6 +16,25 @@ const AVATARS = [
 ];
 
 function HeroVisual() {
+  const [heroImageUrl, setHeroImageUrl] = useState<string>("/image/images1.jpg");
+
+  useEffect(() => {
+    let active = true;
+    const loadHero = () => {
+      void getPublicSiteSettings().then((res) => {
+        if (active && res?.heroImageUrl) {
+          setHeroImageUrl(res.heroImageUrl);
+        }
+      });
+    };
+    loadHero();
+    window.addEventListener(HERO_IMAGE_CHANGED_EVENT, loadHero);
+    return () => {
+      active = false;
+      window.removeEventListener(HERO_IMAGE_CHANGED_EVENT, loadHero);
+    };
+  }, []);
+
   return (
     <div className="relative mx-auto flex h-[400px] w-full max-w-[600px] items-center justify-center lg:h-[500px]">
       {/* Soft glow */}
@@ -31,14 +51,14 @@ function HeroVisual() {
         }}
         className="relative w-full overflow-hidden rounded-3xl shadow-2xl shadow-black/10"
       >
-        <div className="relative aspect-[4/3] w-full min-h-[300px] lg:min-h-[480px]">
-          <Image
-            src="/image/images1.jpg"
+        <div className="relative aspect-[4/3] w-full min-h-[300px] lg:min-h-[480px] bg-slate-100">
+          <img
+            src={heroImageUrl || "/image/images1.jpg"}
             alt="Portfolio growth chart"
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 600px"
-            priority
+            onError={(e) => {
+              e.currentTarget.src = "/image/images1.jpg";
+            }}
+            className="h-full w-full object-cover"
           />
         </div>
       </motion.div>
