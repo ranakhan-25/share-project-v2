@@ -32,11 +32,14 @@ import {
   applyDefaultImageToEmptyProjects,
   getProjects,
   updateAdminProjectThumbnail,
+  updateAdminSiteSettings,
   type ShareProjectRecord,
 } from "@/lib/admin-share-project-api";
 import {
   applyOwnerDefaultImageToEmptyApi,
   getOwnerProjects,
+  getPublicSiteSettings,
+  HERO_IMAGE_CHANGED_EVENT,
   updateOwnerProjectThumbnailApi,
 } from "@/lib/share-project-api";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
@@ -56,6 +59,9 @@ export function AdminProjectImageSettings() {
   const [savingProjectUuid, setSavingProjectUuid] = useState<string | null>(null);
   const [applyingDefaults, setApplyingDefaults] = useState(false);
   const [projectSearch, setProjectSearch] = useState("");
+  const [heroImageInput, setHeroImageInput] = useState<string>("");
+  const [heroImagePreview, setHeroImagePreview] = useState<string>("/image/images1.jpg");
+  const [savingHeroImage, setSavingHeroImage] = useState(false);
 
   const isAdminUser = () => {
     const u = getStoredUser() as any;
@@ -83,7 +89,35 @@ export function AdminProjectImageSettings() {
 
   useEffect(() => {
     void loadProjectsForImages();
+    if (isAdminUser()) {
+      void getPublicSiteSettings().then((res) => {
+        const url = res?.heroImageUrl || "/image/images1.jpg";
+        setHeroImagePreview(url);
+        setHeroImageInput(url === "/image/images1.jpg" ? "" : url);
+      });
+    }
   }, []);
+
+  async function handleSaveHeroImage(nextUrl: string) {
+    setSavingHeroImage(true);
+    try {
+      const res: any = await updateAdminSiteSettings(nextUrl);
+      const updated = res?.data?.heroImageUrl || res?.heroImageUrl || nextUrl || "/image/images1.jpg";
+      setHeroImagePreview(updated);
+      setHeroImageInput(nextUrl ? nextUrl : "");
+      window.dispatchEvent(new Event(HERO_IMAGE_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "ল্যান্ডিং পেজের হিরো ইমেজ আপডেট হয়েছে!",
+          en: "Landing page hero image updated!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update hero image");
+    } finally {
+      setSavingHeroImage(false);
+    }
+  }
 
   async function handleApplyDefaultToEmptyProjects() {
     const confirmed = await showAlert.confirm(
@@ -275,6 +309,102 @@ export function AdminProjectImageSettings() {
 
   return (
     <div className="space-y-6">
+      {/* Admin Landing Page Hero Image Settings */}
+      {isAdminUser() && (
+        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                <Sparkles className="h-3 w-3" />
+                {t({ bn: "ল্যান্ডিং পেজ হিরো সেকশন", en: "Landing Page Hero Section" })}
+              </span>
+              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+                {t({ bn: "হিরো সেকশন ডান পাশের ছবি পরিবর্তন করুন", en: "Hero Section Right-Side Image" })}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {t({
+                  bn: "হোম পেজের হিরো সেকশনের ডান পাশে যে ছবি দেখায় তা এখান থেকে আপডেট করুন।",
+                  en: "Update the right-side hero image displayed on the landing page.",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingHeroImage}
+              onClick={() => void handleSaveHeroImage("")}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t({ bn: "ডিফল্ট ছবিতে ফিরুন", en: "Reset Hero Image" })}
+            </button>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-5">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                <img
+                  src={heroImagePreview || "/image/images1.jpg"}
+                  alt="Hero preview"
+                  onError={(e) => {
+                    e.currentTarget.src = "/image/images1.jpg";
+                  }}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+            <div className="lg:col-span-7 space-y-3">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block">
+                  {t({ bn: "ছবির URL দিন", en: "Hero Image URL" })}
+                </label>
+                <div className="mt-1.5 flex gap-2">
+                  <input
+                    type="text"
+                    value={heroImageInput}
+                    onChange={(e) => setHeroImageInput(e.target.value)}
+                    placeholder="https://... or /image/images1.jpg"
+                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingHeroImage || !heroImageInput.trim()}
+                    onClick={() => void handleSaveHeroImage(heroImageInput.trim())}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    {savingHeroImage ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save Image" })}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block">
+                  {t({ bn: "অথবা নতুন ছবি আপলোড করুন", en: "Or Upload New Image" })}
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={savingHeroImage}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const dataUrl = await compressImageFileToDataUrl(file);
+                      setHeroImagePreview(dataUrl);
+                      setHeroImageInput("");
+                      await handleSaveHeroImage(dataUrl);
+                    } catch {
+                      toast.error("Could not process image");
+                    }
+                  }}
+                  className="mt-1.5 block w-full text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 pb-5">
         <div>

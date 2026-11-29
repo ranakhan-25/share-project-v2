@@ -526,3 +526,10 @@ export async function applyDefaultImageToEmptyProjects(defaultImageUrl: string, 
     body: { defaultImageUrl, ...(categoryId ? { categoryId } : {}) },
   });
 }
+
+export async function updateAdminSiteSettings(heroImageUrl: string) {
+  return request(`/share-project/admin/site-settings`, {
+    method: "PATCH",
+    body: { heroImageUrl },
+  });
+}
