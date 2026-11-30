@@ -136,6 +136,21 @@ export default function RegisterPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const roleParam = sp.get("role")?.toLowerCase();
+    if (roleParam === "buyer" || roleParam === "seller") {
+      setUserType(roleParam);
+    }
+    const nameParam = sp.get("name");
+    const emailParam = sp.get("email");
+    const phoneParam = sp.get("phone");
+    if (nameParam) setName(nameParam);
+    if (emailParam) setEmail(emailParam);
+    if (phoneParam) setPhone(phoneParam);
+  }, []);
+
+  useEffect(() => {
     const id = setInterval(
       () => setCurrentSlide((p) => (p + 1) % slides.length),
       SLIDE_MS,

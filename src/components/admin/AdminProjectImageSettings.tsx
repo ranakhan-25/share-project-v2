@@ -37,14 +37,17 @@ import {
 } from "@/lib/admin-share-project-api";
 import {
   applyOwnerDefaultImageToEmptyApi,
+  clearSiteSettingsClientCache,
   getOwnerProjects,
   getPublicSiteSettings,
   HERO_IMAGE_CHANGED_EVENT,
+  SITE_SETTINGS_CHANGED_EVENT,
   updateOwnerProjectThumbnailApi,
 } from "@/lib/share-project-api";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { useLang } from "@/lib/i18n";
 import { showAlert } from "@/lib/swal";
+import { ChangePasswordCard } from "@/components/dashboard/ChangePasswordCard";
 
 export function AdminProjectImageSettings() {
   const { t } = useLang();
@@ -62,6 +65,14 @@ export function AdminProjectImageSettings() {
   const [heroImageInput, setHeroImageInput] = useState<string>("");
   const [heroImagePreview, setHeroImagePreview] = useState<string>("/image/images1.jpg");
   const [savingHeroImage, setSavingHeroImage] = useState(false);
+
+  const [siteLogoInput, setSiteLogoInput] = useState<string>("");
+  const [siteLogoPreview, setSiteLogoPreview] = useState<string>("/image/logo.jpeg");
+  const [contactPhone, setContactPhone] = useState<string>("01897621295");
+  const [contactEmail, setContactEmail] = useState<string>("malikana@gmail.com");
+  const [contactAddress, setContactAddress] = useState<string>("গুলশান-২, ঢাকা ১২১২, বাংলাদেশ");
+  const [contactAddressEn, setContactAddressEn] = useState<string>("Gulshan-2, Dhaka 1212, Bangladesh");
+  const [savingBranding, setSavingBranding] = useState(false);
 
   const isAdminUser = () => {
     const u = getStoredUser() as any;
@@ -90,10 +101,17 @@ export function AdminProjectImageSettings() {
   useEffect(() => {
     void loadProjectsForImages();
     if (isAdminUser()) {
-      void getPublicSiteSettings().then((res) => {
+      void getPublicSiteSettings(true).then((res) => {
         const url = res?.heroImageUrl || "/image/images1.jpg";
         setHeroImagePreview(url);
         setHeroImageInput(url === "/image/images1.jpg" ? "" : url);
+        const logo = res?.siteLogoUrl || "/image/logo.jpeg";
+        setSiteLogoPreview(logo);
+        setSiteLogoInput(logo === "/image/logo.jpeg" ? "" : logo);
+        if (res?.contactPhone) setContactPhone(res.contactPhone);
+        if (res?.contactEmail) setContactEmail(res.contactEmail);
+        if (res?.contactAddress) setContactAddress(res.contactAddress);
+        if (res?.contactAddressEn) setContactAddressEn(res.contactAddressEn);
       });
     }
   }, []);
@@ -101,10 +119,11 @@ export function AdminProjectImageSettings() {
   async function handleSaveHeroImage(nextUrl: string) {
     setSavingHeroImage(true);
     try {
-      const res: any = await updateAdminSiteSettings(nextUrl);
+      const res: any = await updateAdminSiteSettings({ heroImageUrl: nextUrl });
       const updated = res?.data?.heroImageUrl || res?.heroImageUrl || nextUrl || "/image/images1.jpg";
       setHeroImagePreview(updated);
       setHeroImageInput(nextUrl ? nextUrl : "");
+      clearSiteSettingsClientCache();
       window.dispatchEvent(new Event(HERO_IMAGE_CHANGED_EVENT));
       toast.success(
         t({
@@ -116,6 +135,35 @@ export function AdminProjectImageSettings() {
       toast.error(err?.message || "Failed to update hero image");
     } finally {
       setSavingHeroImage(false);
+    }
+  }
+
+  async function handleSaveBrandingAndContact(overrideLogo?: string) {
+    setSavingBranding(true);
+    try {
+      const payload = {
+        ...(overrideLogo !== undefined ? { siteLogoUrl: overrideLogo } : siteLogoInput.trim() ? { siteLogoUrl: siteLogoInput.trim() } : {}),
+        contactPhone: contactPhone.trim(),
+        contactEmail: contactEmail.trim(),
+        contactAddress: contactAddress.trim(),
+        contactAddressEn: contactAddressEn.trim(),
+      };
+      const res: any = await updateAdminSiteSettings(payload);
+      const data = res?.data || res || {};
+      if (data.siteLogoUrl) setSiteLogoPreview(data.siteLogoUrl);
+      if (overrideLogo === "") setSiteLogoInput("");
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "লোগো, ফুটার ও কন্টাক্ট তথ্য আপডেট হয়েছে!",
+          en: "Site logo, footer & contact info updated!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update site branding & contact info");
+    } finally {
+      setSavingBranding(false);
     }
   }
 
@@ -404,6 +452,145 @@ export function AdminProjectImageSettings() {
           </div>
         </div>
       )}
+
+      {/* Admin Site Logo, Footer & Contact Us Settings */}
+      {isAdminUser() && (
+        <div className="rounded-2xl border border-sky-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700 ring-1 ring-sky-200">
+                <Building2 className="h-3 w-3" />
+                {t({ bn: "সাইট লোগো ও যোগাযোগের তথ্য", en: "Site Logo & Contact Info" })}
+              </span>
+              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+                {t({ bn: "মেইন লোগো, ফুটার ও Contact Us কনফিগারেশন", en: "Main Logo, Footer & Contact Us Configuration" })}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {t({
+                  bn: "এখান থেকে পরিবর্তন করলে Navbar লোগো, ফুটার এবং Contact Us পেজের তথ্য ডায়নামিকভাবে আপডেট হবে।",
+                  en: "Changes here dynamically update the Navbar logo, Footer, and Contact Us page.",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingBranding}
+              onClick={() => void handleSaveBrandingAndContact("")}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t({ bn: "লোগো রিসেট", en: "Reset Logo" })}
+            </button>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-12 items-start">
+            <div className="lg:col-span-4 space-y-3">
+              <p className="text-xs font-bold text-slate-700">{t({ bn: "বর্তমান মেইন লোগো", en: "Current Main Logo" })}</p>
+              <div className="flex h-24 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                <img
+                  src={siteLogoPreview || "/image/logo.jpeg"}
+                  alt="Site Logo"
+                  onError={(e) => {
+                    e.currentTarget.src = "/image/logo.jpeg";
+                  }}
+                  className="max-h-16 w-auto object-contain"
+                />
+              </div>
+              <input
+                type="text"
+                value={siteLogoInput}
+                onChange={(e) => setSiteLogoInput(e.target.value)}
+                placeholder="Logo URL (e.g. /image/logo.jpeg)"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-sky-500 focus:bg-white"
+              />
+              <input
+                type="file"
+                accept="image/*"
+                disabled={savingBranding}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const dataUrl = await compressImageFileToDataUrl(file);
+                    setSiteLogoPreview(dataUrl);
+                    setSiteLogoInput("");
+                    await handleSaveBrandingAndContact(dataUrl);
+                  } catch {
+                    toast.error("Could not process logo image");
+                  }
+                }}
+                className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-sky-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-sky-700 hover:file:bg-sky-100"
+              />
+            </div>
+
+            <div className="lg:col-span-8 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block">
+                  {t({ bn: "কনটাক্ট নম্বর", en: "Contact Phone" })}
+                </label>
+                <input
+                  type="text"
+                  value={contactPhone}
+                  onChange={(e) => setContactPhone(e.target.value)}
+                  placeholder="01897621295"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-sky-500 focus:bg-white"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block">
+                  {t({ bn: "ইমেইল", en: "Contact Email" })}
+                </label>
+                <input
+                  type="email"
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  placeholder="malikana@gmail.com"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-sky-500 focus:bg-white"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block">
+                  {t({ bn: "ঠিকানা (বাংলা)", en: "Address (Bangla)" })}
+                </label>
+                <input
+                  type="text"
+                  value={contactAddress}
+                  onChange={(e) => setContactAddress(e.target.value)}
+                  placeholder="গুলশান-২, ঢাকা ১২১২, বাংলাদেশ"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-sky-500 focus:bg-white"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block">
+                  {t({ bn: "ঠিকানা (English)", en: "Address (English)" })}
+                </label>
+                <input
+                  type="text"
+                  value={contactAddressEn}
+                  onChange={(e) => setContactAddressEn(e.target.value)}
+                  placeholder="Gulshan-2, Dhaka 1212, Bangladesh"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-sky-500 focus:bg-white"
+                />
+              </div>
+              <div className="sm:col-span-2 flex justify-end pt-1">
+                <button
+                  type="button"
+                  disabled={savingBranding}
+                  onClick={() => void handleSaveBrandingAndContact()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-700 disabled:opacity-50"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  {savingBranding
+                    ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." })
+                    : t({ bn: "লোগো ও কন্টাক্ট তথ্য সেভ করুন", en: "Save Logo & Contact Info" })}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isAdminUser() && <ChangePasswordCard />}
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 pb-5">

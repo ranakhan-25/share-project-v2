@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { ChangePasswordCard } from "@/components/dashboard/ChangePasswordCard";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import {
@@ -2279,6 +2280,7 @@ function ProfileSettings() {
     "mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100";
 
   return (
+    <div className="space-y-6">
     <form onSubmit={save} className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6">
       <div>
         <h2 className="text-base font-bold text-slate-900">Profile &amp; Organization Channel Settings</h2>
@@ -2448,5 +2450,7 @@ function ProfileSettings() {
         </button>
       </div>
     </form>
+    <ChangePasswordCard />
+    </div>
   );
 }

@@ -34,14 +34,11 @@ export function TopOrganizationsSection() {
   if (!loading && orgs.length === 0) return null;
 
   return (
-    <section className="py-12 sm:py-16 bg-slate-50/70 border-y border-slate-100">
+    <section className="py-12 bg-slate-50/70 border-y border-slate-100">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-100">
-              <Building2 className="h-3.5 w-3.5" />
-              {t({ bn: "শীর্ষ অর্গানাইজেশনসমূহ", en: "Verified Organizations" })}
-            </span>
+            
             <h2 className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
               {t({ bn: "টপ অর্গানাইজেশনস (Top Organizations)", en: "Top Organizations" })}
             </h2>

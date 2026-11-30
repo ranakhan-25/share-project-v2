@@ -440,7 +440,7 @@ export function FeaturedProjects() {
 export function BenefitsBento() {
   const { t } = useLang();
   return (
-    <section className="relative overflow-hidden bg-ink-950 py-24 text-white sm:py-32">
+    <section className="relative overflow-hidden bg-ink-950 py-24 text-white ">
       <div className="absolute left-1/2 top-0 h-96 w-[56rem] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[110px]" />
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
@@ -770,7 +770,7 @@ export function TestimonialsCta() {
     },
   ];
   return (
-    <section className="bg-slate-50 pb-24 pt-24 sm:pt-32">
+    <section className="bg-slate-50 pb-24 pt-24 ">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
           eyebrow={{ bn: "শেয়ারহোল্ডারদের কথা", en: "Shareholder stories" }}

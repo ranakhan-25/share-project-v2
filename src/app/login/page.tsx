@@ -82,7 +82,8 @@ export default function LoginPage() {
     setError("");
     try {
       // ── Login API call ──
-      const session = await loginUniversalSession(clean, password);
+      const requestedRole = userType === "investor" ? "buyer" : "seller";
+      const session = await loginUniversalSession(clean, password, requestedRole);
       const isOwnerAccount = clean === "owner@shareproject.com" || userType === "owner";
       const backendUserType = String(session.user?.userType || session.user?.user_type || session.user?.role || "").toLowerCase();
       const isBuyerAccount =

@@ -2,6 +2,7 @@ import { BestProperties } from "@/components/site/sections/BestProperties";
 import { BusinessFeature } from "@/components/site/sections/BusinessFeature";
 import { ShareProjectFeatures } from "@/components/site/sections/FeaturesSection";
 import { TopOrganizationsSection } from "@/components/site/sections/TopOrganizationsSection";
+import { PackagesSection } from "@/components/site/sections/PackagesSection";
 import { Hero, StatsStrip } from "@/components/site/sections/Hero";
 import {
   BenefitsBento,
@@ -19,6 +20,7 @@ export default function HomePage() {
       <Hero />
       <FeaturedProjects />
       <TopOrganizationsSection />
+      <PackagesSection />
       <ShareProjectFeatures />
       <ArchitectureServices />
       <StatsStrip />

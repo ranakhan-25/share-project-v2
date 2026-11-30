@@ -20,7 +20,7 @@ export function SectionHeading({
   const { t } = useLang();
   return (
     <Reveal className={`max-w-3xl ${align === "center" ? "mx-auto text-center" : ""}`}>
-      <span
+      {/* <span
         className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] ${
           dark
             ? "bg-emerald-400/10 text-emerald-300 ring-1 ring-emerald-400/25"
@@ -29,7 +29,7 @@ export function SectionHeading({
       >
         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
         {t(eyebrow)}
-      </span>
+      </span> */}
       <h2
         className={`mt-5 text-3xl font-bold leading-[1.2] tracking-tight sm:text-4xl lg:text-[44px] ${
           dark ? "text-white" : "text-slate-900"
