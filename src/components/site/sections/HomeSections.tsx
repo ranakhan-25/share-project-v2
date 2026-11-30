@@ -66,7 +66,7 @@ export function HowItWorks() {
     },
   ];
   return (
-    <section className="relative overflow-hidden bg-white py-24 sm:py-32">
+    <section className="relative overflow-hidden bg-white py-10 sm:py-24">
       <div className="bg-grid-light absolute inset-0" />
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
@@ -440,7 +440,7 @@ export function FeaturedProjects() {
 export function BenefitsBento() {
   const { t } = useLang();
   return (
-    <section className="relative overflow-hidden bg-ink-950 py-24 text-white ">
+    <section className="relative overflow-hidden bg-ink-950 py-10 sm:py-20 text-white ">
       <div className="absolute left-1/2 top-0 h-96 w-[56rem] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[110px]" />
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
@@ -618,7 +618,7 @@ export function ReturnsCalculator() {
   );
 
   return (
-    <section className="relative overflow-hidden bg-white py-24 sm:py-32">
+    <section className="relative overflow-hidden bg-white py-10 sm:py-24">
       <div className="absolute -right-40 top-20 h-96 w-96 rounded-full bg-sky-100 blur-3xl" />
       <div className="absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-emerald-100 blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
@@ -770,7 +770,7 @@ export function TestimonialsCta() {
     },
   ];
   return (
-    <section className="bg-slate-50 pb-24 pt-24 ">
+    <section className="bg-slate-50 py-10 sm:py-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
           eyebrow={{ bn: "শেয়ারহোল্ডারদের কথা", en: "Shareholder stories" }}

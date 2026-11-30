@@ -484,9 +484,6 @@ export default function RegisterPage() {
             <>
               {/* COMPACT HEADER */}
               <div className="px-5 pt-4 sm:px-8 sm:pt-5 pb-3 border-b border-slate-100 bg-white">
-                <div className="lg:hidden mb-2">
-                  <Logo tone="dark" />
-                </div>
                 <div className="space-y-0.5">
                   <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
                     {t({ bn: "নতুন অ্যাকাউন্ট তৈরি করুন", en: "Create Share Account" })}

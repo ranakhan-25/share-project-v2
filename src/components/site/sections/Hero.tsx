@@ -36,7 +36,7 @@ function HeroVisual() {
   }, []);
 
   return (
-    <div className="relative mx-auto flex h-[400px] w-full max-w-[600px] items-center justify-center lg:h-[500px]">
+    <div className="relative mx-auto flex w-full max-w-[600px] items-center justify-center sm:h-[400px] lg:h-[500px]">
       {/* Soft glow */}
       <div className="absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400/15 blur-[110px]" />
 
@@ -51,7 +51,7 @@ function HeroVisual() {
         }}
         className="relative w-full overflow-hidden rounded-3xl shadow-2xl shadow-black/10"
       >
-        <div className="relative aspect-[4/3] w-full min-h-[300px] lg:min-h-[480px] bg-slate-100">
+        <div className="relative aspect-[4/3] w-full min-h-[220px] sm:min-h-[300px] lg:min-h-[480px] bg-slate-100">
           <img
             src={heroImageUrl || "/image/images1.jpg"}
             alt="Portfolio growth chart"
@@ -70,7 +70,7 @@ export function Hero() {
   const { t } = useLang();
 
   return (
-    <section className="relative isolate overflow-hidden bg-white pb-14 pt-32 text-ink-950">
+    <section className="relative isolate overflow-hidden bg-white pb-8 pt-24 sm:pb-14 sm:pt-32 text-ink-950">
       {/* Backgrounds */}
       <div className="bg-grid absolute inset-0 -z-10 opacity-[0.15]" />
 

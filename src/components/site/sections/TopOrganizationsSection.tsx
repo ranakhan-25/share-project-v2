@@ -34,7 +34,7 @@ export function TopOrganizationsSection() {
   if (!loading && orgs.length === 0) return null;
 
   return (
-    <section className="py-12 bg-slate-50/70 border-y border-slate-100">
+    <section className="py-8 sm:py-12 bg-slate-50/70 border-y border-slate-100">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>

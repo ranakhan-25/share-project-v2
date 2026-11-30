@@ -154,7 +154,7 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
       className={
         compact
           ? "py-6"
-          : "relative overflow-hidden py-16 sm:py-20 bg-gradient-to-b from-slate-50 via-white to-emerald-50/30 border-y border-slate-100"
+          : "relative overflow-hidden py-10 sm:py-16 bg-gradient-to-b from-slate-50 via-white to-emerald-50/30 border-y border-slate-100"
       }
     >
       {!compact && (
