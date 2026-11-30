@@ -64,6 +64,7 @@ export function AdminProjectImageSettings() {
   const [projectSearch, setProjectSearch] = useState("");
   const [heroImageInput, setHeroImageInput] = useState<string>("");
   const [heroImagePreview, setHeroImagePreview] = useState<string>("/image/images1.jpg");
+  const [heroSliderImages, setHeroSliderImages] = useState<string[]>([]);
   const [savingHeroImage, setSavingHeroImage] = useState(false);
 
   const [siteLogoInput, setSiteLogoInput] = useState<string>("");
@@ -104,7 +105,8 @@ export function AdminProjectImageSettings() {
       void getPublicSiteSettings(true).then((res) => {
         const url = res?.heroImageUrl || "/image/images1.jpg";
         setHeroImagePreview(url);
-        setHeroImageInput(url === "/image/images1.jpg" ? "" : url);
+        setHeroImageInput("");
+        setHeroSliderImages(Array.isArray(res?.heroSliderImages) ? res.heroSliderImages.slice(0, 5) : [url]);
         const logo = res?.siteLogoUrl || "/image/logo.jpeg";
         setSiteLogoPreview(logo);
         setSiteLogoInput(logo === "/image/logo.jpeg" ? "" : logo);
@@ -116,23 +118,31 @@ export function AdminProjectImageSettings() {
     }
   }, []);
 
-  async function handleSaveHeroImage(nextUrl: string) {
+  async function handleSaveHeroSlider(nextSlides: string[]) {
+    const cleaned = nextSlides.map((s) => s.trim()).filter(Boolean).slice(0, 5);
     setSavingHeroImage(true);
     try {
-      const res: any = await updateAdminSiteSettings({ heroImageUrl: nextUrl });
-      const updated = res?.data?.heroImageUrl || res?.heroImageUrl || nextUrl || "/image/images1.jpg";
-      setHeroImagePreview(updated);
-      setHeroImageInput(nextUrl ? nextUrl : "");
+      const res: any = await updateAdminSiteSettings({
+        heroSliderImages: cleaned,
+        heroImageUrl: cleaned[0] || "",
+      });
+      const data = res?.data || res || {};
+      const updatedSlides = Array.isArray(data.heroSliderImages) && data.heroSliderImages.length > 0
+        ? data.heroSliderImages
+        : ["/image/images1.jpg"];
+      setHeroSliderImages(updatedSlides);
+      setHeroImagePreview(updatedSlides[0]);
+      setHeroImageInput("");
       clearSiteSettingsClientCache();
       window.dispatchEvent(new Event(HERO_IMAGE_CHANGED_EVENT));
       toast.success(
         t({
-          bn: "ল্যান্ডিং পেজের হিরো ইমেজ আপডেট হয়েছে!",
-          en: "Landing page hero image updated!",
+          bn: "ল্যান্ডিং পেজের হিরো স্লাইডার ইমেজ আপডেট হয়েছে!",
+          en: "Landing page hero slider images updated!",
         }),
       );
     } catch (err: any) {
-      toast.error(err?.message || "Failed to update hero image");
+      toast.error(err?.message || "Failed to update hero slider images");
     } finally {
       setSavingHeroImage(false);
     }
@@ -357,53 +367,70 @@ export function AdminProjectImageSettings() {
 
   return (
     <div className="space-y-6">
-      {/* Admin Landing Page Hero Image Settings */}
+      {/* Admin Landing Page Hero Image Slider Settings (Max 5) */}
       {isAdminUser() && (
         <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 <Sparkles className="h-3 w-3" />
-                {t({ bn: "ল্যান্ডিং পেজ হিরো সেকশন", en: "Landing Page Hero Section" })}
+                {t({ bn: "ল্যান্ডিং পেজ হিরো স্লাইডার (সর্বোচ্চ ৫টি)", en: "Landing Page Hero Slider (Max 5)" })}
               </span>
               <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
-                {t({ bn: "হিরো সেকশন ডান পাশের ছবি পরিবর্তন করুন", en: "Hero Section Right-Side Image" })}
+                {t({ bn: "হিরো ব্যাকগ্রাউন্ড স্লাইডার ইমেজ", en: "Hero Background Slider Images" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "হোম পেজের হিরো সেকশনের ডান পাশে যে ছবি দেখায় তা এখান থেকে আপডেট করুন।",
-                  en: "Update the right-side hero image displayed on the landing page.",
+                  bn: "ল্যান্ডিং পেজের হিরো সেকশনের ব্যাকগ্রাউন্ডে সর্বোচ্চ ৫টি ছবি দিন (১ সেকেন্ড পরপর স্লাইড হবে)।",
+                  en: "Add up to 5 background images for the landing page hero slider (slides every 1 second).",
                 })}
               </p>
             </div>
             <button
               type="button"
               disabled={savingHeroImage}
-              onClick={() => void handleSaveHeroImage("")}
+              onClick={() => void handleSaveHeroSlider([])}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              {t({ bn: "ডিফল্ট ছবিতে ফিরুন", en: "Reset Hero Image" })}
+              {t({ bn: "ডিফল্ট ছবিতে ফিরুন", en: "Reset Slider" })}
             </button>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {heroSliderImages.map((imgUrl, idx) => (
+              <div key={`${idx}-${imgUrl.slice(0, 24)}`} className="group relative aspect-[16/10] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
                 <img
-                  src={heroImagePreview || "/image/images1.jpg"}
-                  alt="Hero preview"
+                  src={imgUrl}
+                  alt={`Hero slide ${idx + 1}`}
                   onError={(e) => {
                     e.currentTarget.src = "/image/images1.jpg";
                   }}
                   className="h-full w-full object-cover"
                 />
+                <span className="absolute left-2 top-2 rounded-md bg-slate-900/75 px-2 py-0.5 text-[10px] font-bold text-white">
+                  #{idx + 1}
+                </span>
+                <button
+                  type="button"
+                  disabled={savingHeroImage}
+                  onClick={() => {
+                    const next = heroSliderImages.filter((_, i) => i !== idx);
+                    void handleSaveHeroSlider(next);
+                  }}
+                  className="absolute right-2 top-2 rounded-lg bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white opacity-90 hover:bg-rose-700"
+                >
+                  Remove
+                </button>
               </div>
-            </div>
-            <div className="lg:col-span-7 space-y-3">
+            ))}
+          </div>
+
+          {heroSliderImages.length < 5 ? (
+            <div className="grid gap-4 sm:grid-cols-2 pt-2">
               <div>
                 <label className="text-xs font-semibold text-slate-700 block">
-                  {t({ bn: "ছবির URL দিন", en: "Hero Image URL" })}
+                  {t({ bn: `নতুন স্লাইড URL যোগ করুন (${heroSliderImages.length}/5)`, en: `Add Slide Image URL (${heroSliderImages.length}/5)` })}
                 </label>
                 <div className="mt-1.5 flex gap-2">
                   <input
@@ -416,18 +443,18 @@ export function AdminProjectImageSettings() {
                   <button
                     type="button"
                     disabled={savingHeroImage || !heroImageInput.trim()}
-                    onClick={() => void handleSaveHeroImage(heroImageInput.trim())}
+                    onClick={() => void handleSaveHeroSlider([...heroSliderImages, heroImageInput.trim()])}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                   >
                     <Check className="h-3.5 w-3.5" />
-                    {savingHeroImage ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save Image" })}
+                    {savingHeroImage ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "যোগ করুন", en: "Add Slide" })}
                   </button>
                 </div>
               </div>
 
               <div>
                 <label className="text-xs font-semibold text-slate-700 block">
-                  {t({ bn: "অথবা নতুন ছবি আপলোড করুন", en: "Or Upload New Image" })}
+                  {t({ bn: `অথবা স্লাইড ছবি আপলোড করুন (${heroSliderImages.length}/5)`, en: `Or Upload Slide Image (${heroSliderImages.length}/5)` })}
                 </label>
                 <input
                   type="file"
@@ -438,9 +465,7 @@ export function AdminProjectImageSettings() {
                     if (!file) return;
                     try {
                       const dataUrl = await compressImageFileToDataUrl(file);
-                      setHeroImagePreview(dataUrl);
-                      setHeroImageInput("");
-                      await handleSaveHeroImage(dataUrl);
+                      await handleSaveHeroSlider([...heroSliderImages, dataUrl]);
                     } catch {
                       toast.error("Could not process image");
                     }
@@ -449,7 +474,14 @@ export function AdminProjectImageSettings() {
                 />
               </div>
             </div>
-          </div>
+          ) : (
+            <p className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              {t({
+                bn: "সর্বোচ্চ ৫টি হিরো স্লাইডার ইমেজ যুক্ত করা আছে। নতুন ছবি যোগ করতে একটি রিমুভ করুন।",
+                en: "Maximum 5 hero slider images reached. Remove one to add another.",
+              })}
+            </p>
+          )}
         </div>
       )}
 

@@ -1,250 +1,279 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { motion } from "motion/react";
-import { ArrowRight, PlayCircle } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Activity, Building2, ChevronDown, FolderKanban, Layers, MousePointerClick, Tag } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { CountUp } from "@/components/ui/CountUp";
-import { getPublicSiteSettings, HERO_IMAGE_CHANGED_EVENT } from "@/lib/share-project-api";
+import {
+  getPublicCategories,
+  getPublicSiteSettings,
+  getPublicTopOrganizations,
+  HERO_IMAGE_CHANGED_EVENT,
+} from "@/lib/share-project-api";
 
-const AVATARS = [
-  "from-emerald-400 to-teal-500",
-  "from-sky-400 to-indigo-500",
-  "from-amber-300 to-orange-500",
-  "from-fuchsia-400 to-purple-500",
+const DIVISIONS = [
+  "Dhaka",
+  "Barishal",
+  "Khulna",
+  "Sylhet",
+  "Chattogram",
+  "Rajshahi",
+  "Rangpur",
+  "Mymensingh",
 ];
 
-function HeroVisual() {
-  const [heroImageUrl, setHeroImageUrl] = useState<string>("/image/images1.jpg");
+export function Hero() {
+  const { t, num } = useLang();
+  const router = useRouter();
+
+  const [slides, setSlides] = useState<string[]>(["/image/images1.jpg"]);
+  const [slideIndex, setSlideIndex] = useState(0);
+
+  const [keyword, setKeyword] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [categories, setCategories] = useState<Array<{ id: number; name: string }>>([]);
+
+  const [stats, setStats] = useState({
+    liveProjects: 0,
+    totalShares: 0,
+    organizations: 0,
+    categories: 0,
+  });
+  const [divisionCounts, setDivisionCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
     let active = true;
-    const loadHero = () => {
-      void getPublicSiteSettings().then((res) => {
-        if (active && res?.heroImageUrl) {
-          setHeroImageUrl(res.heroImageUrl);
-        }
+    const loadHeroSettings = (force = false) => {
+      void getPublicSiteSettings(force).then((res) => {
+        if (!active) return;
+        const list = Array.isArray(res?.heroSliderImages) && res.heroSliderImages.length > 0
+          ? res.heroSliderImages.slice(0, 5)
+          : [res?.heroImageUrl || "/image/images1.jpg"];
+        setSlides(list);
+        setSlideIndex(0);
       });
     };
-    loadHero();
-    window.addEventListener(HERO_IMAGE_CHANGED_EVENT, loadHero);
+    loadHeroSettings();
+    const onChanged = () => loadHeroSettings(true);
+    window.addEventListener(HERO_IMAGE_CHANGED_EVENT, onChanged);
     return () => {
       active = false;
-      window.removeEventListener(HERO_IMAGE_CHANGED_EVENT, loadHero);
+      window.removeEventListener(HERO_IMAGE_CHANGED_EVENT, onChanged);
     };
   }, []);
 
-  return (
-    <div className="relative mx-auto flex w-full max-w-[600px] items-center justify-center sm:h-[400px] lg:h-[500px]">
-      {/* Soft glow */}
-      <div className="absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400/15 blur-[110px]" />
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const id = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % slides.length);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [slides.length]);
 
-      {/* Full Image */}
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: 0.9,
-          delay: 0.2,
-          ease: [0.16, 1, 0.3, 1],
-        }}
-        className="relative w-full overflow-hidden rounded-3xl shadow-2xl shadow-black/10"
-      >
-        <div className="relative aspect-[4/3] w-full min-h-[220px] sm:min-h-[300px] lg:min-h-[480px] bg-slate-100">
-          <img
-            src={heroImageUrl || "/image/images1.jpg"}
-            alt="Portfolio growth chart"
+  useEffect(() => {
+    let active = true;
+    const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5002").replace(/\/+$/, "");
+
+    void Promise.all([
+      fetch(`${apiBase}/realbizpro/api/v1/share-project/public/projects?page=1&limit=100`)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      getPublicCategories().catch(() => []),
+      getPublicTopOrganizations().catch(() => []),
+    ]).then(([projPayload, catRows, orgRows]) => {
+      if (!active) return;
+      const inner = projPayload?.data?.data ? projPayload.data : projPayload?.data || projPayload || {};
+      const rows = Array.isArray(inner?.rows) ? inner.rows : Array.isArray(inner?.data) ? inner.data : Array.isArray(inner) ? inner : [];
+      const totalProj = Number(inner?.meta?.total ?? rows.length ?? 0);
+      const sharesSum = rows.reduce((sum: number, p: any) => sum + Number(p.totalShares || 0), 0);
+
+      const divMap: Record<string, number> = {};
+      for (const d of DIVISIONS) divMap[d] = 0;
+      for (const p of rows) {
+        const loc = String(p.location || "").toLowerCase();
+        for (const d of DIVISIONS) {
+          if (loc.includes(d.toLowerCase())) {
+            divMap[d] = (divMap[d] || 0) + 1;
+          }
+        }
+      }
+
+      setCategories(Array.isArray(catRows) ? catRows : []);
+      setDivisionCounts(divMap);
+      setStats({
+        liveProjects: totalProj,
+        totalShares: sharesSum,
+        organizations: Array.isArray(orgRows) ? orgRows.length : 0,
+        categories: Array.isArray(catRows) ? catRows.length : 0,
+      });
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const qs = new URLSearchParams();
+    if (keyword.trim()) qs.set("q", keyword.trim());
+    if (selectedCategory && selectedCategory !== "all") qs.set("category", selectedCategory);
+    const queryStr = qs.toString();
+    router.push(queryStr ? `/projects?${queryStr}` : "/projects");
+  };
+
+  const statItems = [
+    {
+      icon: Activity,
+      label: t({ bn: "লাইভ প্রজেক্ট", en: "LIVE PROJECTS" }),
+      value: stats.liveProjects,
+    },
+    {
+      icon: Layers,
+      label: t({ bn: "মোট শেয়ার", en: "TOTAL SHARES" }),
+      value: stats.totalShares,
+    },
+    {
+      icon: Building2,
+      label: t({ bn: "অর্গানাইজেশন", en: "ORGANIZATIONS" }),
+      value: stats.organizations,
+    },
+    {
+      icon: MousePointerClick,
+      label: t({ bn: "ক্যাটাগরি", en: "CATEGORIES" }),
+      value: stats.categories,
+    },
+  ];
+
+  return (
+    <section className="relative isolate overflow-hidden pt-28 pb-12 sm:pt-32 sm:pb-16 text-slate-900">
+      {/* 1-Second Auto-Sliding Full Background Images (Up to 5 from Admin) */}
+      <div className="absolute inset-0 -z-20 bg-slate-100">
+        <AnimatePresence mode="sync">
+          <motion.img
+            key={`${slideIndex}-${slides[slideIndex]}`}
+            src={slides[slideIndex] || "/image/images1.jpg"}
+            alt="Hero background"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: "easeInOut" }}
             onError={(e) => {
               e.currentTarget.src = "/image/images1.jpg";
             }}
-            className="h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
           />
+        </AnimatePresence>
+      </div>
+
+      {/* Light frosted readability overlay matching the reference design */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-white/90 via-white/80 to-white/55 backdrop-blur-[1px]" />
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
+        {/* Headline */}
+        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950">
+          {t({ bn: "সঠিক শেয়ার প্রজেক্ট খুঁজুন", en: "Find The Right Project" })}
+        </h1>
+
+        {/* 4 Circular Stat Badges */}
+        <div className="mt-5 flex flex-wrap items-center gap-5 sm:gap-8">
+          {statItems.map((item) => (
+            <div key={item.label} className="flex items-center gap-3">
+              <div className="grid h-12 w-12 sm:h-14 sm:w-14 shrink-0 place-items-center rounded-full border-2 border-[#1e4d8c] bg-white/90 p-1 shadow-xs">
+                <div className="grid h-full w-full place-items-center rounded-full bg-[#1e4d8c] text-white">
+                  <item.icon className="h-5 w-5" />
+                </div>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[#1e4d8c]">
+                  {item.label}
+                </p>
+                <p className="text-lg sm:text-xl font-extrabold leading-tight text-[#1e4d8c]">
+                  {num(item.value)}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
-      </motion.div>
-    </div>
-  );
-}
 
-export function Hero() {
-  const { t } = useLang();
-
-  return (
-    <section className="relative isolate overflow-hidden bg-white pb-8 pt-24 sm:pb-14 sm:pt-32 text-ink-950">
-      {/* Backgrounds */}
-      <div className="bg-grid absolute inset-0 -z-10 opacity-[0.15]" />
-
-      <motion.div
-        animate={{ x: [0, 60, 0], y: [0, 30, 0] }}
-        transition={{
-          duration: 18,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute -left-40 top-0 -z-10 h-[34rem] w-[34rem] rounded-full bg-emerald-400/15 blur-[120px]"
-      />
-
-      <motion.div
-        animate={{ x: [0, -50, 0], y: [0, 40, 0] }}
-        transition={{
-          duration: 22,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute -right-32 top-24 -z-10 h-[30rem] w-[30rem] rounded-full bg-sky-400/15 blur-[120px]"
-      />
-
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-white to-transparent" />
-
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-8">
-        {/* Left Content */}
-        <div className="z-10 flex flex-col justify-center">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="inline-flex w-fit items-center gap-2.5 rounded-full bg-black/[0.04] py-1.5 pl-2 pr-4 text-sm text-ink-950/70 ring-1 ring-black/10"
-          >
-            <span className="rounded-full bg-emerald-400 px-2.5 py-0.5 text-[11px] font-bold uppercase text-ink-950">
-              {t({ bn: "নতুন", en: "New" })}
-            </span>
-
-            {t({
-              bn: "নতুন প্রজেক্টে শেয়ার এখন উন্মুক্ত",
-              en: "Shares open in new projects",
-            })}
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.8,
-              delay: 0.1,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="mt-6 flex flex-col"
-          >
-            {/* First Title - Marko One */}
-            <span
-              className="text-[44px] font-normal leading-[1.2] tracking-tight text-ink-950 sm:text-6xl lg:text-[68px]"
-              style={{ fontFamily: '"Marko One", serif' }}
-            >
-              {t({ bn: "বিশ্বস্ত শেয়ারে", en: "Own a share of" })}
-            </span>
-
-            {/* Second Title - Marko One */}
-            <span
-              className=" block text-[54px] font-normal leading-[1.3] text-emerald-600 sm:text-7xl lg:text-[96px]"
-              style={{ fontFamily: '"Marko One", serif' }}
-            >
-              {t({
-                bn: "গড়ুন আপনার ভবিষ্যৎ",
-                en: "tomorrow’s best projects",
-              })}
-            </span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.8,
-              delay: 0.25,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="mt-6 max-w-lg text-base leading-relaxed text-ink-950/70 sm:text-lg"
-          >
-            {t({
-              bn: "ছোট অংকে প্রজেক্টের মালিকানা নিন। শেয়ার কেনা থেকে কিস্তি, রিপোর্ট ও রিটার্ন — সবকিছু স্বচ্ছভাবে ট্র্যাক করুন এক ড্যাশবোর্ডে।",
-              en: "Take ownership in real projects with small amounts. Track everything from share purchase to instalments, reports and returns — transparently, in one dashboard.",
-            })}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.8,
-              delay: 0.4,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-            className="mt-9 flex flex-wrap items-center gap-4"
-          >
-            <Link
-              href="/login"
-              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 px-7 py-4 text-[15px] font-semibold text-ink-950 shadow-lg shadow-emerald-500/20 transition hover:scale-[1.04] active:scale-95"
-            >
-              {t({ bn: "শুরু করুন", en: "Get started" })}
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Link>
-
-            <Link
-              href="/features"
-              className="inline-flex items-center gap-2 rounded-full px-5 py-4 text-[15px] font-semibold text-ink-950 ring-1 ring-black/15 transition hover:bg-black/5"
-            >
-              <PlayCircle className="h-5 w-5 text-emerald-600" />
-              {t({ bn: "ফিচার দেখুন", en: "Explore features" })}
-            </Link>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8 }}
-            className="mt-12 flex items-center gap-4"
-          >
-            <div className="flex -space-x-3">
-              {AVATARS.map((g, i) => (
-                <span
-                  key={i}
-                  className={`h-10 w-10 rounded-full bg-gradient-to-br ${g} ring-2 ring-white`}
-                />
-              ))}
+        {/* Navy Search & Filter Bar */}
+        <form
+          onSubmit={handleSearch}
+          className="mt-6 rounded-xl bg-[#184b8c] p-2.5 sm:p-3 shadow-lg shadow-slate-900/10"
+        >
+          <div className="grid gap-2.5 sm:grid-cols-[1.4fr_1fr_auto]">
+            {/* Keyword Search */}
+            <div className="relative flex items-center rounded-lg bg-white px-3">
+              <Tag className="h-4 w-4 shrink-0 text-slate-500" />
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder={t({ bn: "প্রজেক্ট, লোকেশন বা কিওয়ার্ড লিখুন...", en: "Search by project, location or keyword..." })}
+                className="h-11 w-full bg-transparent px-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none"
+              />
             </div>
 
-            <p className="text-sm leading-snug text-ink-950/60">
-              <b className="text-ink-950">
-                <CountUp to={12000} suffix="+" />
-              </b>{" "}
-              {t({
-                bn: "শেয়ারহোল্ডার আমাদের উপর আস্থা রেখেছেন",
-                en: "shareholders trust Share Project",
-              })}
-            </p>
-          </motion.div>
-        </div>
+            {/* Category / Organization Type Dropdown */}
+            <div className="relative flex items-center rounded-lg bg-white px-3">
+              <Building2 className="h-4 w-4 shrink-0 text-slate-500" />
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="h-11 w-full appearance-none bg-transparent pl-2.5 pr-7 text-xs sm:text-sm font-medium text-slate-700 outline-none"
+              >
+                <option value="all">
+                  {t({ bn: "সব ক্যাটাগরি / অর্গানাইজেশন টাইপ", en: "All Categories / Org Type" })}
+                </option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.name}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-slate-500" />
+            </div>
 
-        {/* Right Side - Image */}
-        <HeroVisual />
+            {/* Search Button */}
+            <button
+              type="submit"
+              className="h-11 rounded-lg bg-[#a8d8a8] px-7 text-xs sm:text-sm font-bold text-slate-900 transition hover:bg-[#94cc94] active:scale-[0.98]"
+            >
+              {t({ bn: "খুঁজুন", en: "Search" })}
+            </button>
+          </div>
+        </form>
+
+        {/* Division / Location-Wise Filter Pills */}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {DIVISIONS.map((div) => (
+            <Link
+              key={div}
+              href={`/projects?division=${encodeURIComponent(div)}`}
+              className="rounded-md bg-[#4d75a8]/90 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#184b8c]"
+            >
+              {div} ({num(divisionCounts[div] || 0)})
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
 export function StatsStrip() {
-  const { t, taka } = useLang();
-
+  const { t, num } = useLang();
   const items = [
-    {
-      node: <CountUp to={12000} suffix="+" />,
-      label: { bn: "সক্রিয় শেয়ারহোল্ডার", en: "Active shareholders" },
-    },
-    {
-      node: <CountUp to={48} suffix="+" />,
-      label: { bn: "চলমান প্রজেক্ট", en: "Live projects" },
-    },
-    {
-      node: <span>{taka(320000000, true)}</span>,
-      label: { bn: "মোট শেয়ার মূল্য", en: "Total share value" },
-    },
-    {
-      node: <CountUp to={99.8} decimals={1} suffix="%" />,
-      label: { bn: "সময়মতো কালেকশন", en: "On-time collection" },
-    },
+    { to: 12480, suffix: "+", label: { bn: "সক্রিয় শেয়ারহোল্ডার", en: "Active shareholders" } },
+    { to: 48, suffix: "+", label: { bn: "চলমান প্রজেক্ট", en: "Live projects" } },
+    { to: 320, suffix: "Cr+", label: { bn: "মোট কালেকশন (৳)", en: "Total collected (৳)" } },
+    { to: 99, suffix: "%", label: { bn: "সময়োচিত রিপোর্ট", en: "On-time reporting" } },
   ];
-
   return (
-    <section className="relative z-10 bg-white pb-4">
+    <section className="relative z-10 bg-white pb-4 pt-6">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-black/8 ring-1 ring-black/10 lg:grid-cols-4">
           {items.map((it, i) => (
@@ -254,13 +283,12 @@ export function StatsStrip() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
-              className="bg-white px-6 py-7 text-center"
+              className="bg-white/95 p-7 text-center backdrop-blur-xl transition-colors hover:bg-emerald-50/40"
             >
-              <p className="text-3xl font-bold tracking-tight text-ink-950 sm:text-4xl">
-                {it.node}
-              </p>
-
-              <p className="mt-1.5 text-sm text-ink-950/50">{t(it.label)}</p>
+              <div className="text-3xl font-extrabold tracking-tight text-ink-950 sm:text-4xl">
+                <CountUp to={it.to} suffix={it.suffix} />
+              </div>
+              <p className="mt-1 text-sm text-ink-950/60">{t(it.label)}</p>
             </motion.div>
           ))}
         </div>

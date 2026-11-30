@@ -63,6 +63,15 @@ export default function ProjectsPage() {
   const pageSize = 9;
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      const qParam = sp.get("q");
+      const divParam = sp.get("division");
+      const catParam = sp.get("category");
+      if (qParam) setQuery(qParam);
+      else if (divParam) setQuery(divParam);
+      if (catParam) setCategory(catParam);
+    }
     void getPublicCategories()
       .then((rows) => setCategoryMetaList(Array.isArray(rows) ? rows : []))
       .catch(() => setCategoryMetaList([]));
