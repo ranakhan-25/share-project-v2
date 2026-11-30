@@ -150,11 +150,7 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
 
       <div className={compact ? "" : "relative mx-auto max-w-7xl px-5 sm:px-8"}>
         <div className={`${compact ? "mb-6 flex flex-wrap items-end justify-between gap-4" : "mb-12 text-center max-w-2xl mx-auto"}`}>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-700 border border-emerald-200/80 shadow-2xs">
-            <Package className="h-3.5 w-3.5" />
-            {t({ bn: "সাবস্ক্রিপশন প্যাকেজ", en: "Subscription Packages" })}
-          </span>
-          <h2 className="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             {t({ bn: "আপনার পছন্দের", en: "Choose Your" })}{" "}
             <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">
               {t({ bn: "প্রিমিয়াম প্যাকেজ", en: "Perfect Plan" })}
