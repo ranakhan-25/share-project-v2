@@ -41,6 +41,22 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     let active = true;
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      const pkgStatus = sp.get("package");
+      if (pkgStatus === "success") {
+        toast.success(
+          t({
+            bn: "পেমেন্ট সফল হয়েছে! আপনার প্যাকেজ চালু হয়েছে এবং বায়ার একাউন্টের তথ্য ইমেইলে পাঠানো হয়েছে।",
+            en: "Payment successful! Your package is active and account details have been emailed.",
+          }),
+        );
+      } else if (pkgStatus === "failed") {
+        toast.error(t({ bn: "পেমেন্ট সম্পন্ন হয়নি। আবার চেষ্টা করুন।", en: "Payment failed. Please try again." }));
+      } else if (pkgStatus === "cancelled") {
+        toast.error(t({ bn: "পেমেন্ট বাতিল করা হয়েছে।", en: "Payment was cancelled." }));
+      }
+    }
     void getPublicPackages()
       .then((rows) => {
         if (active) setPackages(rows);
