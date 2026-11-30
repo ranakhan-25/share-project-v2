@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Activity, Building2, ChevronDown, FolderKanban, Layers, MousePointerClick, Tag } from "lucide-react";
+import { Activity, Building2, ChevronDown, ChevronLeft, ChevronRight, Layers, MousePointerClick, Tag } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { CountUp } from "@/components/ui/CountUp";
 import {
@@ -31,6 +31,7 @@ export function Hero() {
 
   const [slides, setSlides] = useState<string[]>(["/image/images1.jpg"]);
   const [slideIndex, setSlideIndex] = useState(0);
+  const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
 
   const [keyword, setKeyword] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -68,10 +69,23 @@ export function Hero() {
   useEffect(() => {
     if (slides.length <= 1) return;
     const id = setInterval(() => {
+      setSlideDirection(1);
       setSlideIndex((prev) => (prev + 1) % slides.length);
-    }, 1000);
+    }, 4000);
     return () => clearInterval(id);
-  }, [slides.length]);
+  }, [slides.length, slideIndex]);
+
+  const handlePrevSlide = () => {
+    if (slides.length <= 1) return;
+    setSlideDirection(-1);
+    setSlideIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  };
+
+  const handleNextSlide = () => {
+    if (slides.length <= 1) return;
+    setSlideDirection(1);
+    setSlideIndex((prev) => (prev + 1) % slides.length);
+  };
 
   useEffect(() => {
     let active = true;
@@ -149,18 +163,24 @@ export function Hero() {
   ];
 
   return (
-    <section className="relative isolate overflow-hidden pt-28 pb-12 sm:pt-32 sm:pb-16 text-slate-900">
-      {/* 1-Second Auto-Sliding Full Background Images (Up to 5 from Admin) */}
+    <section className="relative isolate flex min-h-screen flex-col justify-center overflow-hidden pt-24 pb-12 sm:pt-28 sm:pb-16 text-slate-900">
+      {/* 4-Second Right-to-Left Auto-Sliding Full Background Images (Up to 5 from Admin) */}
       <div className="absolute inset-0 -z-20 bg-slate-100">
-        <AnimatePresence mode="sync">
+        <AnimatePresence mode="sync" custom={slideDirection} initial={false}>
           <motion.img
             key={`${slideIndex}-${slides[slideIndex]}`}
+            custom={slideDirection}
             src={slides[slideIndex] || "/image/images1.jpg"}
             alt="Hero background"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: "easeInOut" }}
+            variants={{
+              enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%", opacity: 0.4 }),
+              center: { x: 0, opacity: 1 },
+              exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0.4 }),
+            }}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.65, ease: "easeInOut" }}
             onError={(e) => {
               e.currentTarget.src = "/image/images1.jpg";
             }}
@@ -169,10 +189,28 @@ export function Hero() {
         </AnimatePresence>
       </div>
 
-      {/* Light frosted readability overlay matching the reference design */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-white/90 via-white/80 to-white/55 backdrop-blur-[1px]" />
+      {/* Light readability overlay with higher background image visibility */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-white/75 via-white/55 to-white/30" />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-8">
+      {/* Left & Right Slider Arrow Buttons */}
+      <button
+        type="button"
+        onClick={handlePrevSlide}
+        aria-label="Previous background slide"
+        className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-20 grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </button>
+      <button
+        type="button"
+        onClick={handleNextSlide}
+        aria-label="Next background slide"
+        className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-20 grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
+      >
+        <ChevronRight className="h-5 w-5" />
+      </button>
+
+      <div className="mx-auto w-full max-w-6xl px-14 sm:px-16">
         {/* Headline */}
         <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950">
           {t({ bn: "সঠিক শেয়ার প্রজেক্ট খুঁজুন", en: "Find The Right Project" })}

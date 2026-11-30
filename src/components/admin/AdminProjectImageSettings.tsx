@@ -382,7 +382,7 @@ export function AdminProjectImageSettings() {
               <p className="text-xs text-slate-500">
                 {t({
                   bn: "ল্যান্ডিং পেজের হিরো সেকশনের ব্যাকগ্রাউন্ডে সর্বোচ্চ ৫টি ছবি দিন (১ সেকেন্ড পরপর স্লাইড হবে)।",
-                  en: "Add up to 5 background images for the landing page hero slider (slides every 1 second).",
+                  en: "Add up to 5 background images for the landing page hero slider (slides every 4 seconds).",
                 })}
               </p>
             </div>
