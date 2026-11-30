@@ -33,11 +33,13 @@ export function AdminPackagesPanel() {
     canCompare: true,
     canViewViewers: true,
     canViewComparers: true,
+    extraFeatures: [] as string[],
     paymentMethod: "manual_bkash" as "manual_bkash" | "gateway" | "free_trial",
     bkashGuideImageUrl: "",
     description: "",
     isActive: true,
   });
+  const [newFeatureInput, setNewFeatureInput] = useState("");
 
   const loadAll = async () => {
     setLoading(true);
@@ -58,6 +60,7 @@ export function AdminPackagesPanel() {
 
   const openCreate = () => {
     setEditingUuid(null);
+    setNewFeatureInput("");
     setForm({
       name: "",
       durationDays: 30,
@@ -66,6 +69,7 @@ export function AdminPackagesPanel() {
       canCompare: true,
       canViewViewers: true,
       canViewComparers: true,
+      extraFeatures: [],
       paymentMethod: "manual_bkash",
       bkashGuideImageUrl: "",
       description: "",
@@ -76,6 +80,7 @@ export function AdminPackagesPanel() {
 
   const openEdit = (pkg: any) => {
     setEditingUuid(pkg.uuid);
+    setNewFeatureInput("");
     setForm({
       name: String(pkg.name || ""),
       durationDays: Number(pkg.durationDays || 30),
@@ -84,12 +89,23 @@ export function AdminPackagesPanel() {
       canCompare: Boolean(pkg.canCompare),
       canViewViewers: Boolean(pkg.canViewViewers),
       canViewComparers: Boolean(pkg.canViewComparers),
+      extraFeatures: Array.isArray(pkg.extraFeatures) ? pkg.extraFeatures : [],
       paymentMethod: (pkg.paymentMethod || "free_trial") as any,
       bkashGuideImageUrl: resolveBackendAssetUrl(pkg.bkashGuideImageUrl || ""),
       description: String(pkg.description || ""),
       isActive: pkg.isActive !== undefined ? Boolean(pkg.isActive) : true,
     });
     setModalOpen(true);
+  };
+
+  const addCustomFeature = () => {
+    const val = newFeatureInput.trim();
+    if (!val) return;
+    setForm((prev) => ({
+      ...prev,
+      extraFeatures: [...prev.extraFeatures, val],
+    }));
+    setNewFeatureInput("");
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -189,6 +205,12 @@ export function AdminPackagesPanel() {
                 {pkg.canCompare && <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700">Compare</span>}
                 {pkg.canViewViewers && <span className="rounded-md bg-sky-50 px-2 py-0.5 text-sky-700">Viewers</span>}
                 {pkg.canViewComparers && <span className="rounded-md bg-sky-50 px-2 py-0.5 text-sky-700">Comparers</span>}
+                {Array.isArray(pkg.extraFeatures) &&
+                  pkg.extraFeatures.map((feat: string, idx: number) => (
+                    <span key={idx} className="rounded-md bg-purple-50 px-2 py-0.5 text-purple-700">
+                      {feat}
+                    </span>
+                  ))}
               </div>
 
               {pkg.bkashGuideImageUrl && (
@@ -389,6 +411,73 @@ export function AdminPackagesPanel() {
                   </label>
                 ))}
               </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-slate-700 block">
+                {t({ bn: "প্যাকেজ বিবরণ (ঐচ্ছিক)", en: "Package Description (Optional)" })}
+              </label>
+              <input
+                type="text"
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                placeholder="e.g. Best for active investors & project analysts"
+                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+              <label className="text-xs font-bold text-slate-700 block">
+                {t({ bn: "আরো কাস্টম ফিচার যোগ করুন", en: "Add Extra Custom Features" })}
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={newFeatureInput}
+                  onChange={(e) => setNewFeatureInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addCustomFeature();
+                    }
+                  }}
+                  placeholder={t({ bn: "যেমন: ২৪/৭ প্রায়োরিটি সাপোর্ট...", en: "e.g. 24/7 Priority Support..." })}
+                  className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-emerald-500"
+                />
+                <button
+                  type="button"
+                  onClick={addCustomFeature}
+                  className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-600"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {t({ bn: "যোগ", en: "Add" })}
+                </button>
+              </div>
+              {form.extraFeatures.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {form.extraFeatures.map((feat, idx) => (
+                    <span
+                      key={idx}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700"
+                    >
+                      <Check className="h-3 w-3 text-emerald-600" />
+                      {feat}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm((prev) => ({
+                            ...prev,
+                            extraFeatures: prev.extraFeatures.filter((_, i) => i !== idx),
+                          }))
+                        }
+                        className="text-slate-400 hover:text-rose-600"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div>
