@@ -195,34 +195,63 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
             const isFeatured = packages.length >= 2 && idx === Math.min(1, packages.length - 1);
             const isCurrentActive = activeSub && Number(activeSub.packageId) === Number(pkg.id);
 
+            const themes = [
+              {
+                card: "border border-sky-200 bg-gradient-to-b from-sky-50/80 via-white to-cyan-50/30 shadow-sm hover:border-sky-400 hover:shadow-xl hover:shadow-sky-500/10",
+                topBar: "from-sky-500 to-cyan-400",
+                durationBadge: "bg-sky-100 text-sky-800",
+                priceBox: "bg-gradient-to-r from-sky-50 to-cyan-50/80 border-sky-200/70",
+                priceText: "text-sky-950",
+                iconBg: "bg-sky-100 text-sky-700",
+                cta: "bg-gradient-to-r from-sky-600 to-cyan-500 text-white shadow-sky-500/25 hover:from-sky-700 hover:to-cyan-600",
+              },
+              {
+                card: "border-2 border-emerald-500 bg-gradient-to-b from-emerald-50/90 via-white to-teal-50/40 shadow-xl shadow-emerald-500/15 ring-4 ring-emerald-500/10",
+                topBar: "from-emerald-500 to-teal-400",
+                durationBadge: "bg-emerald-100 text-emerald-800",
+                priceBox: "bg-gradient-to-r from-emerald-50 to-teal-50/90 border-emerald-200/80",
+                priceText: "text-emerald-950",
+                iconBg: "bg-emerald-100 text-emerald-700",
+                cta: "bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-emerald-600/25 hover:from-emerald-700 hover:to-teal-600",
+              },
+              {
+                card: "border border-indigo-200 bg-gradient-to-b from-indigo-50/80 via-white to-violet-50/40 shadow-sm hover:border-indigo-400 hover:shadow-xl hover:shadow-indigo-500/10",
+                topBar: "from-indigo-500 to-violet-500",
+                durationBadge: "bg-indigo-100 text-indigo-800",
+                priceBox: "bg-gradient-to-r from-indigo-50 to-violet-50/80 border-indigo-200/70",
+                priceText: "text-indigo-950",
+                iconBg: "bg-indigo-100 text-indigo-700",
+                cta: "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-indigo-500/25 hover:from-indigo-700 hover:to-violet-700",
+              },
+            ];
+            const theme = isFeatured ? themes[1] : themes[idx % 3];
+
             return (
               <div
                 key={pkg.uuid}
-                className={`group relative flex flex-col justify-between rounded-[28px] bg-white p-7 transition duration-300 hover:-translate-y-1 ${
-                  isFeatured
-                    ? "border-2 border-emerald-500 shadow-xl shadow-emerald-500/10 ring-4 ring-emerald-500/5"
-                    : "border border-slate-200/90 shadow-sm hover:border-emerald-300 hover:shadow-xl hover:shadow-slate-900/5"
-                }`}
+                className={`group relative flex flex-col justify-between overflow-hidden rounded-[28px] p-7 transition duration-300 hover:-translate-y-1 ${theme.card}`}
               >
+                <div className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${theme.topBar}`} />
+
                 {isFeatured && (
-                  <span className="absolute -top-3.5 right-6 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-600 to-teal-500 px-3.5 py-1 text-[11px] font-bold text-white shadow-md">
+                  <span className="absolute right-6 top-4 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-600 to-teal-500 px-3 py-1 text-[10px] font-bold text-white shadow-sm">
                     <Crown className="h-3 w-3" />
                     {t({ bn: "জনপ্রিয়", en: "Popular" })}
                   </span>
                 )}
 
-                <div>
+                <div className={isFeatured ? "pt-4" : "pt-1"}>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-700">
+                    <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${theme.durationBadge}`}>
                       {num(pkg.durationDays)} {t({ bn: "দিন", en: "Days" })}
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                         pkg.paymentMethod === "manual_bkash"
-                          ? "bg-pink-50 text-pink-700 border border-pink-100"
+                          ? "bg-pink-50 text-pink-700 border border-pink-200"
                           : pkg.paymentMethod === "gateway"
-                            ? "bg-sky-50 text-sky-700 border border-sky-100"
-                            : "bg-emerald-50 text-emerald-700 border border-emerald-100"
+                            ? "bg-sky-50 text-sky-700 border border-sky-200"
+                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
                       }`}
                     >
                       {pkg.paymentMethod === "manual_bkash"
@@ -236,10 +265,10 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
                   <h3 className="mt-4 text-xl font-extrabold text-slate-900">{pkg.name}</h3>
                   {pkg.description && <p className="mt-1 text-xs leading-relaxed text-slate-500">{pkg.description}</p>}
 
-                  <div className="mt-5 rounded-2xl bg-slate-50/90 p-4 border border-slate-100">
-                    <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                  <div className={`mt-5 rounded-2xl p-4 border ${theme.priceBox}`}>
+                    <p className={`text-3xl sm:text-4xl font-extrabold tracking-tight ${theme.priceText}`}>
                       {isFree ? t({ bn: "ফ্রি", en: "Free" }) : taka(pkg.price)}
-                      <span className="text-xs font-semibold text-slate-400">
+                      <span className="text-xs font-semibold text-slate-500">
                         {" "}
                         / {num(pkg.durationDays)} {t({ bn: "দিন", en: "days" })}
                       </span>
@@ -248,7 +277,7 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
 
                   <ul className="mt-6 space-y-3 text-xs text-slate-700">
                     <li className="flex items-center gap-2.5">
-                      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${pkg.canFavorite ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>
+                      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${pkg.canFavorite ? theme.iconBg : "bg-slate-100 text-slate-400"}`}>
                         <Heart className="h-3 w-3" />
                       </span>
                       <span className={pkg.canFavorite ? "font-semibold" : "text-slate-400 line-through"}>
@@ -256,7 +285,7 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
                       </span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${pkg.canCompare ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>
+                      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${pkg.canCompare ? theme.iconBg : "bg-slate-100 text-slate-400"}`}>
                         <Scale className="h-3 w-3" />
                       </span>
                       <span className={pkg.canCompare ? "font-semibold" : "text-slate-400 line-through"}>
@@ -264,7 +293,7 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
                       </span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${pkg.canViewViewers ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>
+                      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${pkg.canViewViewers ? theme.iconBg : "bg-slate-100 text-slate-400"}`}>
                         <Eye className="h-3 w-3" />
                       </span>
                       <span className={pkg.canViewViewers ? "font-semibold" : "text-slate-400 line-through"}>
@@ -272,7 +301,7 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
                       </span>
                     </li>
                     <li className="flex items-center gap-2.5">
-                      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${pkg.canViewComparers ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"}`}>
+                      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${pkg.canViewComparers ? theme.iconBg : "bg-slate-100 text-slate-400"}`}>
                         <Sparkles className="h-3 w-3" />
                       </span>
                       <span className={pkg.canViewComparers ? "font-semibold" : "text-slate-400 line-through"}>
@@ -282,7 +311,7 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
                     {Array.isArray(pkg.extraFeatures) &&
                       pkg.extraFeatures.map((feat, fIdx) => (
                         <li key={fIdx} className="flex items-center gap-2.5">
-                          <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+                          <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${theme.iconBg}`}>
                             <Check className="h-3 w-3" />
                           </span>
                           <span className="font-semibold text-slate-800">{feat}</span>
@@ -294,12 +323,10 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
                 <button
                   type="button"
                   onClick={() => handleOpenPurchase(pkg)}
-                  className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-xs font-bold transition shadow-sm ${
+                  className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-xs font-bold transition shadow-md ${
                     isCurrentActive
-                      ? "border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                      : isFeatured
-                        ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-emerald-600/25 hover:from-emerald-700 hover:to-teal-700"
-                        : "bg-slate-900 text-white hover:bg-emerald-600"
+                      ? "border-2 border-emerald-400 bg-emerald-100/80 text-emerald-900 shadow-none hover:bg-emerald-200/80"
+                      : theme.cta
                   }`}
                 >
                   <CreditCard className="h-4 w-4" />
