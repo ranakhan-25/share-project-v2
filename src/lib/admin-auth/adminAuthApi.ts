@@ -42,6 +42,7 @@ function findSession(payload: unknown): LoginSession | null {
 export async function loginUniversalSession(
   identifier: string,
   password: string,
+  userType?: "buyer" | "seller",
 ): Promise<LoginSession> {
   let response: Response;
   try {
@@ -54,6 +55,7 @@ export async function loginUniversalSession(
       body: JSON.stringify({
         email: identifier,
         password,
+        ...(userType ? { userType } : {}),
       }),
     });
     // Fallback to sys-user /auth/login if share-user login rejected or not found

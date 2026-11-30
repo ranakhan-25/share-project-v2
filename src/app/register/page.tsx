@@ -136,6 +136,21 @@ export default function RegisterPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const roleParam = sp.get("role")?.toLowerCase();
+    if (roleParam === "buyer" || roleParam === "seller") {
+      setUserType(roleParam);
+    }
+    const nameParam = sp.get("name");
+    const emailParam = sp.get("email");
+    const phoneParam = sp.get("phone");
+    if (nameParam) setName(nameParam);
+    if (emailParam) setEmail(emailParam);
+    if (phoneParam) setPhone(phoneParam);
+  }, []);
+
+  useEffect(() => {
     const id = setInterval(
       () => setCurrentSlide((p) => (p + 1) % slides.length),
       SLIDE_MS,
@@ -469,9 +484,6 @@ export default function RegisterPage() {
             <>
               {/* COMPACT HEADER */}
               <div className="px-5 pt-4 sm:px-8 sm:pt-5 pb-3 border-b border-slate-100 bg-white">
-                <div className="lg:hidden mb-2">
-                  <Logo tone="dark" />
-                </div>
                 <div className="space-y-0.5">
                   <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
                     {t({ bn: "নতুন অ্যাকাউন্ট তৈরি করুন", en: "Create Share Account" })}

@@ -527,9 +527,55 @@ export async function applyDefaultImageToEmptyProjects(defaultImageUrl: string, 
   });
 }
 
-export async function updateAdminSiteSettings(heroImageUrl: string) {
+export async function updateAdminSiteSettings(payload: {
+  heroImageUrl?: string;
+  heroSliderImages?: string[];
+  siteLogoUrl?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  contactAddress?: string;
+  contactAddressEn?: string;
+}) {
   return request(`/share-project/admin/site-settings`, {
     method: "PATCH",
-    body: { heroImageUrl },
+    body: payload,
+  });
+}
+
+/* ==================== PACKAGES & SUBSCRIPTIONS ==================== */
+
+export async function getAdminPackages() {
+  const res = await request("/share-project/admin/packages");
+  return unwrap<any>(res);
+}
+
+export async function createAdminPackage(body: Record<string, unknown>) {
+  return request("/share-project/admin/packages", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updateAdminPackage(uuid: string, body: Record<string, unknown>) {
+  return request(`/share-project/admin/packages/${encodeURIComponent(uuid)}`, {
+    method: "PATCH",
+    body,
+  });
+}
+
+export async function deleteAdminPackage(uuid: string) {
+  return request(`/share-project/admin/packages/${encodeURIComponent(uuid)}`, {
+    method: "DELETE",
+  });
+}
+
+export async function getAdminPackageSubscriptions() {
+  const res = await request("/share-project/admin/package-subscriptions");
+  return unwrap<any>(res);
+}
+
+export async function confirmAdminPackageSubscription(uuid: string) {
+  return request(`/share-project/admin/package-subscriptions/${encodeURIComponent(uuid)}/confirm`, {
+    method: "POST",
   });
 }

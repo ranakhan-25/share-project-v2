@@ -63,6 +63,15 @@ export default function ProjectsPage() {
   const pageSize = 9;
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      const qParam = sp.get("q");
+      const divParam = sp.get("division");
+      const catParam = sp.get("category");
+      if (qParam) setQuery(qParam);
+      else if (divParam) setQuery(divParam);
+      if (catParam) setCategory(catParam);
+    }
     void getPublicCategories()
       .then((rows) => setCategoryMetaList(Array.isArray(rows) ? rows : []))
       .catch(() => setCategoryMetaList([]));
@@ -255,13 +264,13 @@ export default function ProjectsPage() {
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
             {/* Left Side: Content & CTA */}
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1.5 text-xs font-bold text-emerald-800 shadow-sm">
+              {/* <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1.5 text-xs font-bold text-emerald-800 shadow-sm">
                 <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
                 {t({
                   bn: "১০০% যাচাইকৃত বাণিজ্যিক প্রজেক্ট",
                   en: "100% Vetted Commercial Projects",
                 })}
-              </div>
+              </div> */}
 
               <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl leading-[1.18]">
                 {t({

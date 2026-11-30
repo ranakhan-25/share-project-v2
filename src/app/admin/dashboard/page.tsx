@@ -9,6 +9,7 @@ import { TopScrollContainer } from "@/components/ui/TopScrollContainer";
 import { ActionDropdown, type ActionMenuItem } from "@/components/ui/ActionDropdown";
 import {
   AlertCircle,
+  Briefcase,
   Building2,
   CheckCircle2,
   ChevronLeft,
@@ -96,9 +97,10 @@ import { Navbar } from "@/components/site/Navbar";
 import { LogoMark } from "@/components/site/Logo";
 import { ProjectDetailContent } from "@/components/admin/ProjectDetailContent";
 import { AdminProjectImageSettings } from "@/components/admin/AdminProjectImageSettings";
+import { AdminPackagesPanel } from "@/components/admin/AdminPackagesPanel";
 import { showAlert } from "@/lib/swal";
 
-type SidebarMenuKey = "dashboard" | "projects" | "investments" | "analytics" | "users" | "organizations" | "categories" | "settings";
+type SidebarMenuKey = "dashboard" | "projects" | "investments" | "analytics" | "users" | "organizations" | "categories" | "packages" | "settings";
 
 type ProjectFilterStatus =
   | "all"
@@ -1041,6 +1043,7 @@ export default function ShareProjectAdminDashboardPage() {
     { key: "users", label: t({ bn: "শেয়ার ইউজার", en: "Share User" }), icon: Users, count: users.length },
     { key: "organizations", label: t({ bn: "অর্গানাইজেশন", en: "Organizations" }), icon: Building2, count: organizationUsers.length },
     { key: "categories", label: t({ bn: "ক্যাটাগরি", en: "Category" }), icon: FolderClosed, count: categories.length },
+    { key: "packages", label: t({ bn: "প্যাকেজ", en: "Packages" }), icon: Briefcase },
     { key: "settings", label: t({ bn: "সেটিংস", en: "Settings" }), icon: Settings },
   ];
 
@@ -2684,6 +2687,8 @@ export default function ShareProjectAdminDashboardPage() {
               })()}
 
               {/* VIEW: SETTINGS */}
+              {activeMenu === "packages" && <AdminPackagesPanel />}
+
               {activeMenu === "settings" && <AdminProjectImageSettings />}
             </main>
           </div>

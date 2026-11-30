@@ -271,6 +271,10 @@ export default function ProjectDetailsClient() {
     event.preventDefault();
     setInvestmentError("");
 
+    const enteredName =
+      investorType === "INDIVIDUAL"
+        ? individualForm.name.trim()
+        : (orgForm.representativeName.trim() || orgForm.organizationName.trim());
     const enteredEmail =
       investorType === "INDIVIDUAL" ? individualForm.email.trim() : orgForm.email.trim();
     const enteredPhone =
@@ -290,28 +294,19 @@ export default function ProjectDetailsClient() {
 
       if (!accountExists) {
         await showAlert.warning(
-          t({ bn: "সেলার/অ্যাকাউন্ট নেই", en: "Registration Required" }),
+          t({ bn: "বায়ার রেজিস্ট্রেশন প্রয়োজন", en: "Buyer Registration Required" }),
           t({
-            bn: "আপনার এখন পর্যন্ত কোনো Seller অ্যাকাউন্ট নেই, Interested হলে Seller হিসেবে রেজিস্ট্রেশন করতে হবে।",
-            en: "আপনার এখন পর্যন্ত কোনো Seller অ্যাকাউন্ট নেই, Interested হলে Seller হিসেবে রেজিস্ট্রেশন করতে হবে।",
+            bn: "এই প্রজেক্টে ইনভেস্ট করতে চাইলে আপনার বায়ার হিসেবে রেজিস্ট্রেশন করতে হবে কারণ উক্ত তথ্য দিয়ে ইতিপূর্বে আপনি রেজিস্ট্রেশন করেননি।",
+            en: "To invest in this project, please register as a Buyer since no Buyer account was found with these details.",
           }),
         );
-        const qs = new URLSearchParams({ role: "seller" });
+        const qs = new URLSearchParams({ role: "buyer" });
+        if (enteredName) qs.set("name", enteredName);
         if (enteredEmail) qs.set("email", enteredEmail);
         if (enteredPhone) qs.set("phone", enteredPhone);
         router.push(`/register?${qs.toString()}`);
         return;
       }
-
-      await showAlert.warning(
-        t({ bn: "লগইন প্রয়োজন", en: "Login First" }),
-        t({
-          bn: "এই ইমেইল/ফোন দিয়ে আপনার অ্যাকাউন্ট রয়েছে। ইনভেস্ট করার জন্য অনুগ্রহ করে আগে লগইন করুন।",
-          en: "An account exists with these credentials. Please log in first to invest.",
-        }),
-      );
-      router.push("/login");
-      return;
     }
 
     let payload: any = {
@@ -400,8 +395,8 @@ export default function ProjectDetailsClient() {
       setShowModal(true);
       toast.success(
         t({
-          bn: "ইনভেস্টমেন্ট অনুরোধ সফলভাবে গ্রহণ করা হয়েছে",
-          en: "Investment request submitted successfully",
+          bn: "আপনার উক্ত প্রজেক্টে ইনভেস্টের আগ্রহ দেখানোর জন্য ধন্যবাদ। সংশ্লিষ্ট কর্তৃপক্ষ আপনার তথ্যগুলো যাচাই করে আপনার সাথে যোগাযোগ করে পরবর্তী পদক্ষেপ জানাবে।",
+          en: "Thank you for showing interest in this project. The concerned authority will verify your information and contact you with the next steps.",
         }),
       );
     } catch (cause) {

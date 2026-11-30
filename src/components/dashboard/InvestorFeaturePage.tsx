@@ -28,6 +28,7 @@ import {
   setStoredTokens,
 } from "@/lib/admin-auth/adminAuthStorage";
 import { TopScrollContainer } from "@/components/ui/TopScrollContainer";
+import { ChangePasswordCard } from "@/components/dashboard/ChangePasswordCard";
 
 export type InvestorFeature =
   | "profile"
@@ -268,6 +269,8 @@ export function InvestorFeaturePage({ feature }: { feature: InvestorFeature }) {
           )}
         </form>
       )}
+
+      {feature === "profile" && !isGuest && <ChangePasswordCard />}
 
       {(feature === "profile" || feature === "kyc") && isGuest && (
         <div className={`${card} py-12 text-center`}>

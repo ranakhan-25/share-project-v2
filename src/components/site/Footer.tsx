@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { ArrowRight, Globe, Link as LinkIcon, Mail, MapPin, Phone, Play } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
+import { getPublicSiteSettings, SITE_SETTINGS_CHANGED_EVENT, type PublicSiteSettings } from "@/lib/share-project-api";
 import { Logo } from "./Logo";
 import { NAV_LINKS } from "./Navbar";
 
@@ -11,6 +12,23 @@ export function Footer() {
   const { t } = useLang();
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
+  const [siteSettings, setSiteSettings] = useState<PublicSiteSettings | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force).then((s) => {
+        if (active) setSiteSettings(s);
+      });
+    };
+    load();
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
 
   return (
     <footer className="relative overflow-hidden border-t border-slate-200 bg-slate-50 text-slate-900">
@@ -92,15 +110,18 @@ export function Footer() {
               <ul className="mt-5 space-y-3.5 text-sm text-slate-600">
                 <li className="flex items-start gap-2.5">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
-                  {t({ bn: "গুলশান-২, ঢাকা ১২১২", en: "Gulshan-2, Dhaka 1212" })}
+                  {t({
+                    bn: siteSettings?.contactAddress || "গুলশান-২, ঢাকা ১২১২, বাংলাদেশ",
+                    en: siteSettings?.contactAddressEn || siteSettings?.contactAddress || "Gulshan-2, Dhaka 1212, Bangladesh",
+                  })}
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Phone className="h-4 w-4 shrink-0 text-emerald-300" />
-                  <span dir="ltr">01897621295</span>
+                  <span dir="ltr">{siteSettings?.contactPhone || "01897621295"}</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Mail className="h-4 w-4 shrink-0 text-emerald-300" />
-                  malikana@gmail.com
+                  {siteSettings?.contactEmail || "malikana@gmail.com"}
                 </li>
               </ul>
             </div>

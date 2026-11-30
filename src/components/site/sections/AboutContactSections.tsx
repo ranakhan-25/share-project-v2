@@ -19,7 +19,8 @@ import {
   Send,
   Target,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { getPublicSiteSettings, SITE_SETTINGS_CHANGED_EVENT, type PublicSiteSettings } from "@/lib/share-project-api";
 import { useLang, type Bi } from "@/lib/i18n";
 import { Reveal } from "@/components/ui/Reveal";
 import { CountUp } from "@/components/ui/CountUp";
@@ -186,10 +187,49 @@ export function AboutTeam() {
 export function ContactBlock() {
   const { t } = useLang();
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [siteSettings, setSiteSettings] = useState<PublicSiteSettings | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force).then((s) => {
+        if (active) setSiteSettings(s);
+      });
+    };
+    load();
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
+
   const info = [
-    { icon: MapPin, title: { bn: "ঠিকানা", en: "Address" }, text: { bn: "গুলশান-২, ঢাকা ১২১২, বাংলাদেশ", en: "Gulshan-2, Dhaka 1212, Bangladesh" } },
-    { icon: Phone, title: { bn: "ফোন", en: "Phone" }, text: { bn: "01897621295", en: "01897621295" } },
-    { icon: Mail, title: { bn: "ইমেইল", en: "Email" }, text: { bn: "malikana@gmail.com", en: "malikana@gmail.com" } },
+    {
+      icon: MapPin,
+      title: { bn: "ঠিকানা", en: "Address" },
+      text: {
+        bn: siteSettings?.contactAddress || "গুলশান-২, ঢাকা ১২১২, বাংলাদেশ",
+        en: siteSettings?.contactAddressEn || siteSettings?.contactAddress || "Gulshan-2, Dhaka 1212, Bangladesh",
+      },
+    },
+    {
+      icon: Phone,
+      title: { bn: "ফোন", en: "Phone" },
+      text: {
+        bn: siteSettings?.contactPhone || "01897621295",
+        en: siteSettings?.contactPhone || "01897621295",
+      },
+    },
+    {
+      icon: Mail,
+      title: { bn: "ইমেইল", en: "Email" },
+      text: {
+        bn: siteSettings?.contactEmail || "malikana@gmail.com",
+        en: siteSettings?.contactEmail || "malikana@gmail.com",
+      },
+    },
     { icon: Clock, title: { bn: "অফিস সময়", en: "Office hours" }, text: { bn: "শনি–বৃহস্পতি, সকাল ৯টা – বিকাল ৬টা", en: "Sat–Thu, 9:00 AM – 6:00 PM" } },
   ];
 

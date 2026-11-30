@@ -82,7 +82,8 @@ export default function LoginPage() {
     setError("");
     try {
       // ── Login API call ──
-      const session = await loginUniversalSession(clean, password);
+      const requestedRole = userType === "investor" ? "buyer" : "seller";
+      const session = await loginUniversalSession(clean, password, requestedRole);
       const isOwnerAccount = clean === "owner@shareproject.com" || userType === "owner";
       const backendUserType = String(session.user?.userType || session.user?.user_type || session.user?.role || "").toLowerCase();
       const isBuyerAccount =
@@ -213,11 +214,8 @@ export default function LoginPage() {
             <LangSwitch id="login-lang" tone="light" />
           </div>
 
-          <div className="mx-auto w-full max-w-md pt-10 lg:pt-0">
-            <div className="lg:hidden">
-              <Logo tone="dark" />
-            </div>
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mt-6 space-y-2 lg:mt-0">
+          <div className="mx-auto w-full max-w-md pt-6 lg:pt-0">
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="space-y-2">
               <h1 className="text-3xl font-bold tracking-tight text-slate-900">{t({ bn: "স্বাগতম!", en: "Welcome back" })}</h1>
               <p className="text-sm text-slate-500">
                 {t({ bn: "আপনার ওয়ার্কস্পেসে প্রবেশ করতে অ্যাকাউন্টে লগইন করুন।", en: "Sign in with your account to access your workspace." })}

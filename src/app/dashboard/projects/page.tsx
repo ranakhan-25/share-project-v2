@@ -49,6 +49,7 @@ import {
 } from "@/lib/share-project-api";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
 import { TopOrganizationsSection } from "@/components/site/sections/TopOrganizationsSection";
+import { PackagesSection } from "@/components/site/sections/PackagesSection";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 
 const FALLBACK_IMAGE = getProjectDefaultImage();
@@ -67,6 +68,9 @@ function resolveProjectImage(p: any): string {
 type ProjectItem = ShareApiProject & {
   categoryName?: string;
   displayImage?: string;
+  approxSizeSqFt?: number | string | null;
+  perSqFtRate?: number | string | null;
+  totalApproxCost?: number | string | null;
 };
 
 export default function AllProjectsDashboardPage() {
@@ -1126,6 +1130,27 @@ export default function AllProjectsDashboardPage() {
                           </div>
 
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "শেয়ার প্রতি আয়তন", en: "Approx Size / Share" })}</span>
+                            <span className="font-semibold text-slate-800">
+                              {p.approxSizeSqFt ? `${num(Number(p.approxSizeSqFt))} sq ft` : "—"}
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "প্রতি স্কয়ার ফিট ব্যয়", en: "Rate / Sq Ft" })}</span>
+                            <span className="font-semibold text-slate-800">
+                              {p.perSqFtRate ? taka(Number(p.perSqFtRate)) : "—"}
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "শেয়ার প্রতি নির্মাণ ব্যয়", en: "Approx Cost / Share" })}</span>
+                            <span className="font-semibold text-slate-800">
+                              {p.totalApproxCost ? taka(Number(p.totalApproxCost)) : "—"}
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
                             <span className="text-slate-400">{t({ bn: "রিটার্ন", en: "Expected ROI" })}</span>
                             <span className="font-bold text-emerald-600 flex items-center gap-1">
                               <TrendingUp className="h-3 w-3" />
@@ -1184,6 +1209,9 @@ export default function AllProjectsDashboardPage() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Dashboard Packages Section */}
+      <PackagesSection compact />
 
       {/* Share Project Modal */}
       <ShareProjectModal

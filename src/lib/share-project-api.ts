@@ -652,18 +652,133 @@ export interface UserNotificationItem {
   createdAt: string;
 }
 
-export const HERO_IMAGE_CHANGED_EVENT = "share-project:hero-image-changed";
+export const SITE_SETTINGS_CHANGED_EVENT = "share-project:site-settings-changed";
+export const HERO_IMAGE_CHANGED_EVENT = SITE_SETTINGS_CHANGED_EVENT;
 
-export async function getPublicSiteSettings() {
+export type PublicSiteSettings = {
+  heroImageUrl: string;
+  heroSliderImages: string[];
+  siteLogoUrl: string;
+  contactPhone: string;
+  contactEmail: string;
+  contactAddress: string;
+  contactAddressEn: string;
+  updatedAt?: string;
+};
+
+const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
+  heroImageUrl: "/image/images1.jpg",
+  heroSliderImages: ["/image/images1.jpg"],
+  siteLogoUrl: "/image/logo.jpeg",
+  contactPhone: "01897621295",
+  contactEmail: "malikana@gmail.com",
+  contactAddress: "গুলশান-২, ঢাকা ১২১২, বাংলাদেশ",
+  contactAddressEn: "Gulshan-2, Dhaka 1212, Bangladesh",
+};
+
+let siteSettingsCacheData: { data: PublicSiteSettings; expiry: number } | null = null;
+let siteSettingsInFlight: Promise<PublicSiteSettings> | null = null;
+
+export function clearSiteSettingsClientCache() {
+  siteSettingsCacheData = null;
+  siteSettingsInFlight = null;
+}
+
+export async function getPublicSiteSettings(force = false): Promise<PublicSiteSettings> {
+  const now = Date.now();
+  if (!force && siteSettingsCacheData && siteSettingsCacheData.expiry > now) {
+    return siteSettingsCacheData.data;
+  }
+  if (!force && siteSettingsInFlight) {
+    return siteSettingsInFlight;
+  }
+  siteSettingsInFlight = api
+    .get(`${ROOT}/public/site-settings`)
+    .then((res) => {
+      const data = unwrap<Partial<PublicSiteSettings>>(res.data);
+      const resolvedSlides = Array.isArray(data?.heroSliderImages)
+        ? data.heroSliderImages.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
+        : [];
+      const fallbackHero = resolveBackendAssetUrl(data?.heroImageUrl) || DEFAULT_SITE_SETTINGS.heroImageUrl;
+      const merged: PublicSiteSettings = {
+        heroImageUrl: resolvedSlides[0] || fallbackHero,
+        heroSliderImages: resolvedSlides.length > 0 ? resolvedSlides : [fallbackHero],
+        siteLogoUrl: resolveBackendAssetUrl(data?.siteLogoUrl) || DEFAULT_SITE_SETTINGS.siteLogoUrl,
+        contactPhone: data?.contactPhone || DEFAULT_SITE_SETTINGS.contactPhone,
+        contactEmail: data?.contactEmail || DEFAULT_SITE_SETTINGS.contactEmail,
+        contactAddress: data?.contactAddress || DEFAULT_SITE_SETTINGS.contactAddress,
+        contactAddressEn: data?.contactAddressEn || DEFAULT_SITE_SETTINGS.contactAddressEn,
+        updatedAt: data?.updatedAt,
+      };
+      siteSettingsCacheData = { data: merged, expiry: Date.now() + 30_000 };
+      return merged;
+    })
+    .catch(() => DEFAULT_SITE_SETTINGS)
+    .finally(() => {
+      siteSettingsInFlight = null;
+    });
+  return siteSettingsInFlight;
+}
+
+export type SharePackageRecord = {
+  id: number;
+  uuid: string;
+  name: string;
+  durationDays: number;
+  price: number;
+  canFavorite: boolean;
+  canCompare: boolean;
+  canViewViewers: boolean;
+  canViewComparers: boolean;
+  extraFeatures?: string[];
+  paymentMethod: "manual_bkash" | "gateway" | "free_trial" | string;
+  bkashGuideImageUrl?: string;
+  description?: string;
+  isActive?: boolean;
+};
+
+export async function getPublicPackages(): Promise<SharePackageRecord[]> {
   try {
-    const res = await api.get(`${ROOT}/public/site-settings`);
-    const data = unwrap<{ heroImageUrl?: string; updatedAt?: string }>(res.data);
-    return {
-      heroImageUrl: resolveBackendAssetUrl(data?.heroImageUrl) || "/image/images1.jpg",
-      updatedAt: data?.updatedAt,
-    };
+    const res = await api.get(`${ROOT}/public/packages`);
+    const rows = unwrap<SharePackageRecord[]>(res.data);
+    return Array.isArray(rows)
+      ? rows.map((p) => ({
+          ...p,
+          bkashGuideImageUrl: resolveBackendAssetUrl(p.bkashGuideImageUrl),
+        }))
+      : [];
   } catch {
-    return { heroImageUrl: "/image/images1.jpg" };
+    return [];
+  }
+}
+
+export async function purchasePublicPackage(
+  packageUuid: string,
+  payload: {
+    buyerName: string;
+    buyerPhone: string;
+    buyerEmail: string;
+    buyerAddress?: string;
+    transactionNumber?: string;
+    userId?: number;
+  },
+) {
+  const res = await api.post(`${ROOT}/public/packages/${encodeURIComponent(packageUuid)}/purchase`, payload);
+  return unwrap<{
+    status: string;
+    message?: string;
+    paymentUrl?: string;
+    subscription?: any;
+    autoCreatedBuyer?: boolean;
+  }>(res.data);
+}
+
+export async function getUserActivePackage() {
+  try {
+    const res = await api.get(`${ROOT}/user/active-package`);
+    return unwrap<any>(res.data);
+  } catch {
+    return null;
   }
 }
 
