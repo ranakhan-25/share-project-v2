@@ -157,7 +157,8 @@ export default function OrganizationChannelPage() {
   };
 
   const handleShareProject = async (uuid: string, title: string) => {
-    const url = `${window.location.origin}/projects/${uuid}`;
+    const siteBase = (process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).replace(/\/+$/, "");
+    const url = `${siteBase}/projects/${uuid}`;
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({ title, url });
