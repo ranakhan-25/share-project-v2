@@ -242,4 +242,61 @@ export function getUpazilasForLocation(divisionName?: string, districtName?: str
   return Array.from(all).sort();
 }
 
+export const BANGLADESH_MOUZAS_BY_DISTRICT: Record<string, string[]> = {
+  Dhaka: ['Ashulia', 'Badda', 'Banani', 'Demra', 'Dhamrai', 'Dhanmondi', 'Dohar', 'Gulshan', 'Jatrabari', 'Kamrangirchar', 'Keraniganj', 'Khilkhet', 'Mirpur', 'Mohammadpur', 'Motijheel', 'Nawabganj', 'Pallabi', 'Ramna', 'Sabujbagh', 'Savar', 'Sutrapur', 'Tejgaon', 'Turag', 'Uttara', 'Vatara'],
+  Gazipur: ['Bason', 'Gacha', 'Joydebpur', 'Kaliakair', 'Kaliganj', 'Kapasia', 'Kashimpur', 'Konabari', 'Pubail', 'Sreepur', 'Tongi'],
+  Narayanganj: ['Araihazar', 'Bandar', 'Fatullah', 'Narayanganj Sadar', 'Rupganj', 'Siddhirganj', 'Sonargaon'],
+  Narsingdi: ['Belabo', 'Ghorashal', 'Madhabdi', 'Monohardi', 'Narsingdi Sadar', 'Palash', 'Raipura', 'Shibpur'],
+  Tangail: ['Basail', 'Bhuapur', 'Delduar', 'Dhanbari', 'Ghatail', 'Gopalpur', 'Kalihati', 'Madhupur', 'Mirzapur', 'Nagarpur', 'Sakhipur', 'Tangail Sadar'],
+  Munshiganj: ['Gazaria', 'Lohajang', 'Mirkadim', 'Munshiganj Sadar', 'Sirajdikhan', 'Sreenagar', 'Tongibari'],
+  Manikganj: ['Daulatpur', 'Ghior', 'Harirampur', 'Manikganj Sadar', 'Saturia', 'Shivalaya', 'Singair'],
+  Chattogram: ['Agrabad', 'Anwara', 'Bakalia', 'Bayazid', 'Boalkhali', 'Chandgaon', 'Double Mooring', 'Fatikchhari', 'Halishahar', 'Hathazari', 'Khulshi', 'Mirsharai', 'Nasirabad', 'Pahartali', 'Panchlaish', 'Patenga', 'Patiya', 'Rangunia', 'Raozan', 'Sitakunda'],
+  "Cox's Bazar": ['Chakaria', "Cox's Bazar Sadar", 'Eidgaon', 'Himchari', 'Inani', 'Maheshkhali', 'Ramu', 'Teknaf', 'Ukhiya'],
+  Cumilla: ['Barura', 'Burichang', 'Chandina', 'Chauddagram', 'Cumilla Sadar', 'Daudkandi', 'Debidwar', 'Kotbari', 'Laksam', 'Muradnagar'],
+  Rajshahi: ['Bagha', 'Boalia', 'Charghat', 'Godagari', 'Motihar', 'Paba', 'Puthia', 'Rajpara', 'Shah Makhdum', 'Tanore'],
+  Bogura: ['Adamdighi', 'Bogura Sadar', 'Dhunat', 'Gabtali', 'Kahaloo', 'Shajahanpur', 'Sherpur', 'Shibganj'],
+  Khulna: ['Batiaghata', 'Daulatpur', 'Dighalia', 'Dumuria', 'Khalishpur', 'Khulna Sadar', 'Phultala', 'Rupsha', 'Sonadanga'],
+  Jashore: ['Abhaynagar', 'Benapole', 'Chaugachha', 'Jashore Sadar', 'Jhikargachha', 'Keshabpur', 'Manirampur', 'Sharsha'],
+  Sylhet: ['Amberkhana', 'Balaganj', 'Beanibazar', 'Bishwanath', 'Companiganj', 'Fenchuganj', 'Golapganj', 'Jalalabad', 'Shahporan', 'Sylhet Sadar', 'Zindabazar'],
+  Barishal: ['Agailjhara', 'Babuganj', 'Bakerganj', 'Banaripara', 'Barishal Sadar', 'Gaurnadi', 'Mehendiganj', 'Wazirpur'],
+  Rangpur: ['Badarganj', 'Gangachhara', 'Kaunia', 'Mithapukur', 'Pirgachha', 'Pirganj', 'Rangpur Sadar', 'Taraganj'],
+  Mymensingh: ['Bhaluka', 'Fulbaria', 'Gafargaon', 'Gauripur', 'Haluaghat', 'Ishwarganj', 'Muktagachha', 'Mymensingh Sadar', 'Nandail', 'Phulpur', 'Trishal'],
+};
+
+export function getMouzasForLocation(
+  divisionName?: string,
+  districtName?: string,
+  upazilaName?: string,
+): string[] {
+  if (upazilaName && upazilaName !== 'all') {
+    const set = new Set<string>([upazilaName]);
+    if (districtName && districtName !== 'all') {
+      for (const m of BANGLADESH_MOUZAS_BY_DISTRICT[districtName] || []) set.add(m);
+    }
+    return Array.from(set).sort();
+  }
+  if (districtName && districtName !== 'all') {
+    const exact = BANGLADESH_MOUZAS_BY_DISTRICT[districtName];
+    if (exact) return exact;
+    return BANGLADESH_UPAZILAS_BY_DISTRICT[districtName] || [];
+  }
+  if (divisionName && divisionName !== 'all') {
+    const div = BANGLADESH_DIVISIONS_DATA.find(
+      (d) => d.name.toLowerCase() === divisionName.toLowerCase(),
+    );
+    if (!div) return [];
+    const set = new Set<string>();
+    for (const dist of div.districts) {
+      for (const m of BANGLADESH_MOUZAS_BY_DISTRICT[dist.name] || []) set.add(m);
+    }
+    return Array.from(set).sort();
+  }
+  const all = new Set<string>();
+  for (const list of Object.values(BANGLADESH_MOUZAS_BY_DISTRICT)) {
+    for (const m of list) all.add(m);
+  }
+  return Array.from(all).sort();
+}
+
+
 

@@ -17,7 +17,11 @@ import {
   X,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { BANGLADESH_DIVISIONS_DATA, getUpazilasForLocation } from "@/lib/locations-data";
+import {
+  BANGLADESH_DIVISIONS_DATA,
+  getMouzasForLocation,
+  getUpazilasForLocation,
+} from "@/lib/locations-data";
 import { getPublicMouzaMaps, type MouzaMapRecord } from "@/lib/share-project-api";
 
 type LandUnit =
@@ -212,9 +216,11 @@ export function FeaturesLandTools() {
     return Array.from(set).sort();
   }, [allMouzaMaps, divisionFilter, districtFilter]);
 
-  // Cascading Mouza Name options from real DB records
+  // Cascading Mouza Name options (Bangladesh Mouza directory + real DB records)
   const mouzaNameOptions = useMemo(() => {
-    const set = new Set<string>();
+    const set = new Set<string>(
+      getMouzasForLocation(divisionFilter, districtFilter, upazilaFilter),
+    );
     for (const m of allMouzaMaps) {
       if (divisionFilter !== "all" && m.division.toLowerCase() !== divisionFilter.toLowerCase()) continue;
       if (districtFilter !== "all" && m.district.toLowerCase() !== districtFilter.toLowerCase()) continue;
@@ -224,9 +230,9 @@ export function FeaturesLandTools() {
     return Array.from(set).sort();
   }, [allMouzaMaps, divisionFilter, districtFilter, upazilaFilter]);
 
-  // Cascading Khatian No. options (DB records + standard survey types CS/SA/RS/BS)
+  // Cascading Khatian No. options (CS, SA, RS, BS, BRS + real DB records)
   const khatianOptions = useMemo(() => {
-    const set = new Set<string>();
+    const set = new Set<string>(["CS", "SA", "RS", "BS", "BRS"]);
     for (const m of allMouzaMaps) {
       if (divisionFilter !== "all" && m.division.toLowerCase() !== divisionFilter.toLowerCase()) continue;
       if (districtFilter !== "all" && m.district.toLowerCase() !== districtFilter.toLowerCase()) continue;
@@ -234,10 +240,7 @@ export function FeaturesLandTools() {
       if (mouzaFilter !== "all" && m.mouzaName.toLowerCase() !== mouzaFilter.toLowerCase()) continue;
       if (m.khatianNo?.trim()) set.add(m.khatianNo.trim());
     }
-    if (set.size === 0) {
-      return ["CS", "SA", "RS", "BS"];
-    }
-    return Array.from(set).sort();
+    return Array.from(set);
   }, [allMouzaMaps, divisionFilter, districtFilter, upazilaFilter, mouzaFilter]);
 
   const mouzaMaps = useMemo(() => {
