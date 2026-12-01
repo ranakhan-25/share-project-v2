@@ -355,9 +355,9 @@ export function FeaturesLandTools() {
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-12">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
             {/* Interactive Bangladesh Land Measurement Calculator */}
-            <div className="lg:col-span-7 overflow-hidden rounded-3xl border border-emerald-200/80 bg-white shadow-sm">
+            <div className="flex flex-col lg:col-span-7 overflow-hidden rounded-3xl border border-emerald-200/80 bg-white shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-4 text-white">
                 <div className="flex items-center gap-2.5">
                   <Calculator className="h-5 w-5" />
@@ -387,7 +387,7 @@ export function FeaturesLandTools() {
                 </div>
               </div>
 
-              <div className="p-6 space-y-5">
+              <div className="flex flex-1 flex-col gap-5 p-6">
                 {calcTab === "converter" ? (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
@@ -454,7 +454,7 @@ export function FeaturesLandTools() {
                 )}
 
                 {/* Colorized Converted Results Grid */}
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                <div className="grid flex-1 auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3">
                   {LAND_UNITS.map((u, idx) => {
                     const converted = totalSqFt / UNIT_TO_SQFT[u.key];
                     const isSource = calcTab === "converter" && fromUnit === u.key;
@@ -473,12 +473,12 @@ export function FeaturesLandTools() {
                     return (
                       <div
                         key={u.key}
-                        className={`rounded-2xl border p-3 transition ${theme.box} ${
+                        className={`flex flex-col justify-center rounded-2xl border p-4 transition ${theme.box} ${
                           isSource ? "ring-2 ring-emerald-500 shadow-xs" : ""
                         }`}
                       >
-                        <p className={`text-[11px] font-bold ${theme.label}`}>{t({ bn: u.bn, en: u.en })}</p>
-                        <p className="mt-1 truncate text-base font-extrabold text-slate-900">
+                        <p className={`text-xs font-bold ${theme.label}`}>{t({ bn: u.bn, en: u.en })}</p>
+                        <p className="mt-1.5 truncate text-lg font-extrabold text-slate-900">
                           {formatConverted(converted)}
                         </p>
                       </div>
