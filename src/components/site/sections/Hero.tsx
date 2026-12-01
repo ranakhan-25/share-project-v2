@@ -240,9 +240,9 @@ export function Hero() {
         {/* Navy Search & Filter Bar */}
         <form
           onSubmit={handleSearch}
-          className="mt-6 rounded-xl bg-[#184b8c] p-2.5 sm:p-3 shadow-lg shadow-slate-900/10"
+          className="mt-7 rounded-xl bg-[#184b8c] p-3 sm:p-4 shadow-lg shadow-slate-900/10"
         >
-          <div className="grid gap-2.5 sm:grid-cols-[1.4fr_1fr_auto]">
+          <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_auto]">
             {/* Keyword Search */}
             <div className="relative flex items-center rounded-lg bg-white px-3">
               <Tag className="h-4 w-4 shrink-0 text-slate-500" />
@@ -286,12 +286,12 @@ export function Hero() {
         </form>
 
         {/* Division / Location-Wise Filter Pills */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3">
           {DIVISIONS.map((div) => (
             <Link
               key={div}
               href={`/projects?division=${encodeURIComponent(div)}`}
-              className="rounded-md bg-[#4d75a8]/90 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#184b8c]"
+              className="rounded-md bg-[#4d75a8]/90 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#184b8c]"
             >
               {div} ({num(divisionCounts[div] || 0)})
             </Link>
