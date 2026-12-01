@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { BANGLADESH_DIVISIONS_DATA } from "@/lib/locations-data";
+import { BANGLADESH_DIVISIONS_DATA, getUpazilasForLocation } from "@/lib/locations-data";
 import {
   createAdminMouzaMap,
   deleteAdminMouzaMap,
@@ -313,13 +313,18 @@ export function AdminMouzaMapsPanel() {
               </div>
               <div>
                 <label className="text-xs font-bold text-slate-700">Upazila / Thana</label>
-                <input
-                  type="text"
+                <select
                   value={form.upazila}
                   onChange={(e) => setForm((f) => ({ ...f, upazila: e.target.value }))}
-                  placeholder="e.g. Savar, Gulshan"
-                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-xs"
-                />
+                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                >
+                  <option value="">Select Upazila / Thana...</option>
+                  {getUpazilasForLocation(form.division, form.district).map((u) => (
+                    <option key={u} value={u}>
+                      {u}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="text-xs font-bold text-slate-700">Mouza Name *</label>

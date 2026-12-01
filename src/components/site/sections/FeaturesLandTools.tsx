@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { BANGLADESH_DIVISIONS_DATA } from "@/lib/locations-data";
+import { BANGLADESH_DIVISIONS_DATA, getUpazilasForLocation } from "@/lib/locations-data";
 import { getPublicMouzaMaps, type MouzaMapRecord } from "@/lib/share-project-api";
 
 type LandUnit =
@@ -201,9 +201,9 @@ export function FeaturesLandTools() {
     return Object.entries(map).map(([value, label]) => ({ value, label }));
   }, [divisionFilter, allMouzaMaps]);
 
-  // Cascading Upazila options from real DB records
+  // Cascading Upazila options from BANGLADESH_UPAZILAS_BY_DISTRICT + real DB records
   const upazilaOptions = useMemo(() => {
-    const set = new Set<string>();
+    const set = new Set<string>(getUpazilasForLocation(divisionFilter, districtFilter));
     for (const m of allMouzaMaps) {
       if (divisionFilter !== "all" && m.division.toLowerCase() !== divisionFilter.toLowerCase()) continue;
       if (districtFilter !== "all" && m.district.toLowerCase() !== districtFilter.toLowerCase()) continue;
@@ -224,7 +224,7 @@ export function FeaturesLandTools() {
     return Array.from(set).sort();
   }, [allMouzaMaps, divisionFilter, districtFilter, upazilaFilter]);
 
-  // Cascading Khatian No. options from real DB records
+  // Cascading Khatian No. options (DB records + standard survey types CS/SA/RS/BS)
   const khatianOptions = useMemo(() => {
     const set = new Set<string>();
     for (const m of allMouzaMaps) {
@@ -233,6 +233,9 @@ export function FeaturesLandTools() {
       if (upazilaFilter !== "all" && m.upazila.toLowerCase() !== upazilaFilter.toLowerCase()) continue;
       if (mouzaFilter !== "all" && m.mouzaName.toLowerCase() !== mouzaFilter.toLowerCase()) continue;
       if (m.khatianNo?.trim()) set.add(m.khatianNo.trim());
+    }
+    if (set.size === 0) {
+      return ["CS", "SA", "RS", "BS"];
     }
     return Array.from(set).sort();
   }, [allMouzaMaps, divisionFilter, districtFilter, upazilaFilter, mouzaFilter]);
@@ -244,7 +247,7 @@ export function FeaturesLandTools() {
       if (districtFilter !== "all" && m.district.toLowerCase() !== districtFilter.toLowerCase()) return false;
       if (upazilaFilter !== "all" && m.upazila.toLowerCase() !== upazilaFilter.toLowerCase()) return false;
       if (mouzaFilter !== "all" && m.mouzaName.toLowerCase() !== mouzaFilter.toLowerCase()) return false;
-      if (khatianFilter !== "all" && m.khatianNo.toLowerCase() !== khatianFilter.toLowerCase()) return false;
+      if (khatianFilter !== "all" && !m.khatianNo.toLowerCase().includes(khatianFilter.toLowerCase())) return false;
       if (fileTypeFilter !== "all" && m.fileType !== fileTypeFilter) return false;
       if (q) {
         const hay = `${m.title} ${m.division} ${m.district} ${m.upazila} ${m.mouzaName} ${m.jlNo} ${m.khatianNo}`.toLowerCase();
