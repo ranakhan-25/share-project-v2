@@ -84,7 +84,7 @@ export function TopOrganizationsSection() {
                       }}
                       className="h-14 w-14 rounded-full border-4 border-white bg-white object-cover shadow-sm"
                     />
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 border border-emerald-100">
+                    <span className="rounded-full bg-gradient-to-r from-indigo-600 to-sky-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-2xs">
                       {num(org.publishedCount)} {t({ bn: "প্রজেক্ট", en: "Projects" })}
                     </span>
                   </div>

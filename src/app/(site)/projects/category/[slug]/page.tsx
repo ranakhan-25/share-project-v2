@@ -17,6 +17,7 @@ import {
 import { useLang } from "@/lib/i18n";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import { getPublicCategories } from "@/lib/share-project-api";
+import { ImageTintedCard } from "@/components/ui/ImageTintedCard";
 
 function categoryTheme(catName: string) {
   const lower = catName.toLowerCase();
@@ -213,8 +214,13 @@ export default function CategoryProjectsPage() {
                 <Link
                   key={p.uuid}
                   href={`/projects/${p.uuid}`}
-                  className={`group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md ${theme.cardBorder}`}
+                  className="group block rounded-2xl transition hover:-translate-y-0.5"
                 >
+                  <ImageTintedCard
+                    imageUrl={imgUrl}
+                    seed={p.uuid}
+                    className={`h-full overflow-hidden rounded-2xl border shadow-xs transition hover:shadow-md ${theme.cardBorder}`}
+                  >
                   <div className="relative h-48 w-full overflow-hidden bg-slate-100">
                     <img
                       src={imgUrl}
@@ -251,8 +257,10 @@ export default function CategoryProjectsPage() {
                         <p className="text-xs font-bold text-emerald-600">{p.expectedAnnualReturn || 0}%</p>
                       </div>
                       <div>
-                        <p className="text-[10px] text-slate-400">Shares</p>
-                        <p className="text-xs font-bold text-slate-900">{num(Number(p.totalShares || 0))}</p>
+                        <p className="text-[10px] text-slate-400">Avail / Total</p>
+                        <p className="text-xs font-bold text-slate-900">
+                          {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))} / {num(Number(p.totalShares || 0))}
+                        </p>
                       </div>
                     </div>
                     <div className="mt-4 flex items-center justify-between text-xs font-bold text-emerald-700">
@@ -260,6 +268,7 @@ export default function CategoryProjectsPage() {
                       <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
                     </div>
                   </div>
+                  </ImageTintedCard>
                 </Link>
               );
             })}

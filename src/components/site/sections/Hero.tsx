@@ -144,27 +144,31 @@ export function Hero() {
       icon: Activity,
       label: t({ bn: "লাইভ প্রজেক্ট", en: "LIVE PROJECTS" }),
       value: stats.liveProjects,
+      href: "/projects",
     },
     {
       icon: Layers,
       label: t({ bn: "মোট শেয়ার", en: "TOTAL SHARES" }),
       value: stats.totalShares,
+      href: "/projects?sort=availability",
     },
     {
       icon: Building2,
       label: t({ bn: "অর্গানাইজেশন", en: "ORGANIZATIONS" }),
       value: stats.organizations,
+      href: "/organizations",
     },
     {
       icon: MousePointerClick,
       label: t({ bn: "ক্যাটাগরি", en: "CATEGORIES" }),
       value: stats.categories,
+      href: "/projects/categories",
     },
   ];
 
   return (
-    <section className="relative isolate mt-[68px] sm:mt-[72px] flex min-h-[calc(100vh-68px)] sm:min-h-[calc(100vh-72px)] flex-col justify-center overflow-hidden py-10 sm:py-14 text-slate-900">
-      {/* 4-Second Right-to-Left Auto-Sliding Full Background Images (Up to 5 from Admin) */}
+    <section className="relative isolate mt-[68px] flex min-h-[calc(100vh-68px)] w-full flex-col justify-end overflow-hidden pt-20 pb-10 sm:pt-28 sm:pb-14 text-slate-900">
+      {/* 4-Second Right-to-Left Auto-Sliding Background Images (Up to 5 from Admin) */}
       <div className="absolute inset-0 -z-20 bg-slate-100">
         <AnimatePresence mode="sync" custom={slideDirection} initial={false}>
           <motion.img
@@ -189,15 +193,15 @@ export function Hero() {
         </AnimatePresence>
       </div>
 
-      {/* Light readability overlay with higher background image visibility */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-white/75 via-white/55 to-white/30" />
+      {/* Soft light readability overlay so headline and stats stay crisp on any slide */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-white/80 via-white/60 to-white/40" />
 
       {/* Left & Right Slider Arrow Buttons */}
       <button
         type="button"
         onClick={handlePrevSlide}
         aria-label="Previous background slide"
-        className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-20 grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
+        className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
@@ -205,7 +209,7 @@ export function Hero() {
         type="button"
         onClick={handleNextSlide}
         aria-label="Next background slide"
-        className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-20 grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
+        className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
       >
         <ChevronRight className="h-5 w-5" />
       </button>
@@ -216,33 +220,37 @@ export function Hero() {
           {t({ bn: "সঠিক শেয়ার প্রজেক্ট খুঁজুন", en: "Find The Right Project" })}
         </h1>
 
-        {/* 4 Circular Stat Badges */}
-        <div className="mt-5 flex flex-wrap items-center gap-5 sm:gap-8">
-          {statItems.map((item) => (
-            <div key={item.label} className="flex items-center gap-3">
-              <div className="grid h-12 w-12 sm:h-14 sm:w-14 shrink-0 place-items-center rounded-full border-2 border-[#1e4d8c] bg-white/90 p-1 shadow-xs">
-                <div className="grid h-full w-full place-items-center rounded-full bg-[#1e4d8c] text-white">
-                  <item.icon className="h-5 w-5" />
+          {/* 4 Clickable Circular Stat Badges */}
+          <div className="mt-5 flex flex-wrap items-center gap-5 sm:gap-8">
+            {statItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="group flex items-center gap-3 rounded-xl p-1 -m-1 transition hover:bg-white/50"
+              >
+                <div className="grid h-12 w-12 sm:h-14 sm:w-14 shrink-0 place-items-center rounded-full border-2 border-[#1e4d8c] bg-white/90 p-1 shadow-xs transition group-hover:scale-105">
+                  <div className="grid h-full w-full place-items-center rounded-full bg-[#1e4d8c] text-white">
+                    <item.icon className="h-5 w-5" />
+                  </div>
                 </div>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wide text-[#1e4d8c]">
-                  {item.label}
-                </p>
-                <p className="text-lg sm:text-xl font-extrabold leading-tight text-[#1e4d8c]">
-                  {num(item.value)}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#1e4d8c] group-hover:underline">
+                    {item.label}
+                  </p>
+                  <p className="text-lg sm:text-xl font-extrabold leading-tight text-[#1e4d8c]">
+                    {num(item.value)}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
 
         {/* Navy Search & Filter Bar */}
         <form
           onSubmit={handleSearch}
-          className="mt-6 rounded-xl bg-[#184b8c] p-2.5 sm:p-3 shadow-lg shadow-slate-900/10"
+          className="mt-7 rounded-xl bg-[#184b8c] p-3 sm:p-4 shadow-lg shadow-slate-900/10"
         >
-          <div className="grid gap-2.5 sm:grid-cols-[1.4fr_1fr_auto]">
+          <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_auto]">
             {/* Keyword Search */}
             <div className="relative flex items-center rounded-lg bg-white px-3">
               <Tag className="h-4 w-4 shrink-0 text-slate-500" />
@@ -286,12 +294,12 @@ export function Hero() {
         </form>
 
         {/* Division / Location-Wise Filter Pills */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3">
           {DIVISIONS.map((div) => (
             <Link
               key={div}
               href={`/projects?division=${encodeURIComponent(div)}`}
-              className="rounded-md bg-[#4d75a8]/90 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#184b8c]"
+              className="rounded-md bg-[#4d75a8]/90 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#184b8c]"
             >
               {div} ({num(divisionCounts[div] || 0)})
             </Link>

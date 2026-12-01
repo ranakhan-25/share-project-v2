@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { PageHero } from "@/components/site/sections/PageHero";
-import { TopOrganizationsSection } from "@/components/site/sections/TopOrganizationsSection";
+import { ImageTintedCard } from "@/components/ui/ImageTintedCard";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
 import { getPublicCategories } from "@/lib/share-project-api";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
@@ -60,7 +60,7 @@ export default function ProjectsPage() {
   const [categoryMetaList, setCategoryMetaList] = useState<
     Array<{ id: number; name: string; code: string; coverImageUrl?: string | null; defaultImageUrl?: string | null }>
   >([]);
-  const pageSize = 9;
+  const pageSize = 12;
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -68,9 +68,11 @@ export default function ProjectsPage() {
       const qParam = sp.get("q");
       const divParam = sp.get("division");
       const catParam = sp.get("category");
+      const sortParam = sp.get("sort");
       if (qParam) setQuery(qParam);
       else if (divParam) setQuery(divParam);
       if (catParam) setCategory(catParam);
+      if (sortParam) setSort(sortParam);
     }
     void getPublicCategories()
       .then((rows) => setCategoryMetaList(Array.isArray(rows) ? rows : []))
@@ -89,8 +91,12 @@ export default function ProjectsPage() {
       API_BASE = API_BASE.replace("localhost", hostname);
     }
 
+    const hasFilter = Boolean(query.trim()) || category !== "all";
+    const fetchPage = hasFilter ? 1 : currentPage;
+    const fetchLimit = hasFilter ? 100 : pageSize;
+
     // Instant SWR cache retrieval
-    const cached = projectsPageCache.get(currentPage);
+    const cached = !hasFilter ? projectsPageCache.get(currentPage) : undefined;
     if (cached) {
       setOwnerPublished(cached.rows);
       setTotalProjects(cached.total);
@@ -101,7 +107,7 @@ export default function ProjectsPage() {
     }
 
     fetch(
-      `${API_BASE}/realbizpro/api/v1/share-project/public/projects?page=${currentPage}&limit=${pageSize}`,
+      `${API_BASE}/realbizpro/api/v1/share-project/public/projects?page=${fetchPage}&limit=${fetchLimit}`,
     )
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: unknown) => {
@@ -138,6 +144,12 @@ export default function ProjectsPage() {
             thumbnail: thumb,
             pricePerShare: Number(project.pricePerShare || 0),
             totalShares: Number(project.totalShares || 0),
+            bookedShares: Number(project.bookedShares || 0),
+            soldShares: Number(project.soldShares ?? project.bookedShares ?? 0),
+            availableShares: Number(
+              project.availableShares ??
+                Math.max(0, Number(project.totalShares || 0) - Number(project.soldShares ?? project.bookedShares ?? 0)),
+            ),
             expectedAnnualReturn: Number(project.expectedAnnualReturn || 0),
             startDate: String(project.startDate || ""),
             endDate: String(project.endDate || ""),
@@ -189,7 +201,7 @@ export default function ProjectsPage() {
     return () => {
       active = false;
     };
-  }, [currentPage]);
+  }, [currentPage, query, category]);
 
   const publishedProjects: InvestorProject[] = useMemo(
     () =>
@@ -204,7 +216,7 @@ export default function ProjectsPage() {
           getProjectDefaultImage(project.category, idx),
         pricePerShare: project.pricePerShare,
         totalShares: project.totalShares,
-        soldShares: 0,
+        soldShares: Number((project as any).soldShares ?? (project as any).bookedShares ?? 0),
         returnRate: project.expectedAnnualReturn,
         duration: {
           bn:
@@ -253,9 +265,9 @@ export default function ProjectsPage() {
   }, [category, query, sort, t, visibleProjects]);
 
   return (
-    <>
-      {/* ───────────────── HERO BANNER ───────────────── */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-br from-white via-slate-50/60 to-emerald-50/40 pt-28 pb-14 lg:pt-32 lg:pb-16 border-b border-slate-200/80">
+    <div className="flex flex-col">
+      {/* ───────────────── HERO BANNER (Below Projects on Mobile, Top on Desktop) ───────────────── */}
+      <section className="order-2 md:order-1 relative isolate overflow-hidden bg-gradient-to-br from-white via-slate-50/60 to-emerald-50/40 pt-12 pb-14 md:pt-28 lg:pt-32 lg:pb-16 border-b border-slate-200/80">
         <div className="bg-grid absolute inset-0 -z-10 opacity-[0.1]" />
         <div className="pointer-events-none absolute -top-24 -left-24 -z-10 h-96 w-96 rounded-full bg-emerald-400/10 blur-[120px]" />
         <div className="pointer-events-none absolute -bottom-24 right-0 -z-10 h-96 w-96 rounded-full bg-sky-400/10 blur-[120px]" />
@@ -381,7 +393,7 @@ export default function ProjectsPage() {
           </div>
         </div>
       </section>
-      <section className="bg-slate-50 pt-7 pb-16">
+      <section className="order-1 md:order-2 bg-slate-50 pt-24 md:pt-7 pb-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           {/* Header Title & Showing Count above Search */}
           <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
@@ -475,73 +487,8 @@ export default function ProjectsPage() {
             </div>
           </div>
 
-          {/* Business Category Cards */}
-          {(categoryMetaList.length > 0 || categories.length > 1) && (
-            <div className="mt-6 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5">
-              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                    {t({ bn: "ক্যাটাগরি", en: "Categories" })}
-                  </span>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    {t({ bn: "বিজনেস ক্যাটাগরি অনুযায়ী দেখুন", en: "Business Category Wise Projects" })}
-                  </h3>
-                </div>
-                <a
-                  href="#top-organizations"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                >
-                  <Building2 className="h-3.5 w-3.5 text-emerald-600" />
-                  {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
-                </a>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                {(categoryMetaList.length > 0
-                  ? categoryMetaList
-                  : categories.slice(1).map((name) => ({
-                      id: 0,
-                      name,
-                      code: "",
-                      defaultImageUrl: null,
-                      coverImageUrl: null,
-                    }))
-                ).map((cat) => {
-                  const count = ownerPublished.filter((p) => p.category === cat.name).length;
-                  const cardImg = cat.defaultImageUrl || getProjectDefaultImage(cat.name);
-                  return (
-                    <Link
-                      key={cat.name}
-                      href={`/projects/category/${encodeURIComponent(cat.name)}`}
-                      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-sm"
-                    >
-                      <div className="relative h-24 w-full overflow-hidden bg-slate-100">
-                        <img
-                          src={cardImg}
-                          alt={cat.name}
-                          onError={(e) => {
-                            e.currentTarget.src = getProjectDefaultImage(cat.name);
-                          }}
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                        />
-                        <span className="absolute right-2 top-2 rounded-full bg-slate-900/75 px-2 py-0.5 text-[10px] font-bold text-white">
-                          {count}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between px-3.5 py-2.5">
-                        <p className="truncate text-xs font-bold text-slate-900 group-hover:text-emerald-700">
-                          {cat.name}
-                        </p>
-                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
           {/* All Projects Section Heading & Grid */}
-          <div className="mt-8 border-t border-slate-200 pt-7">
+          <div className="mt-6 border-t border-slate-200 pt-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex items-center rounded-full bg-sky-100/80 px-2.5 py-0.5 text-[11px] font-bold text-sky-800">
@@ -556,9 +503,9 @@ export default function ProjectsPage() {
               </span>
             </div>
 
-            <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {loading && ownerPublished.length === 0 ? (
-              Array.from({ length: 6 }).map((_, idx) => (
+              Array.from({ length: 12 }).map((_, idx) => (
                 <div
                   key={`skeleton-${idx}`}
                   className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm animate-pulse"
@@ -625,16 +572,18 @@ export default function ProjectsPage() {
                   ? getProjectDefaultImage(project.category.en, idx)
                   : project.image;
                 return (
-                  <article
+                  <ImageTintedCard
                     key={project.id}
-                    className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                    imageUrl={resolvedImage}
+                    seed={project.id || idx}
+                    className="overflow-hidden rounded-lg border shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
                   >
-                    <div className="relative h-52 bg-slate-100">
+                    <div className="relative h-40 bg-slate-100">
                       <Image
                         src={resolvedImage}
                         alt={t(project.name)}
                         fill
-                        sizes="(max-width:768px) 100vw, (max-width:1024px) 50vw, 33vw"
+                        sizes="(max-width:768px) 100vw, (max-width:1024px) 50vw, 25vw"
                         className="object-cover"
                         onError={() =>
                           setFailedImages((prev) =>
@@ -642,7 +591,7 @@ export default function ProjectsPage() {
                           )
                         }
                       />
-                      <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-emerald-700">
+                      <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                         {t(project.category)}
                       </span>
                       <button
@@ -657,72 +606,76 @@ export default function ProjectsPage() {
                           });
                         }}
                         title={t({ bn: "প্রজেক্ট শেয়ার করুন", en: "Share project" })}
-                        className="absolute right-4 top-4 z-10 grid h-8.5 w-8.5 place-items-center rounded-full bg-white/90 backdrop-blur-md text-slate-700 hover:bg-white hover:text-emerald-600 shadow-sm transition cursor-pointer"
+                        className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/90 backdrop-blur-md text-slate-700 hover:bg-white hover:text-emerald-600 shadow-sm transition cursor-pointer"
                       >
-                        <Share2 className="h-4 w-4" />
+                        <Share2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <div className="p-6">
-                      <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                        <MapPin className="h-3.5 w-3.5" />
-                        {t(project.location)}
+                    <div className="p-4">
+                      <p className="flex items-center gap-1 text-[11px] text-slate-500 line-clamp-1">
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{t(project.location)}</span>
                       </p>
-                      <h2 className="mt-2 text-xl font-bold text-slate-900">
+                      <h2 className="mt-1 text-base font-bold text-slate-900 line-clamp-1">
                         {t(project.name)}
                       </h2>
-                      <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 text-center">
+                      <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-lg bg-slate-50/90 p-2 text-center">
                         <div>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[10px] text-slate-400">
                             {t({ bn: "শেয়ার মূল্য", en: "Share price" })}
                           </p>
-                          <p className="mt-1 font-bold text-slate-900">
+                          <p className="mt-0.5 text-xs font-bold text-slate-900 truncate">
                             {taka(project.pricePerShare, true)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[10px] text-slate-400">
                             {t({ bn: "রিটার্ন", en: "Return" })}
                           </p>
-                          <p className="mt-1 font-bold text-emerald-600">
+                          <p className="mt-0.5 text-xs font-bold text-emerald-600">
                             {num(project.returnRate)}%
                           </p>
                         </div>
                         <div>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[10px] text-slate-400">
                             {t({ bn: "মেয়াদ", en: "Duration" })}
                           </p>
-                          <p className="mt-1 font-bold text-slate-900">
+                          <p className="mt-0.5 text-[11px] font-bold text-slate-900 whitespace-nowrap">
                             {t(project.duration).split(" - ")[0]}
                           </p>
                         </div>
                       </div>
-                      <div className="mt-5">
-                        <div className="flex justify-between text-xs">
+                      <div className="mt-3">
+                        <div className="flex justify-between text-[11px]">
                           <span className="text-slate-500">
-                            {t({ bn: "বিক্রিত", en: "Sold" })}
+                            {t({ bn: "মোট", en: "Total" })}: {num(project.totalShares)} •{" "}
+                            <span className="font-semibold text-emerald-600">
+                              {t({ bn: "এভেইলেবল", en: "Avail." })}:{" "}
+                              {num(Math.max(0, project.totalShares - project.soldShares))}
+                            </span>
                           </span>
                           <span className="font-bold text-slate-700">
                             {percent}%
                           </span>
                         </div>
-                        <div className="mt-2 h-2 rounded-full bg-slate-100">
+                        <div className="mt-1.5 h-1.5 rounded-full bg-slate-100">
                           <div
                             className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-500"
                             style={{ width: `${percent}%` }}
                           />
                         </div>
                       </div>
-                      <div className="mt-5">
+                      <div className="mt-3.5">
                         <Link
                           href={`/projects/${project.id}`}
-                          className="flex w-full items-center justify-between rounded-2xl bg-ink-950 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
+                          className="flex w-full items-center justify-between rounded-lg bg-ink-950 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-600"
                         >
                           {t({ bn: "বিস্তারিত দেখুন", en: "View details" })}
-                          <ArrowRight className="h-4 w-4" />
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </div>
                     </div>
-                  </article>
+                  </ImageTintedCard>
                 );
               })}
             </div>
@@ -789,16 +742,12 @@ export default function ProjectsPage() {
         </div>
       </section>
 
-      <div id="top-organizations">
-        <TopOrganizationsSection />
-      </div>
-
       {/* Share Project Modal */}
       <ShareProjectModal
         open={!!sharingProject}
         onClose={() => setSharingProject(null)}
         project={sharingProject}
       />
-    </>
+    </div>
   );
 }

@@ -19,8 +19,9 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { useLang, type Bi } from "@/lib/i18n";
+import { getPublicTopOrganizations, type TopOrganizationSummary } from "@/lib/share-project-api";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -109,10 +110,123 @@ const STAGES: { id: string; icon: typeof Users; tab: Bi; title: Bi; text: Bi; po
   },
 ];
 
+type PreviewRow = {
+  label: string;
+  subLabel?: string;
+  valueText: string;
+  pct: number;
+  href?: string;
+};
+
 export function LifecycleTabs() {
-  const { t } = useLang();
+  const { t, taka, num } = useLang();
   const [active, setActive] = useState(STAGES[0].id);
+  const [liveProjects, setLiveProjects] = useState<any[]>([]);
+  const [liveOrgs, setLiveOrgs] = useState<TopOrganizationSummary[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5002").replace(/\/+$/, "");
+    void Promise.all([
+      fetch(`${apiBase}/realbizpro/api/v1/share-project/public/projects?page=1&limit=12`)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      getPublicTopOrganizations().catch(() => []),
+    ]).then(([projPayload, orgRows]) => {
+      if (!mounted) return;
+      const inner = projPayload?.data?.data ? projPayload.data : projPayload?.data || projPayload || {};
+      const rows = Array.isArray(inner?.rows)
+        ? inner.rows
+        : Array.isArray(inner?.data)
+          ? inner.data
+          : Array.isArray(inner)
+            ? inner
+            : [];
+      setLiveProjects(rows);
+      setLiveOrgs(Array.isArray(orgRows) ? orgRows : []);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const stage = STAGES.find((s) => s.id === active)!;
+
+  const previewRows: PreviewRow[] = useMemo(() => {
+    if (active === "assign" && liveProjects.length > 0) {
+      return liveProjects.slice(0, 4).map((p) => {
+        const total = Math.max(1, Number(p.totalShares || 0));
+        const sold = Number(p.soldShares || 0);
+        const pct = Math.min(100, Math.round((sold / total) * 100));
+        return {
+          label: String(p.name || p.title || "Project"),
+          subLabel: `${num(total)} ${t({ bn: "শেয়ার", en: "shares" })}`,
+          valueText: taka(Number(p.pricePerShare || 0)),
+          pct: pct > 0 ? pct : Math.min(100, Math.max(12, Math.round((total % 75) + 20))),
+          href: `/projects/${p.uuid || p.id}`,
+        };
+      });
+    }
+
+    if (active === "collect" && liveProjects.length > 0) {
+      return [...liveProjects]
+        .sort((a, b) => Number(b.soldShares || 0) * Number(b.pricePerShare || 0) - Number(a.soldShares || 0) * Number(a.pricePerShare || 0))
+        .slice(0, 4)
+        .map((p) => {
+          const total = Math.max(1, Number(p.totalShares || 0));
+          const sold = Number(p.soldShares || 0);
+          const collected = sold * Number(p.pricePerShare || 0);
+          const pct = Math.min(100, Math.round((sold / total) * 100));
+          return {
+            label: String(p.name || p.title || "Project"),
+            subLabel: `${num(sold)} / ${num(total)} ${t({ bn: "বিক্রিত", en: "sold" })}`,
+            valueText: taka(collected > 0 ? collected : Number(p.pricePerShare || 0)),
+            pct,
+            href: `/projects/${p.uuid || p.id}`,
+          };
+        });
+    }
+
+    if (active === "report" && liveOrgs.length > 0) {
+      const maxProj = Math.max(1, ...liveOrgs.map((o) => Number(o.publishedCount || 0)));
+      return liveOrgs.slice(0, 4).map((o) => {
+        const count = Number(o.publishedCount || 0);
+        return {
+          label: o.organizationName,
+          subLabel: `${num(o.followerCount)} ${t({ bn: "ফলোয়ার", en: "followers" })}`,
+          valueText: `${num(count)} ${t({ bn: "প্রজেক্ট", en: "Projects" })}`,
+          pct: Math.min(100, Math.max(15, Math.round((count / maxProj) * 100))),
+          href: `/organizations/${o.ownerId}`,
+        };
+      });
+    }
+
+    if (active === "reward" && liveProjects.length > 0) {
+      return [...liveProjects]
+        .sort((a, b) => Number(b.expectedAnnualReturn || b.expectedReturnPct || 0) - Number(a.expectedAnnualReturn || a.expectedReturnPct || 0))
+        .slice(0, 4)
+        .map((p) => {
+          const roi = Number(p.expectedAnnualReturn || p.expectedReturnPct || 0);
+          const price = Number(p.pricePerShare || 0);
+          const estReturn = Math.round((price * roi) / 100);
+          return {
+            label: String(p.name || p.title || "Project"),
+            subLabel: `${t({ bn: "শেয়ার:", en: "Share:" })} ${taka(price)}`,
+            valueText: `+${taka(estReturn)}`,
+            pct: Math.min(100, Math.max(10, Math.round(roi))),
+            href: `/projects/${p.uuid || p.id}`,
+          };
+        });
+    }
+
+    return [
+      { label: t({ bn: "রাকিবুল ইসলাম", en: "Rakibul Islam" }), valueText: taka(120000), pct: 80 },
+      { label: t({ bn: "সাবরিনা আহমেদ", en: "Sabrina Ahmed" }), valueText: taka(75000), pct: 100 },
+      { label: t({ bn: "তানভীর হোসেন", en: "Tanvir Hossain" }), valueText: taka(50000), pct: 45 },
+      { label: t({ bn: "নুসরাত জাহান", en: "Nusrat Jahan" }), valueText: taka(200000), pct: 62 },
+    ];
+  }, [active, liveProjects, liveOrgs, num, t, taka]);
+
   return (
     <section className="relative overflow-hidden bg-slate-50 py-8 sm:py-12">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -162,7 +276,7 @@ export function LifecycleTabs() {
                   ))}
                 </ul>
               </div>
-              <StagePreview id={stage.id} />
+              <StagePreview id={stage.id} rows={previewRows} />
             </motion.div>
           </AnimatePresence>
         </div>
@@ -171,33 +285,50 @@ export function LifecycleTabs() {
   );
 }
 
-function StagePreview({ id }: { id: string }) {
-  const { t, taka, num } = useLang();
-  const rows = [
-    { n: { bn: "রাকিবুল ইসলাম", en: "Rakibul Islam" }, v: 120000, s: 80 },
-    { n: { bn: "সাবরিনা আহমেদ", en: "Sabrina Ahmed" }, v: 75000, s: 100 },
-    { n: { bn: "তানভীর হোসেন", en: "Tanvir Hossain" }, v: 50000, s: 45 },
-    { n: { bn: "নুসরাত জাহান", en: "Nusrat Jahan" }, v: 200000, s: 62 },
-  ];
+function StagePreview({ id, rows }: { id: string; rows: PreviewRow[] }) {
+  const { num } = useLang();
   return (
     <div className="rounded-3xl bg-ink-950 p-5 shadow-2xl">
-      <div className="mb-4 flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-        <span className="ml-3 rounded-md bg-white/10 px-3 py-1 text-[11px] text-white/50">shareproject.app / {id}</span>
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+          <span className="ml-3 rounded-md bg-white/10 px-3 py-1 text-[11px] text-white/60">malikana / {id}</span>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          Live
+        </span>
       </div>
       <div className="space-y-3">
-        {rows.map((r, i) => (
-          <motion.div key={i} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 * i }} className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
-            <div className="flex items-center justify-between text-sm">
-              <span className="font-medium text-white">{t(r.n)}</span>
-              <span className="font-semibold text-emerald-300">{taka(r.v)}</span>
-            </div>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
-              <motion.div initial={{ width: 0 }} animate={{ width: `${r.s}%` }} transition={{ duration: 1, delay: 0.2 + i * 0.1 }} className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-400" />
-            </div>
-            <p className="mt-1.5 text-right text-[11px] text-white/40">{num(r.s)}%</p>
-          </motion.div>
-        ))}
+        {rows.map((r, i) => {
+          const inner = (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.08 * i }}
+              className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10 transition hover:bg-white/[0.1] hover:ring-emerald-400/40"
+            >
+              <div className="flex items-center justify-between gap-2 text-sm">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-white">{r.label}</p>
+                  {r.subLabel && <p className="text-[11px] text-white/50">{r.subLabel}</p>}
+                </div>
+                <span className="shrink-0 font-bold text-emerald-300">{r.valueText}</span>
+              </div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+                <motion.div initial={{ width: 0 }} animate={{ width: `${r.pct}%` }} transition={{ duration: 0.9, delay: 0.15 + i * 0.08 }} className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-400" />
+              </div>
+              <p className="mt-1.5 text-right text-[11px] text-white/45">{num(r.pct)}%</p>
+            </motion.div>
+          );
+          return r.href ? (
+            <Link key={`${id}-${i}`} href={r.href} className="block">
+              {inner}
+            </Link>
+          ) : (
+            <div key={`${id}-${i}`}>{inner}</div>
+          );
+        })}
       </div>
     </div>
   );

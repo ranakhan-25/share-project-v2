@@ -11,7 +11,10 @@ const experiences = [
       bn: "আর্কিটেকচার এক্সপেরিয়েন্স",
       en: "ARCHITECTURE EXPERIENCE",
     },
-    years: "20+ Year",
+    years: {
+      bn: "২০+ বছর",
+      en: "20+ Year",
+    },
     desc: {
       bn: "ইউনিক ও এসথেটিক বিবেচনায় রেখে বিভিন্ন আর্কিটেকচারাল সমাধান তৈরি করা",
       en: "Menyusun berbagai solusi arsitektur dengan mempertimbangkan keunikan dan estetika",
@@ -22,7 +25,10 @@ const experiences = [
       bn: "প্রজেক্ট ম্যানেজিং এক্সপেরিয়েন্স",
       en: "PROJECT MANAGING EXPERIENCE",
     },
-    years: "25+ Year",
+    years: {
+      bn: "২৫+ বছর",
+      en: "25+ Year",
+    },
     desc: {
       bn: "প্রজেক্ট সঠিকভাবে চালানোর জন্য সেরা পরিকল্পনা নিশ্চিত করা",
       en: "Memastikan perencanaan terbaik untuk memastikan berjalannya proyek",
@@ -33,7 +39,10 @@ const experiences = [
       bn: "কনস্ট্রাকশন এক্সপেরিয়েন্স",
       en: "CONSTRUCTION EXPERIENCE",
     },
-    years: "15+ Year",
+    years: {
+      bn: "১৫+ বছর",
+      en: "15+ Year",
+    },
     desc: {
       bn: "সেরা ফলাফল ও মানসম্পন্ন নির্মাণ সমাধান তৈরি করা",
       en: "Membangun berbagai solusi konstruksi dengan hasil yang memuaskan dan terbaik",
@@ -123,7 +132,7 @@ export default function ArchitectureServices() {
                 {t(exp.title)}
               </p>
               <h3 className="mb-3 text-4xl font-light tracking-tight text-ink-950 md:text-5xl">
-                {exp.years}
+                {t(exp.years)}
               </h3>
               <p className="mx-auto max-w-xs text-sm leading-relaxed text-ink-950/60 md:mx-0">
                 {t(exp.desc)}

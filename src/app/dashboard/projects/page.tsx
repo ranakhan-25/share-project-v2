@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { ImageTintedCard } from "@/components/ui/ImageTintedCard";
 import {
   ArrowRight,
   Building2,
@@ -593,8 +594,13 @@ export default function AllProjectsDashboardPage() {
                 key={p.uuid}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/5"
+                className="flex flex-col"
               >
+                <ImageTintedCard
+                  imageUrl={p.displayImage || FALLBACK_IMAGE}
+                  seed={p.uuid}
+                  className="group relative flex flex-1 flex-col overflow-hidden rounded-3xl border shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/5"
+                >
                 {/* Thumbnail Header */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
                   <Image
@@ -704,6 +710,10 @@ export default function AllProjectsDashboardPage() {
                       </p>
                       <p className="mt-0.5 text-xs font-semibold text-slate-800">
                         {num(Number(p.totalShares || 0))}
+                        <span className="ml-1 text-[11px] font-medium text-emerald-600">
+                          ({t({ bn: "এভেইলেবল", en: "Avail" })}:{" "}
+                          {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))})
+                        </span>
                       </p>
                     </div>
                     <div>
@@ -737,6 +747,7 @@ export default function AllProjectsDashboardPage() {
                     </Link>
                   </div>
                 </div>
+                </ImageTintedCard>
               </motion.div>
             );
           })}
@@ -835,6 +846,10 @@ export default function AllProjectsDashboardPage() {
                       {/* Total Shares */}
                       <td className="py-3.5 px-3 text-slate-700 font-medium">
                         {num(Number(p.totalShares || 0))}
+                        <span className="block text-[11px] font-medium text-emerald-600">
+                          {t({ bn: "এভেইলেবল", en: "Avail" })}:{" "}
+                          {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))}
+                        </span>
                       </td>
 
                       {/* Total Value */}
@@ -1160,7 +1175,13 @@ export default function AllProjectsDashboardPage() {
 
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">
                             <span className="text-slate-400">{t({ bn: "মোট শেয়ার", en: "Total Shares" })}</span>
-                            <span className="font-semibold text-slate-800">{num(Number(p.totalShares || 0))}</span>
+                            <span className="font-semibold text-slate-800">
+                              {num(Number(p.totalShares || 0))}{" "}
+                              <span className="text-emerald-600">
+                                ({t({ bn: "এভেইলেবল", en: "Avail" })}:{" "}
+                                {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))})
+                              </span>
+                            </span>
                           </div>
 
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">

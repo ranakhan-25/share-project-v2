@@ -448,6 +448,13 @@ export function ProjectDetailContent({
           <p className="mt-2 text-xl font-extrabold text-slate-900">
             {Number(project.totalShares || 0).toLocaleString()}
           </p>
+          <p className="mt-1 text-xs font-semibold text-emerald-600">
+            Available:{" "}
+            {Number(
+              project.availableShares ??
+                Math.max(0, Number(project.totalShares || 0) - Number(project.soldShares ?? project.bookedShares ?? 0)),
+            ).toLocaleString()}
+          </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">

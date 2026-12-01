@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      bd-geo-location:
+        specifier: ^1.1.5
+        version: 1.1.5(react@19.3.1)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -461,6 +464,20 @@ packages:
 
   '@types/use-sync-external-store@0.0.6':
     resolution: {integrity: sha512-zFDAD+tlpf2r4asuHEj0XH6pY6i0g5NeAHPn+15wk3BV6JA69eERFXC1gyGThDkVa1zCyKr5jox1+2LbV/AMLg==}
+
+  bd-geo-location@1.1.5:
+    resolution: {integrity: sha512-joVIg7ozcL0UqzjV1mnqu/9hdyawt1NU2b/xgWHTEig+0M08492I7lo2rTkFaRtIgQMSk9L7rVsumvVRFeN9mw==}
+    peerDependencies:
+      react: '>=16.8.0'
+      react-native: '>=0.60.0'
+      vue: ^3.5.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-native:
+        optional: true
+      vue:
+        optional: true
 
   caniuse-lite@1.0.30001820:
     resolution: {integrity: sha512-gfWD6MxqVCqAOwmODfZf7DchWvlrA+SRdNX7ceLfg3xRqe5ssjjpF7EgslC/0tiLiNTajdaNN/q8c/5u/7Gz8w==}
@@ -1153,6 +1170,10 @@ snapshots:
       csstype: 3.2.3
 
   '@types/use-sync-external-store@0.0.6': {}
+
+  bd-geo-location@1.1.5(react@19.3.1):
+    optionalDependencies:
+      react: 19.3.1
 
   caniuse-lite@1.0.30001820: {}
 
