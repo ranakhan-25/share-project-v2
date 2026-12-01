@@ -143,7 +143,7 @@ export function Navbar() {
           : "border-b border-black/6 bg-white/95 py-3 backdrop-blur-xl"
       }`}
     >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:px-8">
         <Logo />
 
         {/* desktop menu */}
@@ -177,8 +177,8 @@ export function Navbar() {
           })}
         </ul>
 
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:block">
+        <div className="flex items-center gap-1.5 sm:gap-3">
+          <div className="scale-90 sm:scale-100 origin-right">
             <LangSwitch id="nav-lang" />
           </div>
           {user ? (
@@ -329,10 +329,9 @@ export function Navbar() {
                 );
               })}
             </ul>
-            <div className="mt-4 flex flex-col gap-3 border-t border-black/10 pt-4">
-              <div className="flex items-center justify-between">
-                <LangSwitch id="nav-lang-m" />
-                {user && (
+            {user && (
+              <div className="mt-4 flex flex-col gap-3 border-t border-black/10 pt-4">
+                <div className="flex items-center justify-end">
                   <button
                     type="button"
                     onClick={handleLogout}
@@ -341,10 +340,8 @@ export function Navbar() {
                     <LogOut className="h-3.5 w-3.5" />
                     {t({ bn: "লগআউট", en: "Log out" })}
                   </button>
-                )}
-              </div>
+                </div>
 
-              {user ? (
                 <Link
                   href={dashboardHref}
                   onClick={() => setOpen(false)}
@@ -354,17 +351,8 @@ export function Navbar() {
                   <span>{isSuperAdmin ? "Admin Dashboard" : t({ bn: "ড্যাশবোর্ড", en: "Dashboard" })}</span>
                   <span className="text-xs text-slate-400">({displayName})</span>
                 </Link>
-              ) : (
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 px-5 py-2.5 text-sm font-semibold text-ink-950"
-                >
-                  <LogIn className="h-4 w-4" />
-                  {t({ bn: "লগইন", en: "Login" })}
-                </Link>
-              )}
-            </div>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
