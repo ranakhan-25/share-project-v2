@@ -35,6 +35,9 @@ export type ShareProjectRecord = {
   totalInvestmentAmount?: number | string;
   pricePerShare?: number | string;
   totalShares?: number;
+  bookedShares?: number;
+  soldShares?: number;
+  availableShares?: number;
   minimumInvestment?: number | string;
   expectedAnnualReturn?: number | string;
   thumbnailUrl?: string;

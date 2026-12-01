@@ -18,6 +18,9 @@ export type ShareApiProject = {
   thumbnailUrl?: string;
   totalInvestmentAmount: number | string;
   totalShares: number;
+  bookedShares?: number;
+  soldShares?: number;
+  availableShares?: number;
   pricePerShare: number | string;
   minimumInvestment: number | string;
   expectedAnnualReturn?: number | string;

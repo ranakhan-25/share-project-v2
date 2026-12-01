@@ -1783,7 +1783,12 @@ export default function ShareProjectAdminDashboardPage() {
                                       Tk {Number(p.totalInvestmentAmount || 0).toLocaleString()}
                                     </p>
                                     <p className="text-[10px] text-slate-400">
-                                      {p.totalShares || 0} Shares • Tk {p.pricePerShare || 0}/share
+                                      {p.totalShares || 0} Shares (Avail:{" "}
+                                      {Number(
+                                        p.availableShares ??
+                                          Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0)),
+                                      )}
+                                      ) • Tk {p.pricePerShare || 0}/share
                                     </p>
                                   </td>
                                   <td className="px-4 py-3.5 text-center">

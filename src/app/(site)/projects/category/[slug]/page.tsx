@@ -257,8 +257,10 @@ export default function CategoryProjectsPage() {
                         <p className="text-xs font-bold text-emerald-600">{p.expectedAnnualReturn || 0}%</p>
                       </div>
                       <div>
-                        <p className="text-[10px] text-slate-400">Shares</p>
-                        <p className="text-xs font-bold text-slate-900">{num(Number(p.totalShares || 0))}</p>
+                        <p className="text-[10px] text-slate-400">Avail / Total</p>
+                        <p className="text-xs font-bold text-slate-900">
+                          {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))} / {num(Number(p.totalShares || 0))}
+                        </p>
                       </div>
                     </div>
                     <div className="mt-4 flex items-center justify-between text-xs font-bold text-emerald-700">

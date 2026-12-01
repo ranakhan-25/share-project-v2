@@ -100,6 +100,7 @@ const emptyProject: Omit<OwnerProject, "id" | "createdAt" | "updatedAt" | "submi
   documents: [],
   totalInvestmentAmount: 0,
   totalShares: 0,
+  bookedShares: 0,
   pricePerShare: 0,
   minimumInvestment: 0,
   expectedAnnualReturn: 0,
@@ -220,6 +221,12 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
       documents: (row.documents || []).map((document) => document.title || document.url),
       totalInvestmentAmount: Number(row.totalInvestmentAmount || 0),
       totalShares: Number(row.totalShares || 0),
+      bookedShares: Number(row.bookedShares || 0),
+      soldShares: Number(row.soldShares ?? row.bookedShares ?? 0),
+      availableShares: Number(
+        row.availableShares ??
+          Math.max(0, Number(row.totalShares || 0) - Number(row.soldShares ?? row.bookedShares ?? 0))
+      ),
       pricePerShare: Number(row.pricePerShare || 0),
       minimumInvestment: Number(row.minimumInvestment || 0),
       expectedAnnualReturn: Number(row.expectedAnnualReturn || 0),
@@ -344,6 +351,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
           documents: (selected.documents || []).map((document) => document.title || document.url),
           totalInvestmentAmount: Number(selected.totalInvestmentAmount || 0),
           totalShares: Number(selected.totalShares || 0),
+          bookedShares: Number(selected.bookedShares || 0),
           pricePerShare: Number(selected.pricePerShare || 0),
           minimumInvestment: Number(selected.minimumInvestment || 0),
           expectedAnnualReturn: Number(selected.expectedAnnualReturn || 0),
@@ -386,6 +394,9 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
     if (form.totalInvestmentAmount <= 0 || form.totalShares <= 0 || form.pricePerShare <= 0) {
       return setError("Investment amount, share quantity and price must be greater than zero.");
     }
+    if ((form.bookedShares || 0) < 0 || (form.bookedShares || 0) > form.totalShares) {
+      return setError("Booked shares cannot exceed total shares.");
+    }
     if (!form.startDate || !form.endDate || form.endDate < form.startDate) {
       return setError("Please provide a valid start and end date.");
     }
@@ -404,6 +415,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
         thumbnailUrl: form.thumbnail || undefined,
         totalInvestmentAmount: form.totalInvestmentAmount,
         totalShares: form.totalShares,
+        bookedShares: Math.max(0, Math.floor(Number(form.bookedShares || 0))),
         pricePerShare: form.pricePerShare,
         minimumInvestment: form.minimumInvestment,
         expectedAnnualReturn: form.expectedAnnualReturn,
@@ -650,7 +662,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ["Total Investment", `৳${project.totalInvestmentAmount.toLocaleString()}`],
-                ["Total Shares", project.totalShares.toLocaleString()],
+                ["Total Shares", `${project.totalShares.toLocaleString()} (Available: ${Math.max(0, project.availableShares ?? project.totalShares - (project.bookedShares || 0)).toLocaleString()})`],
                 ["Price / Share", `৳${project.pricePerShare.toLocaleString()}`],
                 ["Annual Return", `${project.expectedAnnualReturn}%`],
                 ...(ownerDetailAssets.approxSizeSqFt
@@ -2156,6 +2168,7 @@ function ProjectForm({
           {[
             ["totalInvestmentAmount", "Total Investment Amount", "number"],
             ["totalShares", "Total Shares", "number"],
+            ["bookedShares", "Booked Shares", "number"],
             ["pricePerShare", "Price Per Share", "number"],
             ["minimumInvestment", "Minimum Investment", "number"],
             ["expectedAnnualReturn", "Expected Annual Return (%)", "number"],

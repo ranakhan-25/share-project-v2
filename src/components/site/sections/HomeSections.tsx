@@ -123,6 +123,8 @@ type FeaturedProject = {
   pricePerShare: number;
   expectedAnnualReturn: number;
   totalShares: number;
+  soldShares?: number;
+  availableShares?: number;
 };
 
 export function FeaturedProjects() {
@@ -219,6 +221,11 @@ export function FeaturedProjects() {
                 p.expectedAnnualReturn || 0,
               ),
               totalShares: Number(p.totalShares || 0),
+              soldShares: Number(p.soldShares ?? p.bookedShares ?? 0),
+              availableShares: Number(
+                p.availableShares ??
+                  Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0)),
+              ),
             };
           })
           .filter((p: FeaturedProject) => p.id && p.name)
@@ -380,12 +387,19 @@ export function FeaturedProjects() {
                       </div>
 
                       {p.totalShares > 0 && (
-                        <p className="text-xs font-semibold text-emerald-600">
+                        <p className="text-xs font-semibold text-emerald-600 text-right">
                           {num(p.totalShares)}{" "}
                           {t({
                             bn: "শেয়ার",
                             en: "shares",
                           })}
+                          <span className="block text-[11px] font-medium text-slate-500">
+                            {t({ bn: "এভেইলেবল", en: "Available" })}:{" "}
+                            {num(
+                              p.availableShares ??
+                                Math.max(0, p.totalShares - (p.soldShares || 0)),
+                            )}
+                          </span>
                         </p>
                       )}
                     </div>

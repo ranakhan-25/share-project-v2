@@ -68,6 +68,7 @@ export default function CreateOwnerProjectPage() {
     location: "",
     totalInvestmentAmount: 0,
     totalShares: 0,
+    bookedShares: 0,
     pricePerShare: 0,
     minimumInvestment: 0,
     expectedAnnualReturn: 0,
@@ -291,6 +292,15 @@ export default function CreateOwnerProjectPage() {
         t({
           bn: "সঠিক বিনিয়োগ ও শেয়ার সংখ্যা প্রদান করুন",
           en: "Please provide valid investment and share details",
+        })
+      );
+      return;
+    }
+    if (form.bookedShares < 0 || form.bookedShares > form.totalShares) {
+      toast.error(
+        t({
+          bn: "বুকড শেয়ার সংখ্যা মোট শেয়ারের চেয়ে বেশি হতে পারবে না",
+          en: "Booked shares cannot exceed total shares",
         })
       );
       return;
@@ -544,6 +554,7 @@ export default function CreateOwnerProjectPage() {
                     location: "",
                     totalInvestmentAmount: 0,
                     totalShares: 0,
+                    bookedShares: 0,
                     pricePerShare: 0,
                     minimumInvestment: 0,
                     expectedAnnualReturn: 0,
@@ -1251,6 +1262,29 @@ export default function CreateOwnerProjectPage() {
                 placeholder="100"
                 value={form.totalShares || ""}
                 onChange={(e) => handleInvestmentChange("shares", Number(e.target.value))}
+                className={inputStyle}
+              />
+            </div>
+
+            {/* Booked Shares */}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-bold uppercase tracking-wide text-slate-700">
+                  {t({ bn: "বুকড শেয়ার (Booked Shares)", en: "Booked Shares" })}
+                </label>
+                {form.totalShares > 0 && (
+                  <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                    {t({ bn: "এভেইলেবল", en: "Available" })}: {Math.max(0, form.totalShares - Math.max(0, form.bookedShares || 0))}
+                  </span>
+                )}
+              </div>
+              <input
+                min={0}
+                max={form.totalShares || undefined}
+                type="number"
+                placeholder="0"
+                value={form.bookedShares || ""}
+                onChange={(e) => setForm({ ...form, bookedShares: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
                 className={inputStyle}
               />
             </div>

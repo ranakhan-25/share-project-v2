@@ -710,6 +710,10 @@ export default function AllProjectsDashboardPage() {
                       </p>
                       <p className="mt-0.5 text-xs font-semibold text-slate-800">
                         {num(Number(p.totalShares || 0))}
+                        <span className="ml-1 text-[11px] font-medium text-emerald-600">
+                          ({t({ bn: "এভেইলেবল", en: "Avail" })}:{" "}
+                          {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))})
+                        </span>
                       </p>
                     </div>
                     <div>
@@ -842,6 +846,10 @@ export default function AllProjectsDashboardPage() {
                       {/* Total Shares */}
                       <td className="py-3.5 px-3 text-slate-700 font-medium">
                         {num(Number(p.totalShares || 0))}
+                        <span className="block text-[11px] font-medium text-emerald-600">
+                          {t({ bn: "এভেইলেবল", en: "Avail" })}:{" "}
+                          {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))}
+                        </span>
                       </td>
 
                       {/* Total Value */}
@@ -1167,7 +1175,13 @@ export default function AllProjectsDashboardPage() {
 
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">
                             <span className="text-slate-400">{t({ bn: "মোট শেয়ার", en: "Total Shares" })}</span>
-                            <span className="font-semibold text-slate-800">{num(Number(p.totalShares || 0))}</span>
+                            <span className="font-semibold text-slate-800">
+                              {num(Number(p.totalShares || 0))}{" "}
+                              <span className="text-emerald-600">
+                                ({t({ bn: "এভেইলেবল", en: "Avail" })}:{" "}
+                                {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))})
+                              </span>
+                            </span>
                           </div>
 
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">

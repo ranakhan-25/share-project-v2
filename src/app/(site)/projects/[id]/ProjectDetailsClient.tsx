@@ -167,7 +167,7 @@ export default function ProjectDetailsClient() {
             getProjectDefaultImage(row.category?.name),
           pricePerShare: Number(row.pricePerShare || 0),
           totalShares: Number(row.totalShares || 0),
-          soldShares: 0,
+          soldShares: Number(row.soldShares ?? row.bookedShares ?? 0),
           returnRate: Number(row.expectedAnnualReturn || 0),
           duration: {
             bn:

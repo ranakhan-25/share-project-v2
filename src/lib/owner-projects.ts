@@ -24,6 +24,9 @@ export type OwnerProject = {
   documents: string[];
   totalInvestmentAmount: number;
   totalShares: number;
+  bookedShares?: number;
+  soldShares?: number;
+  availableShares?: number;
   pricePerShare: number;
   minimumInvestment: number;
   expectedAnnualReturn: number;

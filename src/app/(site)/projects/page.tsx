@@ -144,6 +144,12 @@ export default function ProjectsPage() {
             thumbnail: thumb,
             pricePerShare: Number(project.pricePerShare || 0),
             totalShares: Number(project.totalShares || 0),
+            bookedShares: Number(project.bookedShares || 0),
+            soldShares: Number(project.soldShares ?? project.bookedShares ?? 0),
+            availableShares: Number(
+              project.availableShares ??
+                Math.max(0, Number(project.totalShares || 0) - Number(project.soldShares ?? project.bookedShares ?? 0)),
+            ),
             expectedAnnualReturn: Number(project.expectedAnnualReturn || 0),
             startDate: String(project.startDate || ""),
             endDate: String(project.endDate || ""),
@@ -210,7 +216,7 @@ export default function ProjectsPage() {
           getProjectDefaultImage(project.category, idx),
         pricePerShare: project.pricePerShare,
         totalShares: project.totalShares,
-        soldShares: 0,
+        soldShares: Number((project as any).soldShares ?? (project as any).bookedShares ?? 0),
         returnRate: project.expectedAnnualReturn,
         duration: {
           bn:
@@ -642,7 +648,11 @@ export default function ProjectsPage() {
                       <div className="mt-3">
                         <div className="flex justify-between text-[11px]">
                           <span className="text-slate-500">
-                            {t({ bn: "বিক্রিত", en: "Sold" })}
+                            {t({ bn: "মোট", en: "Total" })}: {num(project.totalShares)} •{" "}
+                            <span className="font-semibold text-emerald-600">
+                              {t({ bn: "এভেইলেবল", en: "Avail." })}:{" "}
+                              {num(Math.max(0, project.totalShares - project.soldShares))}
+                            </span>
                           </span>
                           <span className="font-bold text-slate-700">
                             {percent}%

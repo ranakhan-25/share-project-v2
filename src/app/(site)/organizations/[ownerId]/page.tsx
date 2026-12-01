@@ -659,10 +659,10 @@ export default function OrganizationChannelPage() {
                             </div>
                             <div className="rounded-xl bg-indigo-100/75 px-2 py-2">
                               <p className="text-[9px] font-bold uppercase text-indigo-700">
-                                {t({ bn: "বাকি", en: "Left" })}
+                                {t({ bn: "এভেইলেবল / মোট", en: "Avail / Total" })}
                               </p>
                               <p className="mt-0.5 truncate text-xs font-extrabold text-indigo-950">
-                                {num(availableShares)}
+                                {num(availableShares)} / {num(Number(p.totalShares || 0))}
                               </p>
                             </div>
                           </div>
