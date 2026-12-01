@@ -163,7 +163,7 @@ export function Hero() {
   ];
 
   return (
-    <section className="relative isolate mt-[68px] sm:mt-[72px] flex min-h-[calc(100vh-68px)] sm:min-h-[calc(100vh-72px)] flex-col justify-end overflow-hidden pt-20 pb-8 sm:pt-28 sm:pb-12 text-slate-900">
+    <section className="relative isolate mt-[68px] sm:mt-[72px] flex w-full min-h-[420px] sm:min-h-[480px] lg:min-h-[520px] flex-col justify-end overflow-hidden pt-16 pb-8 sm:pt-20 sm:pb-10 text-slate-900">
       {/* 4-Second Right-to-Left Auto-Sliding Background Images (Up to 5 from Admin) */}
       <div className="absolute inset-0 -z-20 bg-slate-100">
         <AnimatePresence mode="sync" custom={slideDirection} initial={false}>
