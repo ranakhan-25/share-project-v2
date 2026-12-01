@@ -323,21 +323,31 @@ export function FeaturesLandTools() {
                   </div>
                 )}
 
-                {/* Converted Results Grid */}
+                {/* Colorized Converted Results Grid */}
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {LAND_UNITS.map((u) => {
+                  {LAND_UNITS.map((u, idx) => {
                     const converted = totalSqFt / UNIT_TO_SQFT[u.key];
                     const isSource = calcTab === "converter" && fromUnit === u.key;
+                    const unitThemes = [
+                      { box: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white", label: "text-emerald-700" },
+                      { box: "border-sky-200 bg-gradient-to-br from-sky-50 to-white", label: "text-sky-700" },
+                      { box: "border-indigo-200 bg-gradient-to-br from-indigo-50 to-white", label: "text-indigo-700" },
+                      { box: "border-violet-200 bg-gradient-to-br from-violet-50 to-white", label: "text-violet-700" },
+                      { box: "border-amber-200 bg-gradient-to-br from-amber-50 to-white", label: "text-amber-700" },
+                      { box: "border-teal-200 bg-gradient-to-br from-teal-50 to-white", label: "text-teal-700" },
+                      { box: "border-rose-200 bg-gradient-to-br from-rose-50 to-white", label: "text-rose-700" },
+                      { box: "border-cyan-200 bg-gradient-to-br from-cyan-50 to-white", label: "text-cyan-700" },
+                      { box: "border-blue-200 bg-gradient-to-br from-blue-50 to-white", label: "text-blue-700" },
+                    ];
+                    const theme = unitThemes[idx % unitThemes.length];
                     return (
                       <div
                         key={u.key}
-                        className={`rounded-2xl border p-3 transition ${
-                          isSource
-                            ? "border-emerald-400 bg-emerald-50/80"
-                            : "border-slate-200/80 bg-slate-50/60"
+                        className={`rounded-2xl border p-3 transition ${theme.box} ${
+                          isSource ? "ring-2 ring-emerald-500 shadow-xs" : ""
                         }`}
                       >
-                        <p className="text-[11px] font-bold text-slate-500">{t({ bn: u.bn, en: u.en })}</p>
+                        <p className={`text-[11px] font-bold ${theme.label}`}>{t({ bn: u.bn, en: u.en })}</p>
                         <p className="mt-1 truncate text-base font-extrabold text-slate-900">
                           {formatConverted(converted)}
                         </p>
@@ -348,34 +358,45 @@ export function FeaturesLandTools() {
               </div>
             </div>
 
-            {/* Useful Land Links */}
+            {/* Colorized Useful Land Links */}
             <div className="lg:col-span-5 space-y-3">
               <h3 className="text-base font-extrabold text-slate-900">
                 {t({ bn: "প্রয়োজনীয় সরকারি ভূমি সেবার লিংক", en: "Useful Land & Govt. Portals" })}
               </h3>
               <div className="grid gap-3">
-                {USEFUL_LAND_LINKS.map((item) => (
-                  <a
-                    key={item.url}
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-start justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                          {item.tag}
-                        </span>
-                        <h4 className="text-sm font-extrabold text-slate-900 group-hover:text-emerald-700">
-                          {t(item.title)}
-                        </h4>
+                {USEFUL_LAND_LINKS.map((item, idx) => {
+                  const linkThemes = [
+                    { card: "border-sky-200/90 bg-gradient-to-r from-sky-50/80 via-white to-white hover:border-sky-400", tag: "bg-sky-600 text-white" },
+                    { card: "border-indigo-200/90 bg-gradient-to-r from-indigo-50/80 via-white to-white hover:border-indigo-400", tag: "bg-indigo-600 text-white" },
+                    { card: "border-emerald-200/90 bg-gradient-to-r from-emerald-50/80 via-white to-white hover:border-emerald-400", tag: "bg-emerald-600 text-white" },
+                    { card: "border-amber-200/90 bg-gradient-to-r from-amber-50/80 via-white to-white hover:border-amber-400", tag: "bg-amber-600 text-white" },
+                    { card: "border-violet-200/90 bg-gradient-to-r from-violet-50/80 via-white to-white hover:border-violet-400", tag: "bg-violet-600 text-white" },
+                    { card: "border-rose-200/90 bg-gradient-to-r from-rose-50/80 via-white to-white hover:border-rose-400", tag: "bg-rose-600 text-white" },
+                  ];
+                  const lt = linkThemes[idx % linkThemes.length];
+                  return (
+                    <a
+                      key={item.url}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`group flex items-start justify-between gap-3 rounded-2xl border p-4 shadow-2xs transition hover:-translate-y-0.5 hover:shadow-md ${lt.card}`}
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold shadow-2xs ${lt.tag}`}>
+                            {item.tag}
+                          </span>
+                          <h4 className="text-sm font-extrabold text-slate-900 group-hover:text-indigo-700">
+                            {t(item.title)}
+                          </h4>
+                        </div>
+                        <p className="mt-1 text-xs text-slate-600">{t(item.desc)}</p>
                       </div>
-                      <p className="mt-1 text-xs text-slate-500">{t(item.desc)}</p>
-                    </div>
-                    <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-emerald-600" />
-                  </a>
-                ))}
+                      <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-indigo-600" />
+                    </a>
+                  );
+                })}
               </div>
             </div>
           </div>
