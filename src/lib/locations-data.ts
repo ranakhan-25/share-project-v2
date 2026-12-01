@@ -242,242 +242,88 @@ export function getUpazilasForLocation(divisionName?: string, districtName?: str
   return Array.from(all).sort();
 }
 
+// Real Bangladesh Mouza (Revenue Village / গ্রাম) names by District (merged with DB-uploaded Mouzas at runtime)
 export const BANGLADESH_MOUZAS_BY_DISTRICT: Record<string, string[]> = {
-  // Dhaka Division (13 Districts)
   Dhaka: [
-    'Adabor', 'Aftabnagar', 'Agargaon', 'Ashkona', 'Ashulia', 'Azimpur', 'Badda', 'Banani',
-    'Banasree', 'Bangshal', 'Baridhara', 'Bashundhara', 'Basila', 'Beraid', 'Bhatara',
-    'Cantonment', 'Chawkbazar', 'Dakshinkhan', 'Demra', 'Dhamrai', 'Dhanmondi', 'Dohar',
-    'Eskaton', 'Farmgate', 'Gandaria', 'Gulshan', 'Hazaribagh', 'Jatrabari', 'Jinjira',
-    'Joar Sahara', 'Kadamtali', 'Kafrul', 'Kalabagan', 'Kamrangirchar', 'Karwan Bazar',
-    'Keraniganj', 'Khilgaon', 'Khilkhet', 'Kotwali', 'Lalbagh', 'Lalmatia', 'Matuail',
-    'Mirpur', 'Moghbazar', 'Mohakhali', 'Mohammadpur', 'Motijheel', 'Mugda', 'Nawabganj',
-    'New Market', 'Nikunja', 'Pallabi', 'Paltan', 'Purbachal', 'Ramna', 'Rampura',
-    'Rayerbazar', 'Rupnagar', 'Sabujbagh', 'Savar', 'Shahbagh', 'Shahjadpur', 'Sher-e-Bangla Nagar',
-    'Shyampur', 'Sutrapur', 'Swamibagh', 'Tejgaon', 'Turag', 'Uttar Khan', 'Uttara', 'Wari',
+    'Ashulia (আশুলিয়া)', 'Baipayl (বাইপাইল)', 'Beraid (বেরাইদ)', 'Bhaturia (ভাতুরিয়া)',
+    'Birulia (বিরুলিয়া)', 'Chandpur (চাঁদপুর)', 'Dakshinkhan (দক্ষিণখান)', 'Dhamrai (ধামরাই)',
+    'Dumni (ডুমনি)', 'Genda (গেন্ডা)', 'Jamtola (জামতলা)', 'Jamgora (জামগড়া)',
+    'Jinjira (জিনজিরা)', 'Joar Sahara (জোয়ার সাহারা)', 'Kathgora (কাঠগড়া)', 'Konda (কোন্ডা)',
+    'Matuail (মাতুয়াইল)', 'Nandipara (নন্দীপাড়া)', 'Nayerhat (নয়ারহাট)', 'Patira (পাতিরা)',
+    'Ruhitpur (রুহিতপুর)', 'Satarkul (সাতারকুল)', 'Shukundi (শুকুন্দি)', 'Singair (সিংগাইর)',
+    'Tetuljhora (তেঁতুলঝোড়া)', 'Toiyobpur (তৈয়বপুর)', 'Yearpur (ইয়ারপুর)',
   ],
   Gazipur: [
-    'Bason', 'Bhawal', 'Bormi', 'Chandona', 'Dhirashram', 'Gacha', 'Gazipur Sadar',
-    'Joydebpur', 'Kaliakair', 'Kaliganj', 'Kapasia', 'Kashimpur', 'Konabari', 'Mawna',
-    'Mirzapur', 'Mouchak', 'Pubail', 'Rajendrapur', 'Safipur', 'Salna', 'Sreepur', 'Tongi',
+    'Bason (বাসন)', 'Bhadun (ভাদুন)', 'Bormi (বরমী)', 'Chandona (চান্দনা)',
+    'Dhirashram (ধীরাশ্রম)', 'Gacha (গাছা)', 'Kashimpur (কাশিমপুর)', 'Konabari (কোনাবাড়ী)',
+    'Mawna (মাওনা)', 'Mirzapur (মির্জাপুর)', 'Mouchak (মৌচাক)', 'Pubail (পূবাইল)',
+    'Rajabari (রাজাবাড়ী)', 'Safipur (সফিপুর)', 'Salna (সালনা)',
   ],
   Narayanganj: [
-    'Araihazar', 'Bandar', 'Chashara', 'Fatullah', 'Gopaldi', 'Kachpur', 'Kanchan',
-    'Madanpur', 'Murapara', 'Narayanganj Sadar', 'Pagla', 'Rupganj', 'Siddhirganj', 'Sonargaon', 'Tarabo',
+    'Bhulta (ভুলতা)', 'Enayetnagar (এনায়েতনগর)', 'Fatullah (ফতুল্লা)', 'Gopaldi (গোপালদী)',
+    'Kachpur (কাঁচপুর)', 'Kanchan (কাঞ্চন)', 'Kutubpur (কুতুবপুর)', 'Madanpur (মদনপুর)',
+    'Murapara (মুড়াপাড়া)', 'Pagla (পাগলা)', 'Rupsi (রূপসী)', 'Tarabo (তারাবো)',
   ],
   Narsingdi: [
-    'Belabo', 'Char Sindur', 'Ghorashal', 'Jinardi', 'Madhabdi', 'Monohardi', 'Narsingdi Sadar',
-    'Palash', 'Panchdona', 'Raipura', 'Shekherchar', 'Shibpur',
+    'Char Sindur (চর সিন্ধুর)', 'Ghorashal (ঘোড়াশাল)', 'Jinardi (জিনারদী)', 'Madhabdi (মাধবদী)',
+    'Panchdona (পাঁচদোনা)', 'Shekherchar (শেখেরচর)',
   ],
   Tangail: [
-    'Basail', 'Bhuapur', 'Delduar', 'Dhanbari', 'Elenga', 'Ghatail', 'Gopalpur',
-    'Kalihati', 'Karotia', 'Madhupur', 'Mirzapur', 'Nagarpur', 'Sakhipur', 'Tangail Sadar',
-  ],
-  Kishoreganj: [
-    'Austagram', 'Bajitpur', 'Bhairab', 'Hossainpur', 'Itna', 'Karimganj', 'Katiadi',
-    'Kishoreganj Sadar', 'Kuliarchar', 'Mithamain', 'Nikli', 'Pakundia', 'Tarail',
-  ],
-  Manikganj: [
-    'Aricha', 'Daulatpur', 'Ghior', 'Harirampur', 'Manikganj Sadar', 'Paturia', 'Saturia', 'Shivalaya', 'Singair',
+    'Charabari (চড়াবাড়ী)', 'Elenga (এলেঙ্গা)', 'Gopalpur (গোপালপুর)', 'Karotia (করটিয়া)',
+    'Kagmari (কাগমারী)', 'Porabari (পোড়াবাড়ী)', 'Santosh (সন্তোষ)',
   ],
   Munshiganj: [
-    'Bhagyakul', 'Gazaria', 'Hashara', 'Lohajang', 'Mawa', 'Mirkadim', 'Munshiganj Sadar',
-    'Nimtala', 'Rikabibazar', 'Sirajdikhan', 'Sreenagar', 'Tongibari',
+    'Bhagyakul (ভাগ্যকুল)', 'Hashara (হাসাড়া)', 'Kuchiamora (কুচিয়ামোড়া)', 'Mawa (মাওয়া)',
+    'Mirkadim (মিরকাদিম)', 'Nimtala (নিমতলা)', 'Rikabibazar (রিকাবীবাজার)',
   ],
-  Faridpur: [
-    'Alfadanga', 'Bhanga', 'Boalmari', 'Charbhadrasan', 'Faridpur Sadar', 'Kanaipur', 'Madhukhali', 'Nagarkanda', 'Sadarpur', 'Saltha',
+  Manikganj: [
+    'Aricha (আরিচা)', 'Baniajuri (বানিয়াজুড়ি)', 'Betila (বেতিলা)', 'Jhitka (ঝিটকা)', 'Paturia (পাটুরিয়া)',
   ],
-  Gopalganj: [
-    'Gopalganj Sadar', 'Kashiani', 'Kotalipara', 'Muksudpur', 'Patgati', 'Tungipara',
-  ],
-  Madaripur: [
-    'Dasar', 'Kalkini', 'Madaripur Sadar', 'Mostafapur', 'Rajoir', 'Shibchar', 'Takerhat',
-  ],
-  Rajbari: [
-    'Baliakandi', 'Goalanda', 'Goalandaghat', 'Kalukhali', 'Pangsha', 'Rajbari Sadar',
-  ],
-  Shariatpur: [
-    'Bhedarganj', 'Damudya', 'Gosairhat', 'Jajira', 'Naria', 'Shariatpur Sadar', 'Zajira',
-  ],
-
-  // Chattogram Division (11 Districts)
   Chattogram: [
-    'Agrabad', 'Akbarshah', 'Anwara', 'Bakalia', 'Banshkhali', 'Bayazid', 'Boalkhali',
-    'Chandanaish', 'Chandgaon', 'Chawkbazar', 'Double Mooring', 'EPZ', 'Fatikchhari',
-    'Halishahar', 'Hathazari', 'Karnaphuli', 'Khulshi', 'Kotwali', 'Lohagara',
-    'Mirsharai', 'Nasirabad', 'Pahartali', 'Panchlaish', 'Patenga', 'Patiya',
-    'Rangunia', 'Raozan', 'Sandwip', 'Satkania', 'Sitakunda', 'Sholashahar',
+    'Anderkilla (আন্দরকিল্লা)', 'Bakalia (বাকলিয়া)', 'Barabkunda (বাড়বকুণ্ড)', 'Bhatiari (ভাটিয়ারী)',
+    'Faujdarhat (ফৌজদারহাট)', 'Halishahar (হালিশহর)', 'Kalurghat (কালুরঘাট)', 'Kattali (কাট্টলী)',
+    'Kumira (কুমিরা)', 'Madunaghat (মদুনাঘাট)', 'Nasirabad (নাসিরাবাদ)', 'Patenga (পতেঙ্গা)', 'Sholashahar (ষোলশহর)',
   ],
   "Cox's Bazar": [
-    'Chakaria', "Cox's Bazar Sadar", 'Eidgaon', 'Himchari', 'Inani', 'Kutubdia',
-    'Maheshkhali', 'Pekua', 'Ramu', 'St. Martin', 'Teknaf', 'Ukhiya',
+    'Baharchhara (বাহারছড়া)', 'Dulhazara (ডুলাহাজারা)', 'Eidgaon (ঈদগাঁও)', 'Himchari (হিমছড়ি)',
+    'Inani (ইনানী)', 'Jhilongja (ঝিলংজা)', 'Kolatoli (কলাতলী)', 'Khurushkul (খুরুশকুল)',
   ],
   Cumilla: [
-    'Barura', 'Brahmanpara', 'Burichang', 'Chandina', 'Chauddagram', 'Cumilla Sadar',
-    'Daudkandi', 'Debidwar', 'Homna', 'Kandirpar', 'Kotbari', 'Laksam', 'Lalmai',
-    'Meghna', 'Monohargonj', 'Muradnagar', 'Nangalkot', 'Padua', 'Titas',
+    'Alikara (আলিকরা)', 'Bibirbazar (বিবিরবাজার)', 'Chandina (চান্দিনা)', 'Gouripur (গৌরীপুর)',
+    'Jangalia (জাঙ্গালিয়া)', 'Kandirpar (কান্দিরপাড়)', 'Kotbari (কোটবাড়ী)', 'Mainamati (ময়নামতি)', 'Padua (পদুয়া)',
   ],
-  Brahmanbaria: [
-    'Akhaura', 'Ashuganj', 'Bancharampur', 'Bijoynagar', 'Brahmanbaria Sadar', 'Kasba', 'Nabinagar', 'Nasirnagar', 'Sarail',
-  ],
-  Chandpur: [
-    'Chandpur Sadar', 'Faridganj', 'Haimchar', 'Haziganj', 'Kachua', 'Matlab Dakshin', 'Matlab Uttar', 'Shahrasti',
-  ],
-  Noakhali: [
-    'Begumganj', 'Chatkhil', 'Chowmuhani', 'Companiganj', 'Hatiya', 'Kabirhat', 'Maijdee', 'Noakhali Sadar', 'Senbagh', 'Sonaimuri', 'Subarnachar',
-  ],
-  Feni: [
-    'Chhagalnaiya', 'Daganbhuiyan', 'Feni Sadar', 'Fulgazi', 'Parshuram', 'Sonagazi',
-  ],
-  Lakshmipur: [
-    'Kamalnagar', 'Lakshmipur Sadar', 'Raipur', 'Ramganj', 'Ramgati',
-  ],
-  Rangamati: [
-    'Bagaichhari', 'Barkal', 'Belaichhari', 'Juraichhari', 'Kaptai', 'Kawkhali', 'Langadu', 'Naniarchar', 'Rajasthali', 'Rangamati Sadar',
-  ],
-  Bandarban: [
-    'Alikadam', 'Bandarban Sadar', 'Lama', 'Naikhongchhari', 'Rowangchhari', 'Ruma', 'Thanchi',
-  ],
-  Khagrachhari: [
-    'Dighinala', 'Guimara', 'Khagrachhari Sadar', 'Lakshmichhari', 'Mahalchhari', 'Manikchhari', 'Matiranga', 'Panchhari', 'Ramgarh',
-  ],
-
-  // Rajshahi Division (8 Districts)
   Rajshahi: [
-    'Bagha', 'Bagmara', 'Boalia', 'Charghat', 'Durgapur', 'Godagari', 'Kashiadanga',
-    'Mohanpur', 'Motihar', 'Paba', 'Padma', 'Puthia', 'Rajpara', 'Shah Makhdum', 'Tanore',
+    'Alupatti (আলুপট্টি)', 'Binodpur (বিনোদপুর)', 'Kashiadanga (কাশিয়াডাঙ্গা)', 'Kazla (কাজলা)',
+    'Naohata (নওহাটা)', 'Padma (পদ্মা)', 'Sapura (সপুরা)', 'Talaimari (তালাইমারী)',
   ],
   Bogura: [
-    'Adamdighi', 'Bogura Sadar', 'Dhunat', 'Dhupchanchia', 'Gabtali', 'Kahaloo',
-    'Nandigram', 'Santahar', 'Sariakandi', 'Shajahanpur', 'Sherpur', 'Shibganj', 'Sonatola',
+    'Banani (বনানী)', 'Chaklokman (চকলোকমান)', 'Gokul (গোকুল)', 'Mahasthangarh (মহাস্থানগড়)',
+    'Matidali (মাটিডালি)', 'Santahar (সান্তাহার)', 'Satmatha (সাতমাথা)',
   ],
-  Pabna: [
-    'Atgharia', 'Bera', 'Bhangura', 'Chatmohar', 'Faridpur', 'Ishwardi', 'Pabna Sadar', 'Paksey', 'Santhia', 'Sujanagar',
-  ],
-  Sirajganj: [
-    'Belkuchi', 'Chauhali', 'Enayetpur', 'Kamarkhanda', 'Kazipur', 'Raiganj', 'Shahjadpur', 'Sirajganj Sadar', 'Tarash', 'Ullahpara',
-  ],
-  Naogaon: [
-    'Atrai', 'Badalgachhi', 'Dhamoirhat', 'Manda', 'Mohadevpur', 'Naogaon Sadar', 'Niamatpur', 'Patnitala', 'Porsha', 'Raninagar', 'Sapahar',
-  ],
-  Natore: [
-    'Bagatipara', 'Baraigram', 'Gurudaspur', 'Lalpur', 'Naldanga', 'Natore Sadar', 'Singra',
-  ],
-  Chapainawabganj: [
-    'Bholahat', 'Chapainawabganj Sadar', 'Gomastapur', 'Nachole', 'Rohanpur', 'Shibganj',
-  ],
-  Joypurhat: [
-    'Akkelpur', 'Joypurhat Sadar', 'Kalai', 'Khetlal', 'Panchbibi',
-  ],
-
-  // Khulna Division (10 Districts)
   Khulna: [
-    'Batiaghata', 'Dacope', 'Daulatpur', 'Dighalia', 'Dumuria', 'Khalishpur',
-    'Khan Jahan Ali', 'Khulna Sadar', 'Koyra', 'Paikgachha', 'Phultala', 'Rupsha', 'Sonadanga', 'Terokhada',
+    'Arongghata (আড়ংঘাটা)', 'Boyra (বয়রা)', 'Chuknagar (চুকনগর)', 'Gallamari (গল্লামারী)',
+    'Labanchora (লবণচরা)', 'Nirala (নিরালা)', 'Rayer Mahal (রায়ের মহল)', 'Shiromoni (শিরোমণি)',
   ],
   Jashore: [
-    'Abhaynagar', 'Bagherpara', 'Benapole', 'Chaugachha', 'Jashore Sadar', 'Jhikargachha', 'Keshabpur', 'Manirampur', 'Noapara', 'Sharsha',
+    'Arabpur (আরবপুর)', 'Benapole (বেনাপোল)', 'Chanchra (চাঁচড়া)', 'Jhumjhumpur (ঝুমঝুমপুর)',
+    'Noapara (নওয়াপাড়া)', 'Rupdia (রূপদিয়া)',
   ],
-  Kushtia: [
-    'Bheramara', 'Daulatpur', 'Khoksa', 'Kumarkhali', 'Kushtia Sadar', 'Mirpur',
-  ],
-  Jhenaidah: [
-    'Harinakunda', 'Jhenaidah Sadar', 'Kaliganj', 'Kotchandpur', 'Maheshpur', 'Shailkupa',
-  ],
-  Satkhira: [
-    'Assasuni', 'Debhata', 'Kalaroa', 'Kaliganj', 'Satkhira Sadar', 'Shyamnagar', 'Tala',
-  ],
-  Bagerhat: [
-    'Bagerhat Sadar', 'Chitalmari', 'Fakirhat', 'Kachua', 'Mollahat', 'Mongla', 'Morrelganj', 'Rampal', 'Sarankhola',
-  ],
-  Chuadanga: [
-    'Alamdanga', 'Chuadanga Sadar', 'Damurhuda', 'Darshana', 'Jibannagar',
-  ],
-  Meherpur: [
-    'Gangni', 'Meherpur Sadar', 'Mujibnagar',
-  ],
-  Narail: [
-    'Kalia', 'Lohagara', 'Narail Sadar',
-  ],
-  Magura: [
-    'Magura Sadar', 'Mohammadpur', 'Shalikha', 'Sreepur',
-  ],
-
-  // Barishal Division (6 Districts)
-  Barishal: [
-    'Agailjhara', 'Babuganj', 'Bakerganj', 'Banaripara', 'Barishal Sadar', 'Gaurnadi', 'Hizla', 'Mehendiganj', 'Muladi', 'Wazirpur',
-  ],
-  Patuakhali: [
-    'Bauphal', 'Dashmina', 'Dumki', 'Galachipa', 'Kalapara', 'Kuakata', 'Mirzaganj', 'Patuakhali Sadar', 'Rangabali',
-  ],
-  Bhola: [
-    'Bhola Sadar', 'Borhanuddin', 'Char Fasson', 'Daulatkhan', 'Lalmohan', 'Manpura', 'Tazumuddin',
-  ],
-  Pirojpur: [
-    'Bhandaria', 'Indurkani', 'Kawkhali', 'Mathbaria', 'Nazirpur', 'Nesarabad', 'Pirojpur Sadar',
-  ],
-  Barguna: [
-    'Amtali', 'Bamna', 'Barguna Sadar', 'Betagi', 'Patharghata', 'Taltali',
-  ],
-  Jhalokati: [
-    'Jhalokati Sadar', 'Kathalia', 'Nalchity', 'Rajapur',
-  ],
-
-  // Sylhet Division (4 Districts)
   Sylhet: [
-    'Amberkhana', 'Balaganj', 'Beanibazar', 'Bishwanath', 'Companiganj', 'Dakshin Surma',
-    'Fenchuganj', 'Golapganj', 'Gowainghat', 'Jaintiapur', 'Jalalabad', 'Kanaighat',
-    'Osmani Nagar', 'Shahporan', 'Sylhet Sadar', 'Zakiganj', 'Zindabazar',
+    'Akhalia (আখালিয়া)', 'Amberkhana (আম্বরখানা)', 'Bateshwar (বটেশ্বর)', 'Kadamtali (কদমতলী)',
+    'Khadimnagar (খাদিমনগর)', 'Lamabazar (লামাবাজার)', 'Mendibagh (মেন্দিবাগ)', 'Shahporan (শাহপরান)',
+    'Shibganj (শিবগঞ্জ)', 'Tilagarh (টিলাগড়)', 'Tukerbazar (টুকেরবাজার)', 'Uposhohor (উপশহর)',
   ],
-  Moulvibazar: [
-    'Barlekha', 'Juri', 'Kamalganj', 'Kulaura', 'Moulvibazar Sadar', 'Rajnagar', 'Sreemangal',
+  Barishal: [
+    'Charkaua (চরকাউয়া)', 'Kashipur (কাশীপুর)', 'Kawnia (কাউনিয়া)', 'Nothullabad (নথুল্লাবাদ)',
+    'Rupatali (রূপাতলী)', 'Sagardi (সাগরদী)',
   ],
-  Habiganj: [
-    'Ajmiriganj', 'Bahubal', 'Baniyachong', 'Chunarughat', 'Habiganj Sadar', 'Lakhai', 'Madhabpur', 'Nabiganj', 'Shaistaganj',
-  ],
-  Sunamganj: [
-    'Bishwamvarpur', 'Chhatak', 'Dakshin Sunamganj', 'Derai', 'Dharamapasha', 'Dowarabazar', 'Jagannathpur', 'Jamalganj', 'Sullah', 'Sunamganj Sadar', 'Tahirpur',
-  ],
-
-  // Rangpur Division (8 Districts)
   Rangpur: [
-    'Badarganj', 'Gangachhara', 'Kaunia', 'Mithapukur', 'Pirgachha', 'Pirganj', 'Rangpur Sadar', 'Taraganj',
+    'Alamnagar (আলমনগর)', 'Dhap (ধাপ)', 'Jahaj Company (জাহাজ কোম্পানি)', 'Mahiganj (মাহিগঞ্জ)',
+    'Modern Mor (মডার্ন মোড়)', 'Tajhat (তাজহাট)',
   ],
-  Dinajpur: [
-    'Birampur', 'Biral', 'Birganj', 'Bochaganj', 'Chirirbandar', 'Dinajpur Sadar', 'Fulbari', 'Ghoraghat', 'Hakimpur', 'Kaharole', 'Khansama', 'Nawabganj', 'Parbatipur',
-  ],
-  Gaibandha: [
-    'Fulchhari', 'Gaibandha Sadar', 'Gobindaganj', 'Palashbari', 'Sadullapur', 'Saghata', 'Sundarganj',
-  ],
-  Kurigram: [
-    'Bhurungamari', 'Char Rajibpur', 'Chilmari', 'Kurigram Sadar', 'Nageshwari', 'Phulbari', 'Rajarhat', 'Raomari', 'Ulipur',
-  ],
-  Lalmonirhat: [
-    'Aditmari', 'Hatibandha', 'Kaliganj', 'Lalmonirhat Sadar', 'Patgram',
-  ],
-  Nilphamari: [
-    'Dimla', 'Domar', 'Jaldhaka', 'Kishoreganj', 'Nilphamari Sadar', 'Saidpur',
-  ],
-  Panchagarh: [
-    'Atwari', 'Boda', 'Debiganj', 'Panchagarh Sadar', 'Tetulia',
-  ],
-  Thakurgaon: [
-    'Baliadangi', 'Haripur', 'Pirganj', 'Ranisankail', 'Thakurgaon Sadar',
-  ],
-
-  // Mymensingh Division (4 Districts)
   Mymensingh: [
-    'Bhaluka', 'Dhobaura', 'Fulbaria', 'Gafargaon', 'Gauripur', 'Haluaghat',
-    'Ishwarganj', 'Muktagachha', 'Mymensingh Sadar', 'Nandail', 'Phulpur', 'Tara Khanda', 'Trishal',
-  ],
-  Jamalpur: [
-    'Baksiganj', 'Dewanganj', 'Islampur', 'Jamalpur Sadar', 'Madarganj', 'Melandaha', 'Sarishabari',
-  ],
-  Netrokona: [
-    'Atpara', 'Barhatta', 'Durgapur', 'Kalmakanda', 'Kendua', 'Khaliajuri', 'Madan', 'Mohanganj', 'Netrokona Sadar', 'Purbadhala',
-  ],
-  Sherpur: [
-    'Jhenaigati', 'Nakla', 'Nalitabari', 'Sherpur Sadar', 'Sreebardi',
+    'Akua (আকুয়া)', 'Bhabakhali (ভাবখালী)', 'Char Ishwardia (চর ঈশ্বরদিয়া)', 'Kewatkhali (কেওয়াটখালী)',
+    'Maskanda (মাসকান্দা)', 'Shambhuganj (শম্ভুগঞ্জ)',
   ],
 };
 
@@ -486,17 +332,13 @@ export function getMouzasForLocation(
   districtName?: string,
   upazilaName?: string,
 ): string[] {
-  if (upazilaName && upazilaName !== 'all') {
-    const set = new Set<string>([upazilaName]);
-    if (districtName && districtName !== 'all') {
-      for (const m of BANGLADESH_MOUZAS_BY_DISTRICT[districtName] || []) set.add(m);
-    }
-    return Array.from(set).sort();
-  }
   if (districtName && districtName !== 'all') {
     const exact = BANGLADESH_MOUZAS_BY_DISTRICT[districtName];
     if (exact) return exact;
-    return BANGLADESH_UPAZILAS_BY_DISTRICT[districtName] || [];
+    const foundKey = Object.keys(BANGLADESH_MOUZAS_BY_DISTRICT).find(
+      (k) => k.toLowerCase() === districtName.toLowerCase(),
+    );
+    return foundKey ? BANGLADESH_MOUZAS_BY_DISTRICT[foundKey] : [];
   }
   if (divisionName && divisionName !== 'all') {
     const div = BANGLADESH_DIVISIONS_DATA.find(
@@ -509,6 +351,7 @@ export function getMouzasForLocation(
     }
     return Array.from(set).sort();
   }
+  void upazilaName;
   const all = new Set<string>();
   for (const list of Object.values(BANGLADESH_MOUZAS_BY_DISTRICT)) {
     for (const m of list) all.add(m);
