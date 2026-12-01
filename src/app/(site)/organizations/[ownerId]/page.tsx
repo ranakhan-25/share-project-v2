@@ -243,8 +243,8 @@ export default function OrganizationChannelPage() {
 
                 {/* Status Dot Pills */}
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-emerald-700 ring-1 ring-emerald-200/80">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-white shadow-2xs">
+                    <span className="h-2 w-2 rounded-full bg-emerald-200" />
                     {num(channel.publishedCount)} {t({ bn: "টি প্রজেক্ট", en: "Projects" })}
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-slate-700">
@@ -262,15 +262,15 @@ export default function OrganizationChannelPage() {
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {categoryTags.map((tag, idx) => {
                       const tagStyles = [
-                        "border-emerald-200 bg-emerald-50/90 text-emerald-700",
-                        "border-sky-200 bg-sky-50/90 text-sky-700",
-                        "border-indigo-200 bg-indigo-50/90 text-indigo-700",
-                        "border-amber-200 bg-amber-50/90 text-amber-700",
+                        "border-indigo-600 bg-indigo-600 text-white shadow-2xs",
+                        "border-sky-600 bg-sky-600 text-white shadow-2xs",
+                        "border-violet-600 bg-violet-600 text-white shadow-2xs",
+                        "border-amber-500 bg-amber-500 text-white shadow-2xs",
                       ];
                       return (
                         <span
                           key={tag}
-                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${tagStyles[idx % tagStyles.length]}`}
+                          className={`rounded-full border px-3 py-0.5 text-[11px] font-semibold ${tagStyles[idx % tagStyles.length]}`}
                         >
                           {tag}
                         </span>

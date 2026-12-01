@@ -194,7 +194,7 @@ export default function OrganizationsDirectoryPage() {
                       <h2 className="truncate text-sm font-extrabold text-slate-900 group-hover:text-emerald-700">
                         {org.organizationName}
                       </h2>
-                      <span className="mt-2 inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                      <span className="mt-2 inline-flex items-center rounded-full bg-gradient-to-r from-indigo-600 to-sky-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-2xs">
                         {num(org.publishedCount)} {t({ bn: "টি প্রজেক্ট", en: "Projects" })}
                       </span>
                     </div>
@@ -449,7 +449,7 @@ export default function OrganizationsDirectoryPage() {
                           {num(org.followerCount)} {t({ bn: "ফলোয়ার", en: "Followers" })}
                         </span>
                         {org.businessType && (
-                          <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">
+                          <span className="inline-flex items-center rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-1 text-white shadow-2xs">
                             {org.businessType}
                           </span>
                         )}
