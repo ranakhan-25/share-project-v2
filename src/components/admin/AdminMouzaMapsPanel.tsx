@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { BANGLADESH_DIVISIONS_DATA } from "@/lib/locations-data";
 import {
   createAdminMouzaMap,
   deleteAdminMouzaMap,
@@ -279,26 +280,36 @@ export function AdminMouzaMapsPanel() {
                 <label className="text-xs font-bold text-slate-700">Division *</label>
                 <select
                   value={form.division}
-                  onChange={(e) => setForm((f) => ({ ...f, division: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, division: e.target.value, district: "" }))
+                  }
                   className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold"
                 >
-                  {DIVISIONS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
+                  {BANGLADESH_DIVISIONS_DATA.map((d) => (
+                    <option key={d.id} value={d.name}>
+                      {d.name} ({d.bnName})
                     </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="text-xs font-bold text-slate-700">District *</label>
-                <input
-                  type="text"
+                <select
                   required
                   value={form.district}
                   onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))}
-                  placeholder="e.g. Dhaka, Gazipur"
-                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-xs"
-                />
+                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold"
+                >
+                  <option value="">Select District...</option>
+                  {(
+                    BANGLADESH_DIVISIONS_DATA.find((d) => d.name === form.division)?.districts ||
+                    []
+                  ).map((dist) => (
+                    <option key={dist.id} value={dist.name}>
+                      {dist.name} ({dist.bnName})
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="text-xs font-bold text-slate-700">Upazila / Thana</label>

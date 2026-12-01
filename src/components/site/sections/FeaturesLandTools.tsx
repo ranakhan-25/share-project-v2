@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { BANGLADESH_DIVISIONS_DATA } from "@/lib/locations-data";
 import { getPublicMouzaMaps, type MouzaMapRecord } from "@/lib/share-project-api";
 
 type LandUnit =
@@ -143,13 +144,14 @@ export function FeaturesLandTools() {
     return val * UNIT_TO_SQFT[fromUnit];
   }, [calcTab, amountInput, fromUnit, lengthFt, widthFt]);
 
-  // Mouza Maps state
-  const [mouzaMaps, setMouzaMaps] = useState<MouzaMapRecord[]>([]);
+  // Mouza Maps state (allMouzaMaps keeps real DB options for cascading dropdowns)
+  const [allMouzaMaps, setAllMouzaMaps] = useState<MouzaMapRecord[]>([]);
   const [mouzaLoading, setMouzaLoading] = useState(true);
   const [divisionFilter, setDivisionFilter] = useState("all");
-  const [districtFilter, setDistrictFilter] = useState("");
-  const [upazilaFilter, setUpazilaFilter] = useState("");
-  const [khatianFilter, setKhatianFilter] = useState("");
+  const [districtFilter, setDistrictFilter] = useState("all");
+  const [upazilaFilter, setUpazilaFilter] = useState("all");
+  const [mouzaFilter, setMouzaFilter] = useState("all");
+  const [khatianFilter, setKhatianFilter] = useState("all");
   const [fileTypeFilter, setFileTypeFilter] = useState<"all" | "image" | "pdf">("all");
   const [searchFilter, setSearchFilter] = useState("");
   const [previewMap, setPreviewMap] = useState<MouzaMapRecord | null>(null);
@@ -157,19 +159,12 @@ export function FeaturesLandTools() {
   useEffect(() => {
     let active = true;
     setMouzaLoading(true);
-    void getPublicMouzaMaps({
-      division: divisionFilter,
-      district: districtFilter,
-      upazila: upazilaFilter,
-      khatianNo: khatianFilter,
-      fileType: fileTypeFilter,
-      q: searchFilter,
-    })
+    void getPublicMouzaMaps()
       .then((rows) => {
-        if (active) setMouzaMaps(rows);
+        if (active) setAllMouzaMaps(Array.isArray(rows) ? rows : []);
       })
       .catch(() => {
-        if (active) setMouzaMaps([]);
+        if (active) setAllMouzaMaps([]);
       })
       .finally(() => {
         if (active) setMouzaLoading(false);
@@ -177,22 +172,113 @@ export function FeaturesLandTools() {
     return () => {
       active = false;
     };
-  }, [divisionFilter, districtFilter, upazilaFilter, khatianFilter, fileTypeFilter, searchFilter]);
+  }, []);
+
+  // Cascading District options from BANGLADESH_DIVISIONS_DATA + real DB records
+  const districtOptions = useMemo(() => {
+    const selectedDivObj = BANGLADESH_DIVISIONS_DATA.find(
+      (d) => d.name.toLowerCase() === divisionFilter.toLowerCase(),
+    );
+    const baseDistricts = selectedDivObj
+      ? selectedDivObj.districts
+      : BANGLADESH_DIVISIONS_DATA.flatMap((d) => d.districts);
+
+    const map: Record<string, string> = {};
+    for (const dist of baseDistricts) {
+      map[dist.name] = `${dist.name} (${dist.bnName})`;
+    }
+    for (const m of allMouzaMaps) {
+      if (
+        divisionFilter !== "all" &&
+        m.division.toLowerCase() !== divisionFilter.toLowerCase()
+      ) {
+        continue;
+      }
+      if (m.district && !map[m.district]) {
+        map[m.district] = m.district;
+      }
+    }
+    return Object.entries(map).map(([value, label]) => ({ value, label }));
+  }, [divisionFilter, allMouzaMaps]);
+
+  // Cascading Upazila options from real DB records
+  const upazilaOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of allMouzaMaps) {
+      if (divisionFilter !== "all" && m.division.toLowerCase() !== divisionFilter.toLowerCase()) continue;
+      if (districtFilter !== "all" && m.district.toLowerCase() !== districtFilter.toLowerCase()) continue;
+      if (m.upazila?.trim()) set.add(m.upazila.trim());
+    }
+    return Array.from(set).sort();
+  }, [allMouzaMaps, divisionFilter, districtFilter]);
+
+  // Cascading Mouza Name options from real DB records
+  const mouzaNameOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of allMouzaMaps) {
+      if (divisionFilter !== "all" && m.division.toLowerCase() !== divisionFilter.toLowerCase()) continue;
+      if (districtFilter !== "all" && m.district.toLowerCase() !== districtFilter.toLowerCase()) continue;
+      if (upazilaFilter !== "all" && m.upazila.toLowerCase() !== upazilaFilter.toLowerCase()) continue;
+      if (m.mouzaName?.trim()) set.add(m.mouzaName.trim());
+    }
+    return Array.from(set).sort();
+  }, [allMouzaMaps, divisionFilter, districtFilter, upazilaFilter]);
+
+  // Cascading Khatian No. options from real DB records
+  const khatianOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of allMouzaMaps) {
+      if (divisionFilter !== "all" && m.division.toLowerCase() !== divisionFilter.toLowerCase()) continue;
+      if (districtFilter !== "all" && m.district.toLowerCase() !== districtFilter.toLowerCase()) continue;
+      if (upazilaFilter !== "all" && m.upazila.toLowerCase() !== upazilaFilter.toLowerCase()) continue;
+      if (mouzaFilter !== "all" && m.mouzaName.toLowerCase() !== mouzaFilter.toLowerCase()) continue;
+      if (m.khatianNo?.trim()) set.add(m.khatianNo.trim());
+    }
+    return Array.from(set).sort();
+  }, [allMouzaMaps, divisionFilter, districtFilter, upazilaFilter, mouzaFilter]);
+
+  const mouzaMaps = useMemo(() => {
+    const q = searchFilter.trim().toLowerCase();
+    return allMouzaMaps.filter((m) => {
+      if (divisionFilter !== "all" && m.division.toLowerCase() !== divisionFilter.toLowerCase()) return false;
+      if (districtFilter !== "all" && m.district.toLowerCase() !== districtFilter.toLowerCase()) return false;
+      if (upazilaFilter !== "all" && m.upazila.toLowerCase() !== upazilaFilter.toLowerCase()) return false;
+      if (mouzaFilter !== "all" && m.mouzaName.toLowerCase() !== mouzaFilter.toLowerCase()) return false;
+      if (khatianFilter !== "all" && m.khatianNo.toLowerCase() !== khatianFilter.toLowerCase()) return false;
+      if (fileTypeFilter !== "all" && m.fileType !== fileTypeFilter) return false;
+      if (q) {
+        const hay = `${m.title} ${m.division} ${m.district} ${m.upazila} ${m.mouzaName} ${m.jlNo} ${m.khatianNo}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [
+    allMouzaMaps,
+    divisionFilter,
+    districtFilter,
+    upazilaFilter,
+    mouzaFilter,
+    khatianFilter,
+    fileTypeFilter,
+    searchFilter,
+  ]);
 
   const resetMouzaFilters = () => {
     setDivisionFilter("all");
-    setDistrictFilter("");
-    setUpazilaFilter("");
-    setKhatianFilter("");
+    setDistrictFilter("all");
+    setUpazilaFilter("all");
+    setMouzaFilter("all");
+    setKhatianFilter("all");
     setFileTypeFilter("all");
     setSearchFilter("");
   };
 
   const hasMouzaFilter =
     divisionFilter !== "all" ||
-    Boolean(districtFilter.trim()) ||
-    Boolean(upazilaFilter.trim()) ||
-    Boolean(khatianFilter.trim()) ||
+    districtFilter !== "all" ||
+    upazilaFilter !== "all" ||
+    mouzaFilter !== "all" ||
+    khatianFilter !== "all" ||
     fileTypeFilter !== "all" ||
     Boolean(searchFilter.trim());
 
@@ -434,73 +520,126 @@ export function FeaturesLandTools() {
             )}
           </div>
 
-          {/* Filter Bar */}
-          <div className="grid gap-3 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/50 via-white to-emerald-50/50 p-4 sm:grid-cols-2 lg:grid-cols-6">
-            <div className="relative lg:col-span-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-600" />
-              <input
-                type="text"
-                value={searchFilter}
-                onChange={(e) => setSearchFilter(e.target.value)}
-                placeholder={t({ bn: "মৌজা নাম, জে.এল নং বা কিওয়ার্ড...", en: "Mouza name, JL no, or keyword..." })}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-medium outline-none focus:border-indigo-500"
-              />
-            </div>
+          {/* Cascading Dropdown Filters (Division -> District -> Upazila -> Mouza -> Khatian + File Type) */}
+          <div className="space-y-3 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/50 via-white to-emerald-50/50 p-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {/* Division Dropdown */}
+              <select
+                value={divisionFilter}
+                onChange={(e) => {
+                  setDivisionFilter(e.target.value);
+                  setDistrictFilter("all");
+                  setUpazilaFilter("all");
+                  setMouzaFilter("all");
+                  setKhatianFilter("all");
+                }}
+                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
+              >
+                <option value="all">{t({ bn: "সব বিভাগ", en: "All Divisions" })}</option>
+                {BANGLADESH_DIVISIONS_DATA.map((d) => (
+                  <option key={d.id} value={d.name}>
+                    {d.name} ({d.bnName})
+                  </option>
+                ))}
+              </select>
 
-            <select
-              value={divisionFilter}
-              onChange={(e) => setDivisionFilter(e.target.value)}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
-            >
-              <option value="all">{t({ bn: "সব বিভাগ", en: "All Divisions" })}</option>
-              {DIVISIONS.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
+              {/* District Dropdown */}
+              <select
+                value={districtFilter}
+                onChange={(e) => {
+                  setDistrictFilter(e.target.value);
+                  setUpazilaFilter("all");
+                  setMouzaFilter("all");
+                  setKhatianFilter("all");
+                }}
+                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
+              >
+                <option value="all">{t({ bn: "সব জেলা", en: "All Districts" })}</option>
+                {districtOptions.map((d) => (
+                  <option key={d.value} value={d.value}>
+                    {d.label}
+                  </option>
+                ))}
+              </select>
 
-            <input
-              type="text"
-              value={districtFilter}
-              onChange={(e) => setDistrictFilter(e.target.value)}
-              placeholder={t({ bn: "জেলা (যেমন: Dhaka)", en: "District..." })}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium outline-none focus:border-indigo-500"
-            />
-
-            <input
-              type="text"
-              value={khatianFilter}
-              onChange={(e) => setKhatianFilter(e.target.value)}
-              placeholder={t({ bn: "খতিয়ান নং...", en: "Khatian No..." })}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium outline-none focus:border-indigo-500"
-            />
-
-            <select
-              value={fileTypeFilter}
-              onChange={(e) => setFileTypeFilter(e.target.value as any)}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
-            >
-              <option value="all">{t({ bn: "সব ফাইল (Image + PDF)", en: "All Files (Image + PDF)" })}</option>
-              <option value="image">{t({ bn: "শুধু ইমেজ (Image)", en: "Images Only" })}</option>
-              <option value="pdf">{t({ bn: "শুধু পিডিএফ (PDF)", en: "PDF Only" })}</option>
-            </select>
-          </div>
-
-          {/* Upazila quick filter + count */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
+              {/* Upazila Dropdown */}
+              <select
                 value={upazilaFilter}
-                onChange={(e) => setUpazilaFilter(e.target.value)}
-                placeholder={t({ bn: "উপজেলা / থানা দিয়ে ফিল্টার...", en: "Filter by Upazila / Thana..." })}
-                className="h-9 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs outline-none focus:border-indigo-500 focus:bg-white"
-              />
+                onChange={(e) => {
+                  setUpazilaFilter(e.target.value);
+                  setMouzaFilter("all");
+                  setKhatianFilter("all");
+                }}
+                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
+              >
+                <option value="all">{t({ bn: "সব উপজেলা / থানা", en: "All Upazilas" })}</option>
+                {upazilaOptions.map((u) => (
+                  <option key={u} value={u}>
+                    {u}
+                  </option>
+                ))}
+              </select>
+
+              {/* Mouza Name Dropdown */}
+              <select
+                value={mouzaFilter}
+                onChange={(e) => {
+                  setMouzaFilter(e.target.value);
+                  setKhatianFilter("all");
+                }}
+                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
+              >
+                <option value="all">{t({ bn: "সব মৌজা নাম", en: "All Mouza Names" })}</option>
+                {mouzaNameOptions.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+
+              {/* Khatian No. Dropdown */}
+              <select
+                value={khatianFilter}
+                onChange={(e) => setKhatianFilter(e.target.value)}
+                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
+              >
+                <option value="all">{t({ bn: "সব খতিয়ান নং", en: "All Khatian No." })}</option>
+                {khatianOptions.map((k) => (
+                  <option key={k} value={k}>
+                    {k}
+                  </option>
+                ))}
+              </select>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-              {num(mouzaMaps.length)} {t({ bn: "টি মৌজা ম্যাপ পাওয়া গেছে", en: "Mouza Maps Found" })}
-            </span>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-1 flex-wrap items-center gap-3">
+                <div className="relative min-w-[220px] flex-1 max-w-md">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-600" />
+                  <input
+                    type="text"
+                    value={searchFilter}
+                    onChange={(e) => setSearchFilter(e.target.value)}
+                    placeholder={t({ bn: "মৌজা নাম, জে.এল নং বা খতিয়ান নং দিয়ে খুঁজুন...", en: "Search Mouza, JL no, or Khatian..." })}
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-medium outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <select
+                  value={fileTypeFilter}
+                  onChange={(e) => setFileTypeFilter(e.target.value as any)}
+                  className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
+                >
+                  <option value="all">{t({ bn: "সব ফাইল (Image + PDF)", en: "All Files (Image + PDF)" })}</option>
+                  <option value="image">{t({ bn: "শুধু ইমেজ (Image)", en: "Images Only" })}</option>
+                  <option value="pdf">{t({ bn: "শুধু পিডিএফ (PDF)", en: "PDF Only" })}</option>
+                </select>
+              </div>
+
+              <span className="rounded-full bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs">
+                {num(mouzaMaps.length)} {t({ bn: "টি মৌজা ম্যাপ পাওয়া গেছে", en: "Mouza Maps Found" })}
+              </span>
+            </div>
           </div>
 
           {/* Results Grid */}
