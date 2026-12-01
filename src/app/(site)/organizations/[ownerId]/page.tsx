@@ -181,8 +181,8 @@ export default function OrganizationChannelPage() {
 
   return (
     <main className="min-h-screen bg-slate-50/70 pb-20 pt-[68px] sm:pt-[72px] text-slate-900">
-      {/* Top Soft Gradient Banner + Left/Right Org Switch Arrows */}
-      <div className="relative border-b border-slate-200/80 bg-gradient-to-b from-rose-50/70 via-emerald-50/30 to-white">
+      {/* Top Vibrant Soft Gradient Banner + Left/Right Org Switch Arrows */}
+      <div className="relative border-b border-emerald-200/60 bg-gradient-to-r from-emerald-50 via-sky-50/80 to-rose-50/80">
         {channel.coverUrl && (
           <img
             src={channel.coverUrl}
@@ -260,14 +260,22 @@ export default function OrganizationChannelPage() {
                 {/* Category Tags */}
                 {categoryTags.length > 0 && (
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {categoryTags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-600"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                    {categoryTags.map((tag, idx) => {
+                      const tagStyles = [
+                        "border-emerald-200 bg-emerald-50/90 text-emerald-700",
+                        "border-sky-200 bg-sky-50/90 text-sky-700",
+                        "border-indigo-200 bg-indigo-50/90 text-indigo-700",
+                        "border-amber-200 bg-amber-50/90 text-amber-700",
+                      ];
+                      return (
+                        <span
+                          key={tag}
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${tagStyles[idx % tagStyles.length]}`}
+                        >
+                          {tag}
+                        </span>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -365,101 +373,129 @@ export default function OrganizationChannelPage() {
       <div className="mx-auto max-w-6xl px-4 sm:px-12 pt-8">
         {activeTab === "insight" ? (
           <div className="space-y-6">
-            {/* Key Metrics */}
+            {/* Colorized Key Metrics */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-                <p className="text-xs font-semibold text-slate-500">
-                  {t({ bn: "পাবলিশড প্রজেক্ট", en: "Published Projects" })}
-                </p>
-                <p className="mt-1.5 text-2xl font-extrabold text-slate-900">
+              <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-white p-5 shadow-2xs transition hover:shadow-md">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-emerald-700">
+                    {t({ bn: "পাবলিশড প্রজেক্ট", en: "Published Projects" })}
+                  </p>
+                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
+                    <Layers className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-emerald-950">
                   {num(channel.publishedCount)}
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-                <p className="text-xs font-semibold text-slate-500">
-                  {t({ bn: "মোট শেয়ার সংখ্যা", en: "Total Shares Offered" })}
-                </p>
-                <p className="mt-1.5 text-2xl font-extrabold text-emerald-700">
+
+              <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-50/90 via-white to-white p-5 shadow-2xs transition hover:shadow-md">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-sky-700">
+                    {t({ bn: "মোট শেয়ার সংখ্যা", en: "Total Shares Offered" })}
+                  </p>
+                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-sky-100 text-sky-700">
+                    <TrendingUp className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-sky-950">
                   {num(totalShares)}
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-                <p className="text-xs font-semibold text-slate-500">
-                  {t({ bn: "মোট ফলোয়ার", en: "Total Followers" })}
-                </p>
-                <p className="mt-1.5 text-2xl font-extrabold text-slate-900">
+
+              <div className="rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/90 via-white to-white p-5 shadow-2xs transition hover:shadow-md">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-rose-700">
+                    {t({ bn: "মোট ফলোয়ার", en: "Total Followers" })}
+                  </p>
+                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-rose-100 text-rose-700">
+                    <Users className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-2 text-2xl font-extrabold text-rose-950">
                   {num(channel.followerCount)}
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs">
-                <p className="text-xs font-semibold text-slate-500">
-                  {t({ bn: "ইন্ডাস্ট্রি / ধরন", en: "Business Type" })}
-                </p>
-                <p className="mt-1.5 truncate text-base font-extrabold text-slate-900">
+
+              <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/90 via-white to-white p-5 shadow-2xs transition hover:shadow-md">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-indigo-700">
+                    {t({ bn: "ইন্ডাস্ট্রি / ধরন", en: "Business Type" })}
+                  </p>
+                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-indigo-100 text-indigo-700">
+                    <Building2 className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-2 truncate text-base font-extrabold text-indigo-950">
                   {channel.businessType || t({ bn: "শেয়ার প্রজেক্ট", en: "Share Project" })}
                 </p>
               </div>
             </div>
 
-            {/* Organization Details Card */}
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-2xs space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                <div className="flex items-center gap-2.5">
-                  <Building2 className="h-5 w-5 text-emerald-600" />
-                  <h2 className="text-base font-extrabold text-slate-900">
-                    {t({ bn: "অর্গানাইজেশন বিস্তারিত", en: "Organization Overview" })}
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("projects")}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-100"
-                >
-                  {t({ bn: "সব প্রজেক্ট দেখুন", en: "View All Projects" })} ({num(channel.projects.length)})
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2 text-xs">
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="font-bold uppercase tracking-wider text-slate-400">
-                    {t({ bn: "অফিস ঠিকানা", en: "Office Address" })}
-                  </p>
-                  <p className="mt-1.5 flex items-start gap-1.5 text-sm font-semibold text-slate-800">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>{channel.officeAddress || t({ bn: "বাংলাদেশ", en: "Bangladesh" })}</span>
-                  </p>
+            {/* Colorized Organization Details Card */}
+            <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+              <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-sky-500 to-pink-500" />
+              <div className="space-y-5 p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs">
+                      <Building2 className="h-4.5 w-4.5" />
+                    </span>
+                    <h2 className="text-base font-extrabold text-slate-900">
+                      {t({ bn: "অর্গানাইজেশন বিস্তারিত", en: "Organization Overview" })}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("projects")}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:from-emerald-700 hover:to-teal-700"
+                  >
+                    {t({ bn: "সব প্রজেক্ট দেখুন", en: "View All Projects" })} ({num(channel.projects.length)})
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
                 </div>
 
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="font-bold uppercase tracking-wider text-slate-400">
-                    {t({ bn: "ওয়েবসাইট ও সোশ্যাল লিংক", en: "Website & Social" })}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {channel.websiteUrl ? (
-                      <a
-                        href={channel.websiteUrl.startsWith("http") ? channel.websiteUrl : `https://${channel.websiteUrl}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
-                      >
-                        <Globe className="h-3.5 w-3.5 text-emerald-600" />
-                        {channel.websiteUrl}
-                      </a>
-                    ) : (
-                      <span className="text-slate-400">{t({ bn: "ওয়েবসাইট দেওয়া হয়নি", en: "No website listed" })}</span>
-                    )}
-                    {channel.socialLink && (
-                      <a
-                        href={channel.socialLink.startsWith("http") ? channel.socialLink : `https://${channel.socialLink}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
-                      >
-                        <Share2 className="h-3.5 w-3.5 text-blue-600" />
-                        Social Link
-                      </a>
-                    )}
+                <div className="grid gap-4 sm:grid-cols-2 text-xs">
+                  <div className="rounded-xl border border-emerald-100 bg-emerald-50/45 p-4">
+                    <p className="font-bold uppercase tracking-wider text-emerald-700">
+                      {t({ bn: "অফিস ঠিকানা", en: "Office Address" })}
+                    </p>
+                    <p className="mt-2 flex items-start gap-2 text-sm font-semibold text-slate-800">
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                      <span>{channel.officeAddress || t({ bn: "বাংলাদেশ", en: "Bangladesh" })}</span>
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-sky-100 bg-sky-50/45 p-4">
+                    <p className="font-bold uppercase tracking-wider text-sky-700">
+                      {t({ bn: "ওয়েবসাইট ও সোশ্যাল লিংক", en: "Website & Social" })}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {channel.websiteUrl ? (
+                        <a
+                          href={channel.websiteUrl.startsWith("http") ? channel.websiteUrl : `https://${channel.websiteUrl}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 font-semibold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50"
+                        >
+                          <Globe className="h-3.5 w-3.5 text-emerald-600" />
+                          {channel.websiteUrl}
+                        </a>
+                      ) : (
+                        <span className="text-slate-500">{t({ bn: "ওয়েবসাইট দেওয়া হয়নি", en: "No website listed" })}</span>
+                      )}
+                      {channel.socialLink && (
+                        <a
+                          href={channel.socialLink.startsWith("http") ? channel.socialLink : `https://${channel.socialLink}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 font-semibold text-sky-700 ring-1 ring-sky-200 hover:bg-sky-50"
+                        >
+                          <Share2 className="h-3.5 w-3.5 text-sky-600" />
+                          Social Link
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
