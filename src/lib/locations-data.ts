@@ -242,88 +242,87 @@ export function getUpazilasForLocation(divisionName?: string, districtName?: str
   return Array.from(all).sort();
 }
 
-// Real Bangladesh Mouza (Revenue Village / গ্রাম) names by District (merged with DB-uploaded Mouzas at runtime)
+// Real Bangladesh Mouza (গ্রাম / Revenue Village with JL No.) by Upazila & District
+export const BANGLADESH_MOUZAS_BY_UPAZILA: Record<string, string[]> = {
+  'Netrokona Sadar': ['১ - ডেঙ্গা', '২ - ময়লাকান্দা', '৩ - নপাই', '৪ - সাতপাই', '৫ - টেঙ্গুয়া', '৬ - ধীতপুর', '৭ - আটপাড়া', '৮ - চল্লিশা', '৯ - কাইলাটি', '১০ - মদনপুর'],
+  'Savar': ['১ - আশুলিয়া', '২ - জামগড়া', '৩ - কাঠগড়া', '৪ - ইয়ারপুর', '৫ - তৈয়বপুর', '৬ - বাইপাইল', '৭ - বিরুলিয়া', '৮ - ভাকুর্তা', '৯ - তেঁতুলঝোড়া', '১০ - পাথালিয়া', '১১ - গেন্ডা', '১২ - সাভার'],
+  'Badda': ['১ - সাতারকুল', '২ - বেরাইদ', '৩ - বাড্ডা', '৪ - ভাটারা', '৫ - জোয়ার সাহারা', '৬ - নন্দীপাড়া'],
+  'Keraniganj': ['১ - জিনজিরা', '২ - কোন্ডা', '৩ - রুহিতপুর', '৪ - শুভাঢ্যা', '৫ - কলাতিয়া', '৬ - হযরতপুর', '৭ - বাস্তা'],
+  'Dhamrai': ['১ - ধামরাই', '২ - কুশুরা', '৩ - বালিয়া', '৪ - নান্নার', '৫ - সুতিপাড়া', '৬ - সোমভাগ', '৭ - কুল্লা'],
+  'Gazipur Sadar': ['১ - জয়দেবপুর', '২ - ধীরাশ্রম', '৩ - বাসন', '৪ - গাজীপুর', '৫ - কাউলতিয়া', '৬ - মির্জাপুর', '৭ - পুবাইল', '৮ - সালনা'],
+  'Sreepur': ['১ - শ্রীপুর', '২ - মাওনা', '৩ - বরমী', '৪ - কাওরাইদ', '৫ - রাজাবাড়ী', '৬ - তেলিহাটি'],
+  'Kaliakair': ['১ - কালিয়াকৈর', '২ - মৌচাক', '৩ - সফিপুর', '৪ - আটাবহ', '৫ - বোয়ালী'],
+  'Rupganj': ['১ - রূপসী', '২ - ভূলতা', '৩ - কাঞ্চন', '৪ - মুড়াপাড়া', '৫ - তারাবো', '৬ - গোলাকান্দাইল'],
+  'Sonargaon': ['১ - মোগরাপাড়া', '২ - কাঁচপুর', '৩ - সনমান্দী', '৪ - জামপুর', '৫ - বারদী', '৬ - পিরোজপুর'],
+  'Hathazari': ['১ - হাটহাজারী', '২ - ফতেয়াবাদ', '৩ - মদুনাঘাট', '৪ - চিকনদণ্ডী', '৫ - মেখল', '৬ - গড়দুয়ারা'],
+  'Sitakunda': ['১ - সীতাকুণ্ড', '২ - ভাটিয়ারী', '৩ - কুমিরা', '৪ - বাড়বকুণ্ড', '৫ - সলিমপুর', '৬ - ফৌজদারহাট'],
+  'Sylhet Sadar': ['১ - খাদিমনগর', '২ - খাদিমপাড়া', '৩ - টুকেরবাজার', '৪ - আখালিয়া', '৫ - জালালাবাদ', '৬ - মোগলগাঁও'],
+  'Mymensingh Sadar': ['১ - আকুয়া', '২ - ভাবখালী', '৩ - চর ঈশ্বরদিয়া', '৪ - কেওয়াটখালী', '৫ - মাসকান্দা', '৬ - শম্ভুগঞ্জ'],
+};
+
 export const BANGLADESH_MOUZAS_BY_DISTRICT: Record<string, string[]> = {
   Dhaka: [
-    'Ashulia (আশুলিয়া)', 'Baipayl (বাইপাইল)', 'Beraid (বেরাইদ)', 'Bhaturia (ভাতুরিয়া)',
-    'Birulia (বিরুলিয়া)', 'Chandpur (চাঁদপুর)', 'Dakshinkhan (দক্ষিণখান)', 'Dhamrai (ধামরাই)',
-    'Dumni (ডুমনি)', 'Genda (গেন্ডা)', 'Jamtola (জামতলা)', 'Jamgora (জামগড়া)',
-    'Jinjira (জিনজিরা)', 'Joar Sahara (জোয়ার সাহারা)', 'Kathgora (কাঠগড়া)', 'Konda (কোন্ডা)',
-    'Matuail (মাতুয়াইল)', 'Nandipara (নন্দীপাড়া)', 'Nayerhat (নয়ারহাট)', 'Patira (পাতিরা)',
-    'Ruhitpur (রুহিতপুর)', 'Satarkul (সাতারকুল)', 'Shukundi (শুকুন্দি)', 'Singair (সিংগাইর)',
-    'Tetuljhora (তেঁতুলঝোড়া)', 'Toiyobpur (তৈয়বপুর)', 'Yearpur (ইয়ারপুর)',
+    '১ - আশুলিয়া', '২ - জামগড়া', '৩ - কাঠগড়া', '৪ - ইয়ারপুর', '৫ - তৈয়বপুর',
+    '৬ - বাইপাইল', '৭ - বিরুলিয়া', '৮ - ভাকুর্তা', '৯ - তেঁতুলঝোড়া', '১০ - সাতারকুল',
+    '১১ - বেরাইদ', '১২ - নন্দীপাড়া', '১৩ - জোয়ার সাহারা', '১৪ - ডুমনি', '১৫ - পাতিরা',
+    '১৬ - মাতুয়াইল', '১৭ - জিনজিরা', '১৮ - কোন্ডা', '১৯ - রুহিতপুর', '২০ - শুভাঢ্যা',
   ],
   Gazipur: [
-    'Bason (বাসন)', 'Bhadun (ভাদুন)', 'Bormi (বরমী)', 'Chandona (চান্দনা)',
-    'Dhirashram (ধীরাশ্রম)', 'Gacha (গাছা)', 'Kashimpur (কাশিমপুর)', 'Konabari (কোনাবাড়ী)',
-    'Mawna (মাওনা)', 'Mirzapur (মির্জাপুর)', 'Mouchak (মৌচাক)', 'Pubail (পূবাইল)',
-    'Rajabari (রাজাবাড়ী)', 'Safipur (সফিপুর)', 'Salna (সালনা)',
+    '১ - ধীরাশ্রম', '২ - বাসন', '৩ - সালনা', '৪ - ভাদুন', '৫ - পুবাইল',
+    '৬ - কাশিমপুর', '৭ - কোনাবাড়ী', '৮ - মাওনা', '৯ - বরমী', '১০ - মৌচাক', '১১ - সফিপুর', '১২ - রাজাবাড়ী',
   ],
   Narayanganj: [
-    'Bhulta (ভুলতা)', 'Enayetnagar (এনায়েতনগর)', 'Fatullah (ফতুল্লা)', 'Gopaldi (গোপালদী)',
-    'Kachpur (কাঁচপুর)', 'Kanchan (কাঞ্চন)', 'Kutubpur (কুতুবপুর)', 'Madanpur (মদনপুর)',
-    'Murapara (মুড়াপাড়া)', 'Pagla (পাগলা)', 'Rupsi (রূপসী)', 'Tarabo (তারাবো)',
+    '১ - ফতুল্লা', '২ - কুতুবপুর', '৩ - এনায়েতনগর', '৪ - পাগলা', '৫ - রূপসী',
+    '৬ - ভূলতা', '৭ - কাঞ্চন', '৮ - মুড়াপাড়া', '৯ - তারাবো', '১০ - কাঁচপুর', '১১ - মদনপুর',
   ],
   Narsingdi: [
-    'Char Sindur (চর সিন্ধুর)', 'Ghorashal (ঘোড়াশাল)', 'Jinardi (জিনারদী)', 'Madhabdi (মাধবদী)',
-    'Panchdona (পাঁচদোনা)', 'Shekherchar (শেখেরচর)',
+    '১ - চর সিন্ধুর', '২ - ঘোড়াশাল', '৩ - জিনারদী', '৪ - মাধবদী', '৫ - পাঁচদোনা', '৬ - শেখেরচর',
   ],
   Tangail: [
-    'Charabari (চড়াবাড়ী)', 'Elenga (এলেঙ্গা)', 'Gopalpur (গোপালপুর)', 'Karotia (করটিয়া)',
-    'Kagmari (কাগমারী)', 'Porabari (পোড়াবাড়ী)', 'Santosh (সন্তোষ)',
+    '১ - চড়াবাড়ী', '২ - এলেঙ্গা', '৩ - করটিয়া', '৪ - কাগমারী', '৫ - পোড়াবাড়ী', '৬ - সন্তোষ',
   ],
   Munshiganj: [
-    'Bhagyakul (ভাগ্যকুল)', 'Hashara (হাসাড়া)', 'Kuchiamora (কুচিয়ামোড়া)', 'Mawa (মাওয়া)',
-    'Mirkadim (মিরকাদিম)', 'Nimtala (নিমতলা)', 'Rikabibazar (রিকাবীবাজার)',
+    '১ - ভাগ্যকুল', '২ - হাসাড়া', '৩ - কুচিয়ামোড়া', '৪ - মাওয়া', '৫ - মিরকাদিম', '৬ - নিমতলা', '৭ - রিকাবীবাজার',
   ],
   Manikganj: [
-    'Aricha (আরিচা)', 'Baniajuri (বানিয়াজুড়ি)', 'Betila (বেতিলা)', 'Jhitka (ঝিটকা)', 'Paturia (পাটুরিয়া)',
+    '১ - আরিচা', '২ - বানিয়াজুড়ি', '৩ - বেতিলা', '৪ - ঝিটকা', '৫ - পাটুরিয়া',
   ],
   Chattogram: [
-    'Anderkilla (আন্দরকিল্লা)', 'Bakalia (বাকলিয়া)', 'Barabkunda (বাড়বকুণ্ড)', 'Bhatiari (ভাটিয়ারী)',
-    'Faujdarhat (ফৌজদারহাট)', 'Halishahar (হালিশহর)', 'Kalurghat (কালুরঘাট)', 'Kattali (কাট্টলী)',
-    'Kumira (কুমিরা)', 'Madunaghat (মদুনাঘাট)', 'Nasirabad (নাসিরাবাদ)', 'Patenga (পতেঙ্গা)', 'Sholashahar (ষোলশহর)',
+    '১ - আন্দরকিল্লা', '২ - বাকলিয়া', '৩ - বাড়বকুণ্ড', '৪ - ভাটিয়ারী', '৫ - ফৌজদারহাট',
+    '৬ - হালিশহর', '৭ - কালুরঘাট', '৮ - কাট্টলী', '৯ - কুমিরা', '১০ - মদুনাঘাট', '১১ - নাসিরাবাদ', '১২ - পতেঙ্গা',
   ],
   "Cox's Bazar": [
-    'Baharchhara (বাহারছড়া)', 'Dulhazara (ডুলাহাজারা)', 'Eidgaon (ঈদগাঁও)', 'Himchari (হিমছড়ি)',
-    'Inani (ইনানী)', 'Jhilongja (ঝিলংজা)', 'Kolatoli (কলাতলী)', 'Khurushkul (খুরুশকুল)',
+    '১ - বাহারছড়া', '২ - ডুলাহাজারা', '৩ - ঝিলংজা', '৪ - কলাতলী', '৫ - খুরুশকুল', '৬ - হিমছড়ি', '৭ - ইনানী',
   ],
   Cumilla: [
-    'Alikara (আলিকরা)', 'Bibirbazar (বিবিরবাজার)', 'Chandina (চান্দিনা)', 'Gouripur (গৌরীপুর)',
-    'Jangalia (জাঙ্গালিয়া)', 'Kandirpar (কান্দিরপাড়)', 'Kotbari (কোটবাড়ী)', 'Mainamati (ময়নামতি)', 'Padua (পদুয়া)',
+    '১ - আলিকরা', '২ - বিবিরবাজার', '৩ - গৌরীপুর', '৪ - জাঙ্গালিয়া', '৫ - কান্দিরপাড়', '৬ - কোটবাড়ী', '৭ - ময়নামতি', '৮ - পদুয়া',
   ],
   Rajshahi: [
-    'Alupatti (আলুপট্টি)', 'Binodpur (বিনোদপুর)', 'Kashiadanga (কাশিয়াডাঙ্গা)', 'Kazla (কাজলা)',
-    'Naohata (নওহাটা)', 'Padma (পদ্মা)', 'Sapura (সপুরা)', 'Talaimari (তালাইমারী)',
+    '১ - আলুপট্টি', '২ - বিনোদপুর', '৩ - কাশিয়াডাঙ্গা', '৪ - কাজলা', '৫ - নওহাটা', '৬ - সপুরা', '৭ - তালাইমারী',
   ],
   Bogura: [
-    'Banani (বনানী)', 'Chaklokman (চকলোকমান)', 'Gokul (গোকুল)', 'Mahasthangarh (মহাস্থানগড়)',
-    'Matidali (মাটিডালি)', 'Santahar (সান্তাহার)', 'Satmatha (সাতমাথা)',
+    '১ - চকলোকমান', '২ - গোকুল', '৩ - মহাস্থানগড়', '৪ - মাটিডালি', '৫ - সান্তাহার', '৬ - সাতমাথা',
   ],
   Khulna: [
-    'Arongghata (আড়ংঘাটা)', 'Boyra (বয়রা)', 'Chuknagar (চুকনগর)', 'Gallamari (গল্লামারী)',
-    'Labanchora (লবণচরা)', 'Nirala (নিরালা)', 'Rayer Mahal (রায়ের মহল)', 'Shiromoni (শিরোমণি)',
+    '১ - আড়ংঘাটা', '২ - বয়রা', '৩ - চুকনগর', '৪ - গল্লামারী', '৫ - লবণচরা', '৬ - রায়ের মহল', '৭ - শিরোমণি',
   ],
   Jashore: [
-    'Arabpur (আরবপুর)', 'Benapole (বেনাপোল)', 'Chanchra (চাঁচড়া)', 'Jhumjhumpur (ঝুমঝুমপুর)',
-    'Noapara (নওয়াপাড়া)', 'Rupdia (রূপদিয়া)',
+    '১ - আরবপুর', '২ - বেনাপোল', '৩ - চাঁচড়া', '৪ - ঝুমঝুমপুর', '৫ - নওয়াপাড়া', '৬ - রূপদিয়া',
   ],
   Sylhet: [
-    'Akhalia (আখালিয়া)', 'Amberkhana (আম্বরখানা)', 'Bateshwar (বটেশ্বর)', 'Kadamtali (কদমতলী)',
-    'Khadimnagar (খাদিমনগর)', 'Lamabazar (লামাবাজার)', 'Mendibagh (মেন্দিবাগ)', 'Shahporan (শাহপরান)',
-    'Shibganj (শিবগঞ্জ)', 'Tilagarh (টিলাগড়)', 'Tukerbazar (টুকেরবাজার)', 'Uposhohor (উপশহর)',
+    '১ - আখালিয়া', '২ - আম্বরখানা', '৩ - বটেশ্বর', '৪ - কদমতলী', '৫ - খাদিমনগর', '৬ - লামাবাজার', '৭ - মেন্দিবাগ', '৮ - শাহপরান', '৯ - টিলাগড়', '১০ - টুকেরবাজার',
   ],
   Barishal: [
-    'Charkaua (চরকাউয়া)', 'Kashipur (কাশীপুর)', 'Kawnia (কাউনিয়া)', 'Nothullabad (নথুল্লাবাদ)',
-    'Rupatali (রূপাতলী)', 'Sagardi (সাগরদী)',
+    '১ - চরকাউয়া', '২ - কাশীপুর', '৩ - কাউনিয়া', '৪ - নথুল্লাবাদ', '৫ - রূপাতলী', '৬ - সাগরদী',
   ],
   Rangpur: [
-    'Alamnagar (আলমনগর)', 'Dhap (ধাপ)', 'Jahaj Company (জাহাজ কোম্পানি)', 'Mahiganj (মাহিগঞ্জ)',
-    'Modern Mor (মডার্ন মোড়)', 'Tajhat (তাজহাট)',
+    '১ - আলমনগর', '২ - ধাপ', '৩ - মাহিগঞ্জ', '৪ - মডার্ন মোড়', '৫ - তাজহাট',
   ],
   Mymensingh: [
-    'Akua (আকুয়া)', 'Bhabakhali (ভাবখালী)', 'Char Ishwardia (চর ঈশ্বরদিয়া)', 'Kewatkhali (কেওয়াটখালী)',
-    'Maskanda (মাসকান্দা)', 'Shambhuganj (শম্ভুগঞ্জ)',
+    '১ - আকুয়া', '২ - ভাবখালী', '৩ - চর ঈশ্বরদিয়া', '৪ - কেওয়াটখালী', '৫ - মাসকান্দা', '৬ - শম্ভুগঞ্জ',
+  ],
+  Netrokona: [
+    '১ - ডেঙ্গা', '২ - ময়লাকান্দা', '৩ - নপাই', '৪ - সাতপাই', '৫ - টেঙ্গুয়া', '৬ - ধীতপুর', '৭ - চল্লিশা', '৮ - কাইলাটি',
   ],
 };
 
@@ -332,6 +331,14 @@ export function getMouzasForLocation(
   districtName?: string,
   upazilaName?: string,
 ): string[] {
+  if (upazilaName && upazilaName !== 'all') {
+    const upaExact = BANGLADESH_MOUZAS_BY_UPAZILA[upazilaName];
+    if (upaExact) return upaExact;
+    const upaKey = Object.keys(BANGLADESH_MOUZAS_BY_UPAZILA).find(
+      (k) => k.toLowerCase() === upazilaName.toLowerCase(),
+    );
+    if (upaKey) return BANGLADESH_MOUZAS_BY_UPAZILA[upaKey];
+  }
   if (districtName && districtName !== 'all') {
     const exact = BANGLADESH_MOUZAS_BY_DISTRICT[districtName];
     if (exact) return exact;
@@ -349,14 +356,13 @@ export function getMouzasForLocation(
     for (const dist of div.districts) {
       for (const m of BANGLADESH_MOUZAS_BY_DISTRICT[dist.name] || []) set.add(m);
     }
-    return Array.from(set).sort();
+    return Array.from(set);
   }
-  void upazilaName;
   const all = new Set<string>();
   for (const list of Object.values(BANGLADESH_MOUZAS_BY_DISTRICT)) {
     for (const m of list) all.add(m);
   }
-  return Array.from(all).sort();
+  return Array.from(all);
 }
 
 

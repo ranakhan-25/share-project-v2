@@ -250,7 +250,11 @@ export function FeaturesLandTools() {
       if (divisionFilter !== "all" && m.division.toLowerCase() !== divisionFilter.toLowerCase()) return false;
       if (districtFilter !== "all" && m.district.toLowerCase() !== districtFilter.toLowerCase()) return false;
       if (upazilaFilter !== "all" && m.upazila.toLowerCase() !== upazilaFilter.toLowerCase()) return false;
-      if (mouzaFilter !== "all" && m.mouzaName.toLowerCase() !== mouzaFilter.toLowerCase()) return false;
+      if (mouzaFilter !== "all") {
+        const cleanFilter = mouzaFilter.replace(/^[০-৯0-9]+\s*-\s*/, "").trim().toLowerCase();
+        const mName = m.mouzaName.toLowerCase();
+        if (!mName.includes(cleanFilter) && !cleanFilter.includes(mName)) return false;
+      }
       if (khatianFilter !== "all" && !m.khatianNo.toLowerCase().includes(khatianFilter.toLowerCase())) return false;
       if (fileTypeFilter !== "all" && m.fileType !== fileTypeFilter) return false;
       if (q) {
