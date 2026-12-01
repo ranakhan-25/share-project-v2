@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Bell,
   BellOff,
   BellRing,
@@ -31,6 +32,7 @@ import {
   getPublicTopOrganizations,
   toggleOrganizationBell,
   toggleOrganizationFollow,
+  toggleProjectFavoriteApi,
   type OrganizationChannelData,
   type TopOrganizationSummary,
 } from "@/lib/share-project-api";
@@ -46,6 +48,8 @@ export default function OrganizationChannelPage() {
   const [followBusy, setFollowBusy] = useState(false);
   const [activeTab, setActiveTab] = useState<"insight" | "projects">("insight");
   const [viewer, setViewer] = useState<{ id?: number; role?: string } | null>(null);
+  const [favoriteMap, setFavoriteMap] = useState<Record<string, boolean>>({});
+  const [favoriteBusyUuid, setFavoriteBusyUuid] = useState<string | null>(null);
 
   useEffect(() => {
     const user = getStoredUser() as any;
@@ -152,11 +156,55 @@ export default function OrganizationChannelPage() {
     }
   };
 
-  const handleShareProject = (uuid: string, title: string) => {
+  const handleShareProject = async (uuid: string, title: string) => {
     const url = `${window.location.origin}/projects/${uuid}`;
-    if (navigator.clipboard) {
-      void navigator.clipboard.writeText(url);
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch {
+        // User cancelled or share unsupported — fall through to clipboard copy
+      }
+    }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
       toast.success(t({ bn: `"${title}" লিংক কপি হয়েছে!`, en: `Copied link for "${title}"!` }));
+    } catch {
+      toast.error(t({ bn: "লিংক কপি করা যায়নি", en: "Could not copy link" }));
+    }
+  };
+
+  const handleToggleFavorite = async (uuid: string, title: string) => {
+    const user = getStoredUser();
+    if (!user) {
+      toast.error(t({ bn: "ফেভারিট / রেটিং করতে আগে লগইন করুন", en: "Please log in first to favorite" }));
+      router.push("/login");
+      return;
+    }
+    setFavoriteBusyUuid(uuid);
+    try {
+      const res = await toggleProjectFavoriteApi(uuid);
+      setFavoriteMap((prev) => ({ ...prev, [uuid]: res.favorited }));
+      toast.success(
+        res.favorited
+          ? t({ bn: `"${title}" ফেভারিটে যোগ হয়েছে!`, en: `Added "${title}" to favorites!` })
+          : t({ bn: `"${title}" ফেভারিট থেকে সরানো হয়েছে`, en: `Removed "${title}" from favorites` }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || t({ bn: "ফেভারিট আপডেট করা যায়নি", en: "Could not update favorite" }));
+    } finally {
+      setFavoriteBusyUuid(null);
     }
   };
 
@@ -370,7 +418,7 @@ export default function OrganizationChannelPage() {
       </div>
 
       {/* Tab Content */}
-      <div className="mx-auto max-w-6xl px-4 sm:px-12 pt-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8 pt-8">
         {activeTab === "insight" ? (
           <div className="space-y-6">
             {/* Colorized Key Metrics */}
@@ -502,95 +550,145 @@ export default function OrganizationChannelPage() {
             </div>
           </div>
         ) : (
-          /* Projects Tab — Horizontal Cards matching Screenshot 3 */
-          <div className="space-y-4">
+          /* Projects Tab — Colorized 4-Column Card Grid */
+          <div>
             {channel.projects.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-sm text-slate-500">
                 {t({ bn: "এই অর্গানাইজেশনের কোনো পাবলিশড প্রজেক্ট নেই।", en: "No published projects found for this organization." })}
               </div>
             ) : (
-              channel.projects.map((p: any) => {
-                const imgUrl = p.thumbnailUrl || getProjectDefaultImage(p.category?.name || "");
-                const availableShares = Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares || 0));
-                const deadlineText = p.closingDate || p.maturityDate || "Ongoing";
-                return (
-                  <div
-                    key={p.uuid}
-                    className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-emerald-300 hover:shadow-md"
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      {/* Left: Logo/Thumbnail + Title + Org */}
-                      <div className="flex items-start gap-4">
-                        <img
-                          src={imgUrl}
-                          alt={p.title}
-                          onError={(e) => {
-                            e.currentTarget.src = getProjectDefaultImage(p.category?.name || "");
-                          }}
-                          className="h-14 w-14 shrink-0 rounded-xl border border-slate-100 object-cover"
-                        />
-                        <div>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {channel.projects.map((p: any, idx: number) => {
+                  const projectTitle = p.title || p.name || p.projectName || "Project";
+                  const imgUrl = p.thumbnailUrl || getProjectDefaultImage(p.category?.name || "");
+                  const availableShares = Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares || 0));
+                  const deadlineText = p.closingDate || p.maturityDate || "Ongoing";
+                  const isFav = Boolean(favoriteMap[p.uuid] ?? p.isFavorited);
+                  const cardTints = [
+                    "from-emerald-50/70 via-white to-sky-50/50 border-emerald-200/80 hover:border-emerald-400",
+                    "from-sky-50/70 via-white to-indigo-50/50 border-sky-200/80 hover:border-sky-400",
+                    "from-indigo-50/70 via-white to-rose-50/40 border-indigo-200/80 hover:border-indigo-400",
+                    "from-teal-50/70 via-white to-amber-50/40 border-teal-200/80 hover:border-teal-400",
+                  ];
+                  return (
+                    <div
+                      key={p.uuid}
+                      className={`group flex flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-b shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${cardTints[idx % cardTints.length]}`}
+                    >
+                      {/* Top Cover Image + Category + Share/Favorite */}
+                      <div>
+                        <div className="relative h-40 w-full overflow-hidden bg-slate-100">
+                          <Link href={`/projects/${p.uuid}`} className="block h-full w-full">
+                            <img
+                              src={imgUrl}
+                              alt={projectTitle}
+                              onError={(e) => {
+                                e.currentTarget.src = getProjectDefaultImage(p.category?.name || "");
+                              }}
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          </Link>
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/45 via-transparent to-transparent" />
+
+                          {p.category?.name && (
+                            <span className="absolute left-3 top-3 rounded-full bg-indigo-600/95 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                              {p.category.name}
+                            </span>
+                          )}
+
+                          <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => void handleShareProject(p.uuid, projectTitle)}
+                              aria-label="Share project"
+                              title={t({ bn: "শেয়ার করুন", en: "Share project" })}
+                              className="grid h-8 w-8 place-items-center rounded-full bg-white/95 text-slate-700 shadow-xs transition hover:bg-sky-600 hover:text-white"
+                            >
+                              <Share2 className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={favoriteBusyUuid === p.uuid}
+                              onClick={() => void handleToggleFavorite(p.uuid, projectTitle)}
+                              aria-label="Favorite project"
+                              title={t({ bn: "ফেভারিট / স্টার করুন", en: "Favorite / Star project" })}
+                              className={`grid h-8 w-8 place-items-center rounded-full shadow-xs transition ${
+                                isFav
+                                  ? "bg-amber-400 text-white"
+                                  : "bg-white/95 text-slate-700 hover:bg-amber-400 hover:text-white"
+                              }`}
+                            >
+                              {favoriteBusyUuid === p.uuid ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Star className={`h-3.5 w-3.5 ${isFav ? "fill-current" : ""}`} />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Card Body */}
+                        <div className="p-4">
+                          <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                            <MapPin className="h-3 w-3 text-emerald-600" />
+                            <span className="truncate">{p.location || channel.officeAddress || "Bangladesh"}</span>
+                          </p>
+
                           <Link
                             href={`/projects/${p.uuid}`}
-                            className="text-base font-extrabold text-[#184b8c] hover:underline"
+                            className="mt-1 block line-clamp-2 text-sm font-extrabold text-slate-900 transition group-hover:text-emerald-700"
                           >
-                            {p.title}
+                            {projectTitle}
                           </Link>
-                          <p className="mt-0.5 text-xs font-semibold text-slate-600">
-                            {channel.organizationName}
-                          </p>
+
+                          {/* Colorized 3-Metric Strip */}
+                          <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
+                            <div className="rounded-xl bg-emerald-100/75 px-2 py-2">
+                              <p className="text-[9px] font-bold uppercase text-emerald-700">
+                                {t({ bn: "শেয়ার", en: "Price" })}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs font-extrabold text-emerald-950">
+                                {taka(Number(p.sharePrice || 0))}
+                              </p>
+                            </div>
+                            <div className="rounded-xl bg-sky-100/75 px-2 py-2">
+                              <p className="text-[9px] font-bold uppercase text-sky-700">
+                                {t({ bn: "রিটার্ন", en: "Return" })}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs font-extrabold text-sky-950">
+                                {num(Number(p.expectedReturnPct || 0))}%
+                              </p>
+                            </div>
+                            <div className="rounded-xl bg-indigo-100/75 px-2 py-2">
+                              <p className="text-[9px] font-bold uppercase text-indigo-700">
+                                {t({ bn: "বাকি", en: "Left" })}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs font-extrabold text-indigo-950">
+                                {num(availableShares)}
+                              </p>
+                            </div>
+                          </div>
                         </div>
                       </div>
 
-                      {/* Right: Location + Spec Pills */}
-                      <div className="flex flex-col sm:items-end gap-2">
-                        <p className="inline-flex items-center gap-1 text-xs font-bold text-slate-700">
-                          <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                          {p.location || channel.officeAddress || "Bangladesh"}
-                        </p>
-                        <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-slate-600">
-                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">
-                            <Layers className="h-3 w-3 text-emerald-600" />
-                            {taka(Number(p.sharePrice || 0))} / {t({ bn: "শেয়ার", en: "share" })}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">
-                            <TrendingUp className="h-3 w-3 text-sky-600" />
-                            {num(Number(p.expectedReturnPct || 0))}% {t({ bn: "রিটার্ন", en: "Return" })}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">
-                            {num(availableShares)} {t({ bn: "শেয়ার বাকি", en: "Shares Left" })}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Bottom Row: Deadline + Share/Star */}
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                        <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                        {t({ bn: "সময়সীমা:", en: "Deadline:" })} {String(deadlineText).slice(0, 10)}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleShareProject(p.uuid, p.title)}
-                          aria-label="Share project"
-                          className="grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
-                        >
-                          <Share2 className="h-3.5 w-3.5" />
-                        </button>
+                      {/* Footer: Deadline + View Details */}
+                      <div className="flex items-center justify-between border-t border-slate-200/70 bg-white/70 px-4 py-3">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                          <Calendar className="h-3 w-3 text-slate-400" />
+                          {String(deadlineText).slice(0, 10)}
+                        </span>
                         <Link
                           href={`/projects/${p.uuid}`}
-                          aria-label="View project"
-                          className="grid h-8 w-8 place-items-center rounded-full border border-slate-200 text-slate-500 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
+                          className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-3 py-1.5 text-[11px] font-bold text-white shadow-2xs transition hover:from-emerald-700 hover:to-teal-700"
                         >
-                          <Star className="h-3.5 w-3.5" />
+                          {t({ bn: "বিস্তারিত", en: "Details" })}
+                          <ArrowUpRight className="h-3 w-3" />
                         </Link>
                       </div>
                     </div>
-                  </div>
-                );
-              })
+                  );
+                })}
+              </div>
             )}
           </div>
         )}
