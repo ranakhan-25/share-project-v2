@@ -189,8 +189,8 @@ export function Hero() {
         </AnimatePresence>
       </div>
 
-      {/* Light readability overlay at bottom while keeping top background image clear */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-white/85 via-white/45 to-white/10" />
+      {/* Soft light readability overlay so headline and stats stay crisp on any slide */}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-white/80 via-white/60 to-white/40" />
 
       {/* Left & Right Slider Arrow Buttons */}
       <button
