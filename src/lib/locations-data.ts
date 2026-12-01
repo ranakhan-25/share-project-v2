@@ -1,4 +1,9 @@
 import { LocationDivision, LocationDistrict } from './share-project-api';
+import {
+  getDistrictByName,
+  getUpazilaByName,
+  getUpazilasByDistrict,
+} from 'bd-geo-location';
 
 export const BANGLADESH_DIVISIONS_DATA: LocationDivision[] = [
   {
@@ -215,12 +220,24 @@ export const BANGLADESH_UPAZILAS_BY_DISTRICT: Record<string, string[]> = {
 
 export function getUpazilasForLocation(divisionName?: string, districtName?: string): string[] {
   if (districtName && districtName !== 'all') {
-    const exact = BANGLADESH_UPAZILAS_BY_DISTRICT[districtName];
-    if (exact) return exact;
-    const foundKey = Object.keys(BANGLADESH_UPAZILAS_BY_DISTRICT).find(
-      (k) => k.toLowerCase() === districtName.toLowerCase(),
+    const set = new Set<string>(
+      BANGLADESH_UPAZILAS_BY_DISTRICT[districtName] ||
+        BANGLADESH_UPAZILAS_BY_DISTRICT[
+          Object.keys(BANGLADESH_UPAZILAS_BY_DISTRICT).find(
+            (k) => k.toLowerCase() === districtName.toLowerCase(),
+          ) || ''
+        ] ||
+        [],
     );
-    return foundKey ? BANGLADESH_UPAZILAS_BY_DISTRICT[foundKey] : [];
+    try {
+      const dist = getDistrictByName(districtName);
+      if (dist?.id) {
+        for (const u of getUpazilasByDistrict(dist.id) || []) {
+          if (u?.name) set.add(u.name);
+        }
+      }
+    } catch {}
+    return Array.from(set);
   }
   if (divisionName && divisionName !== 'all') {
     const div = BANGLADESH_DIVISIONS_DATA.find(
@@ -336,18 +353,47 @@ export const BANGLADESH_MOUZAS_BY_DISTRICT: Record<string, string[]> = {
   ],
 };
 
+const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+function toBnNum(n: number): string {
+  return String(n)
+    .split('')
+    .map((ch) => BN_DIGITS[Number(ch)] ?? ch)
+    .join('');
+}
+
 export function getMouzasForLocation(
   divisionName?: string,
   districtName?: string,
   upazilaName?: string,
 ): string[] {
   if (upazilaName && upazilaName !== 'all') {
-    const upaExact = BANGLADESH_MOUZAS_BY_UPAZILA[upazilaName];
-    if (upaExact) return upaExact;
-    const upaKey = Object.keys(BANGLADESH_MOUZAS_BY_UPAZILA).find(
-      (k) => k.toLowerCase() === upazilaName.toLowerCase(),
-    );
-    return upaKey ? BANGLADESH_MOUZAS_BY_UPAZILA[upaKey] : [];
+    const upaKey =
+      Object.keys(BANGLADESH_MOUZAS_BY_UPAZILA).find(
+        (k) => k.toLowerCase() === upazilaName.toLowerCase(),
+      ) || '';
+    const curated = upaKey ? [...BANGLADESH_MOUZAS_BY_UPAZILA[upaKey]] : [];
+    const seen = new Set(curated.map((c) => c.replace(/^[০-৯0-9]+\s*-\s*/, '').trim()));
+
+    try {
+      const cleanUpa = upazilaName.replace(/\s+Sadar$/i, '').trim();
+      const upaObj = getUpazilaByName(upazilaName) || getUpazilaByName(cleanUpa);
+      if (upaObj) {
+        const areas = [
+          ...(upaObj.unions || []),
+          ...(upaObj.pourosovas || []),
+        ];
+        let idx = curated.length + 1;
+        for (const area of areas) {
+          const label = String(area?.nameBn || area?.name || '').trim();
+          if (!label || seen.has(label)) continue;
+          seen.add(label);
+          curated.push(`${toBnNum(idx)} - ${label}`);
+          idx++;
+        }
+      }
+    } catch {}
+
+    return curated;
   }
   if (districtName && districtName !== 'all') {
     const exact = BANGLADESH_MOUZAS_BY_DISTRICT[districtName];

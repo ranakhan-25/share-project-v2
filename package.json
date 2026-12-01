@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "bd-geo-location": "^1.1.5",
     "clsx": "^2.1.1",
     "framer-motion": "^14.8.0",
     "lucide-react": "^1.64.0",
