@@ -8,7 +8,6 @@ import {
   Eye,
   FileText,
   ImageIcon,
-  Landmark,
   Loader2,
   Map,
   MapPin,
@@ -211,11 +210,7 @@ export function FeaturesLandTools() {
           {/* Header */}
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-                <Landmark className="h-3.5 w-3.5" />
-                {t({ bn: "UseFul Links ও ক্যালকুলেটর", en: "Useful Links & Land Tools" })}
-              </span>
-              <h2 className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
                 {t({
                   bn: "জমির মাপ ক্যালকুলেটর ও প্রয়োজনীয় লিংকসমূহ",
                   en: "Bangladesh Land Area Calculator & Useful Links",
@@ -392,11 +387,7 @@ export function FeaturesLandTools() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">
-                <Map className="h-3.5 w-3.5" />
-                {t({ bn: "বাংলাদেশ মৌজা ম্যাপ", en: "Bangladesh Mouza Maps" })}
-              </span>
-              <h2 className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
                 {t({
                   bn: "এলাকা ও খতিয়ান অনুযায়ী মৌজা ম্যাপ খুঁজুন",
                   en: "Search Mouza Maps & Khatian Records",

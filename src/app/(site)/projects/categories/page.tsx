@@ -52,7 +52,7 @@ export default function ProjectCategoriesPage() {
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200/70 bg-white p-6 shadow-xs">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-800">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-indigo-600 to-sky-600 px-3.5 py-1 text-[11px] font-bold text-white shadow-2xs">
               <Layers className="h-3.5 w-3.5" />
               {t({ bn: "বিজনেস ক্যাটাগরি", en: "Business Categories" })} ({num(categories.length)})
             </span>
