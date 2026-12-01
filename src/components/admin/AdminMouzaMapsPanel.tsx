@@ -15,7 +15,12 @@ import {
   X,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { BANGLADESH_DIVISIONS_DATA, getUpazilasForLocation } from "@/lib/locations-data";
+import {
+  BANGLADESH_DIVISIONS_DATA,
+  getMouzasForLocation,
+  getUpazilasForLocation,
+} from "@/lib/locations-data";
+import { PredictiveSelect } from "@/components/ui/PredictiveSelect";
 import {
   createAdminMouzaMap,
   deleteAdminMouzaMap,
@@ -278,63 +283,55 @@ export function AdminMouzaMapsPanel() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="text-xs font-bold text-slate-700">Division *</label>
-                <select
+                <PredictiveSelect
+                  className="mt-1"
                   value={form.division}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, division: e.target.value, district: "" }))
+                  onChange={(val) =>
+                    setForm((f) => ({ ...f, division: val, district: "", upazila: "" }))
                   }
-                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold"
-                >
-                  {BANGLADESH_DIVISIONS_DATA.map((d) => (
-                    <option key={d.id} value={d.name}>
-                      {d.name} ({d.bnName})
-                    </option>
-                  ))}
-                </select>
+                  options={BANGLADESH_DIVISIONS_DATA.map((d) => ({
+                    value: d.name,
+                    label: `${d.name} (${d.bnName})`,
+                  }))}
+                  placeholder="Select Division..."
+                />
               </div>
               <div>
                 <label className="text-xs font-bold text-slate-700">District *</label>
-                <select
-                  required
+                <PredictiveSelect
+                  className="mt-1"
                   value={form.district}
-                  onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))}
-                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold"
-                >
-                  <option value="">Select District...</option>
-                  {(
+                  onChange={(val) => setForm((f) => ({ ...f, district: val, upazila: "" }))}
+                  options={(
                     BANGLADESH_DIVISIONS_DATA.find((d) => d.name === form.division)?.districts ||
                     []
-                  ).map((dist) => (
-                    <option key={dist.id} value={dist.name}>
-                      {dist.name} ({dist.bnName})
-                    </option>
-                  ))}
-                </select>
+                  ).map((dist) => ({
+                    value: dist.name,
+                    label: `${dist.name} (${dist.bnName})`,
+                  }))}
+                  placeholder="Search District..."
+                />
               </div>
               <div>
                 <label className="text-xs font-bold text-slate-700">Upazila / Thana</label>
-                <select
+                <PredictiveSelect
+                  className="mt-1"
+                  allowCustom
                   value={form.upazila}
-                  onChange={(e) => setForm((f) => ({ ...f, upazila: e.target.value }))}
-                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-xs font-semibold"
-                >
-                  <option value="">Select Upazila / Thana...</option>
-                  {getUpazilasForLocation(form.division, form.district).map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setForm((f) => ({ ...f, upazila: val }))}
+                  options={getUpazilasForLocation(form.division, form.district)}
+                  placeholder="Search or type Upazila..."
+                />
               </div>
               <div>
                 <label className="text-xs font-bold text-slate-700">Mouza Name *</label>
-                <input
-                  type="text"
-                  required
+                <PredictiveSelect
+                  className="mt-1"
+                  allowCustom
                   value={form.mouzaName}
-                  onChange={(e) => setForm((f) => ({ ...f, mouzaName: e.target.value }))}
-                  placeholder="e.g. Badda / Ashulia"
-                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-xs"
+                  onChange={(val) => setForm((f) => ({ ...f, mouzaName: val }))}
+                  options={getMouzasForLocation(form.division, form.district, form.upazila)}
+                  placeholder="Search or type Mouza Name..."
                 />
               </div>
               <div>

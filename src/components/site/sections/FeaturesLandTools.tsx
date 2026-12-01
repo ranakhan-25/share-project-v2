@@ -23,6 +23,7 @@ import {
   getUpazilasForLocation,
 } from "@/lib/locations-data";
 import { getPublicMouzaMaps, type MouzaMapRecord } from "@/lib/share-project-api";
+import { PredictiveSelect } from "@/components/ui/PredictiveSelect";
 
 type LandUnit =
   | "decimal"
@@ -526,96 +527,74 @@ export function FeaturesLandTools() {
             )}
           </div>
 
-          {/* Cascading Dropdown Filters (Division -> District -> Upazila -> Mouza -> Khatian + File Type) */}
+          {/* Predictive Cascading Dropdown Filters (Division -> District -> Upazila -> Mouza -> Khatian + File Type) */}
           <div className="space-y-3 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/50 via-white to-emerald-50/50 p-4">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {/* Division Dropdown */}
-              <select
+              {/* Division Predictive Dropdown */}
+              <PredictiveSelect
                 value={divisionFilter}
-                onChange={(e) => {
-                  setDivisionFilter(e.target.value);
+                onChange={(val) => {
+                  setDivisionFilter(val || "all");
                   setDistrictFilter("all");
                   setUpazilaFilter("all");
                   setMouzaFilter("all");
                   setKhatianFilter("all");
                 }}
-                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
-              >
-                <option value="all">{t({ bn: "সব বিভাগ", en: "All Divisions" })}</option>
-                {BANGLADESH_DIVISIONS_DATA.map((d) => (
-                  <option key={d.id} value={d.name}>
-                    {d.name} ({d.bnName})
-                  </option>
-                ))}
-              </select>
+                options={BANGLADESH_DIVISIONS_DATA.map((d) => ({
+                  value: d.name,
+                  label: `${d.name} (${d.bnName})`,
+                }))}
+                allLabel={t({ bn: "সব বিভাগ", en: "All Divisions" })}
+                placeholder={t({ bn: "বিভাগ লিখুন...", en: "Search Division..." })}
+              />
 
-              {/* District Dropdown */}
-              <select
+              {/* District Predictive Dropdown */}
+              <PredictiveSelect
                 value={districtFilter}
-                onChange={(e) => {
-                  setDistrictFilter(e.target.value);
+                onChange={(val) => {
+                  setDistrictFilter(val || "all");
                   setUpazilaFilter("all");
                   setMouzaFilter("all");
                   setKhatianFilter("all");
                 }}
-                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
-              >
-                <option value="all">{t({ bn: "সব জেলা", en: "All Districts" })}</option>
-                {districtOptions.map((d) => (
-                  <option key={d.value} value={d.value}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
+                options={districtOptions}
+                allLabel={t({ bn: "সব জেলা", en: "All Districts" })}
+                placeholder={t({ bn: "জেলা লিখুন...", en: "Search District..." })}
+              />
 
-              {/* Upazila Dropdown */}
-              <select
+              {/* Upazila Predictive Dropdown */}
+              <PredictiveSelect
                 value={upazilaFilter}
-                onChange={(e) => {
-                  setUpazilaFilter(e.target.value);
+                onChange={(val) => {
+                  setUpazilaFilter(val || "all");
                   setMouzaFilter("all");
                   setKhatianFilter("all");
                 }}
-                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
-              >
-                <option value="all">{t({ bn: "সব উপজেলা / থানা", en: "All Upazilas" })}</option>
-                {upazilaOptions.map((u) => (
-                  <option key={u} value={u}>
-                    {u}
-                  </option>
-                ))}
-              </select>
+                options={upazilaOptions}
+                allLabel={t({ bn: "সব উপজেলা / থানা", en: "All Upazilas" })}
+                placeholder={t({ bn: "উপজেলা লিখুন...", en: "Search Upazila..." })}
+              />
 
-              {/* Mouza Name Dropdown */}
-              <select
+              {/* Mouza Name Predictive Dropdown */}
+              <PredictiveSelect
                 value={mouzaFilter}
-                onChange={(e) => {
-                  setMouzaFilter(e.target.value);
+                onChange={(val) => {
+                  setMouzaFilter(val || "all");
                   setKhatianFilter("all");
                 }}
-                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
-              >
-                <option value="all">{t({ bn: "সব মৌজা নাম", en: "All Mouza Names" })}</option>
-                {mouzaNameOptions.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
+                options={mouzaNameOptions}
+                allLabel={t({ bn: "সব মৌজা নাম", en: "All Mouza Names" })}
+                placeholder={t({ bn: "মৌজা নাম লিখুন...", en: "Search Mouza..." })}
+              />
 
-              {/* Khatian No. Dropdown */}
-              <select
+              {/* Khatian No. Predictive Dropdown */}
+              <PredictiveSelect
                 value={khatianFilter}
-                onChange={(e) => setKhatianFilter(e.target.value)}
-                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
-              >
-                <option value="all">{t({ bn: "সব খতিয়ান নং", en: "All Khatian No." })}</option>
-                {khatianOptions.map((k) => (
-                  <option key={k} value={k}>
-                    {k}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setKhatianFilter(val || "all")}
+                options={khatianOptions}
+                allLabel={t({ bn: "সব খতিয়ান নং", en: "All Khatian No." })}
+                placeholder={t({ bn: "খতিয়ান নং লিখুন...", en: "Search Khatian..." })}
+              />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
