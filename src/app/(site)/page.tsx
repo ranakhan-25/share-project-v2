@@ -4,6 +4,7 @@ import { ShareProjectFeatures } from "@/components/site/sections/FeaturesSection
 import { TopOrganizationsSection } from "@/components/site/sections/TopOrganizationsSection";
 import { PackagesSection } from "@/components/site/sections/PackagesSection";
 import { Hero, StatsStrip } from "@/components/site/sections/Hero";
+import { BusinessCategoriesSection } from "@/components/site/sections/BusinessCategoriesSection";
 import {
   BenefitsBento,
   FeaturedProjects,
@@ -18,6 +19,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <BusinessCategoriesSection />
       <FeaturedProjects />
       <TopOrganizationsSection />
       <PackagesSection />
