@@ -591,13 +591,13 @@ export function FeaturesLandTools() {
                 placeholder={t({ bn: "মৌজা নাম লিখুন...", en: "Search Mouza..." })}
               />
 
-              {/* Khatian No. Predictive Dropdown */}
+              {/* Khatian Type Predictive Dropdown */}
               <PredictiveSelect
                 value={khatianFilter}
                 onChange={(val) => setKhatianFilter(val || "all")}
                 options={khatianOptions}
-                allLabel={t({ bn: "সব খতিয়ান নং", en: "All Khatian No." })}
-                placeholder={t({ bn: "খতিয়ান নং লিখুন...", en: "Search Khatian..." })}
+                allLabel={t({ bn: "সব খতিয়ান টাইপ", en: "All Khatian Types" })}
+                placeholder={t({ bn: "খতিয়ান টাইপ লিখুন...", en: "Search Khatian Type..." })}
               />
             </div>
 
