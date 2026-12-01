@@ -144,21 +144,25 @@ export function Hero() {
       icon: Activity,
       label: t({ bn: "লাইভ প্রজেক্ট", en: "LIVE PROJECTS" }),
       value: stats.liveProjects,
+      href: "/projects",
     },
     {
       icon: Layers,
       label: t({ bn: "মোট শেয়ার", en: "TOTAL SHARES" }),
       value: stats.totalShares,
+      href: "/projects?sort=availability",
     },
     {
       icon: Building2,
       label: t({ bn: "অর্গানাইজেশন", en: "ORGANIZATIONS" }),
       value: stats.organizations,
+      href: "/organizations",
     },
     {
       icon: MousePointerClick,
       label: t({ bn: "ক্যাটাগরি", en: "CATEGORIES" }),
       value: stats.categories,
+      href: "/projects/categories",
     },
   ];
 
@@ -216,26 +220,30 @@ export function Hero() {
           {t({ bn: "সঠিক শেয়ার প্রজেক্ট খুঁজুন", en: "Find The Right Project" })}
         </h1>
 
-        {/* 4 Circular Stat Badges */}
-        <div className="mt-5 flex flex-wrap items-center gap-5 sm:gap-8">
-          {statItems.map((item) => (
-            <div key={item.label} className="flex items-center gap-3">
-              <div className="grid h-12 w-12 sm:h-14 sm:w-14 shrink-0 place-items-center rounded-full border-2 border-[#1e4d8c] bg-white/90 p-1 shadow-xs">
-                <div className="grid h-full w-full place-items-center rounded-full bg-[#1e4d8c] text-white">
-                  <item.icon className="h-5 w-5" />
+          {/* 4 Clickable Circular Stat Badges */}
+          <div className="mt-5 flex flex-wrap items-center gap-5 sm:gap-8">
+            {statItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="group flex items-center gap-3 rounded-xl p-1 -m-1 transition hover:bg-white/50"
+              >
+                <div className="grid h-12 w-12 sm:h-14 sm:w-14 shrink-0 place-items-center rounded-full border-2 border-[#1e4d8c] bg-white/90 p-1 shadow-xs transition group-hover:scale-105">
+                  <div className="grid h-full w-full place-items-center rounded-full bg-[#1e4d8c] text-white">
+                    <item.icon className="h-5 w-5" />
+                  </div>
                 </div>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wide text-[#1e4d8c]">
-                  {item.label}
-                </p>
-                <p className="text-lg sm:text-xl font-extrabold leading-tight text-[#1e4d8c]">
-                  {num(item.value)}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#1e4d8c] group-hover:underline">
+                    {item.label}
+                  </p>
+                  <p className="text-lg sm:text-xl font-extrabold leading-tight text-[#1e4d8c]">
+                    {num(item.value)}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
 
         {/* Navy Search & Filter Bar */}
         <form

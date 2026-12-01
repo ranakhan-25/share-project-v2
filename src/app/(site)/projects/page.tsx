@@ -23,7 +23,6 @@ import {
 import { useLang } from "@/lib/i18n";
 import { PageHero } from "@/components/site/sections/PageHero";
 import { ImageTintedCard } from "@/components/ui/ImageTintedCard";
-import { TopOrganizationsSection } from "@/components/site/sections/TopOrganizationsSection";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
 import { getPublicCategories } from "@/lib/share-project-api";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
@@ -69,9 +68,11 @@ export default function ProjectsPage() {
       const qParam = sp.get("q");
       const divParam = sp.get("division");
       const catParam = sp.get("category");
+      const sortParam = sp.get("sort");
       if (qParam) setQuery(qParam);
       else if (divParam) setQuery(divParam);
       if (catParam) setCategory(catParam);
+      if (sortParam) setSort(sortParam);
     }
     void getPublicCategories()
       .then((rows) => setCategoryMetaList(Array.isArray(rows) ? rows : []))
@@ -90,8 +91,12 @@ export default function ProjectsPage() {
       API_BASE = API_BASE.replace("localhost", hostname);
     }
 
+    const hasFilter = Boolean(query.trim()) || category !== "all";
+    const fetchPage = hasFilter ? 1 : currentPage;
+    const fetchLimit = hasFilter ? 100 : pageSize;
+
     // Instant SWR cache retrieval
-    const cached = projectsPageCache.get(currentPage);
+    const cached = !hasFilter ? projectsPageCache.get(currentPage) : undefined;
     if (cached) {
       setOwnerPublished(cached.rows);
       setTotalProjects(cached.total);
@@ -102,7 +107,7 @@ export default function ProjectsPage() {
     }
 
     fetch(
-      `${API_BASE}/realbizpro/api/v1/share-project/public/projects?page=${currentPage}&limit=${pageSize}`,
+      `${API_BASE}/realbizpro/api/v1/share-project/public/projects?page=${fetchPage}&limit=${fetchLimit}`,
     )
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: unknown) => {
@@ -190,7 +195,7 @@ export default function ProjectsPage() {
     return () => {
       active = false;
     };
-  }, [currentPage]);
+  }, [currentPage, query, category]);
 
   const publishedProjects: InvestorProject[] = useMemo(
     () =>
@@ -254,9 +259,9 @@ export default function ProjectsPage() {
   }, [category, query, sort, t, visibleProjects]);
 
   return (
-    <>
-      {/* ───────────────── HERO BANNER ───────────────── */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-br from-white via-slate-50/60 to-emerald-50/40 pt-28 pb-14 lg:pt-32 lg:pb-16 border-b border-slate-200/80">
+    <div className="flex flex-col">
+      {/* ───────────────── HERO BANNER (Below Projects on Mobile, Top on Desktop) ───────────────── */}
+      <section className="order-2 md:order-1 relative isolate overflow-hidden bg-gradient-to-br from-white via-slate-50/60 to-emerald-50/40 pt-12 pb-14 md:pt-28 lg:pt-32 lg:pb-16 border-b border-slate-200/80">
         <div className="bg-grid absolute inset-0 -z-10 opacity-[0.1]" />
         <div className="pointer-events-none absolute -top-24 -left-24 -z-10 h-96 w-96 rounded-full bg-emerald-400/10 blur-[120px]" />
         <div className="pointer-events-none absolute -bottom-24 right-0 -z-10 h-96 w-96 rounded-full bg-sky-400/10 blur-[120px]" />
@@ -382,7 +387,7 @@ export default function ProjectsPage() {
           </div>
         </div>
       </section>
-      <section className="bg-slate-50 pt-7 pb-16">
+      <section className="order-1 md:order-2 bg-slate-50 pt-24 md:pt-7 pb-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           {/* Header Title & Showing Count above Search */}
           <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
@@ -476,73 +481,8 @@ export default function ProjectsPage() {
             </div>
           </div>
 
-          {/* Business Category Cards */}
-          {(categoryMetaList.length > 0 || categories.length > 1) && (
-            <div className="mt-6 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5">
-              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                    {t({ bn: "ক্যাটাগরি", en: "Categories" })}
-                  </span>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    {t({ bn: "বিজনেস ক্যাটাগরি অনুযায়ী দেখুন", en: "Business Category Wise Projects" })}
-                  </h3>
-                </div>
-                <a
-                  href="#top-organizations"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                >
-                  <Building2 className="h-3.5 w-3.5 text-emerald-600" />
-                  {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
-                </a>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-                {(categoryMetaList.length > 0
-                  ? categoryMetaList
-                  : categories.slice(1).map((name) => ({
-                      id: 0,
-                      name,
-                      code: "",
-                      defaultImageUrl: null,
-                      coverImageUrl: null,
-                    }))
-                ).map((cat) => {
-                  const count = ownerPublished.filter((p) => p.category === cat.name).length;
-                  const cardImg = cat.defaultImageUrl || getProjectDefaultImage(cat.name);
-                  return (
-                    <Link
-                      key={cat.name}
-                      href={`/projects/category/${encodeURIComponent(cat.name)}`}
-                      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-sm"
-                    >
-                      <div className="relative h-24 w-full overflow-hidden bg-slate-100">
-                        <img
-                          src={cardImg}
-                          alt={cat.name}
-                          onError={(e) => {
-                            e.currentTarget.src = getProjectDefaultImage(cat.name);
-                          }}
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                        />
-                        <span className="absolute right-2 top-2 rounded-full bg-slate-900/75 px-2 py-0.5 text-[10px] font-bold text-white">
-                          {count}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between px-3.5 py-2.5">
-                        <p className="truncate text-xs font-bold text-slate-900 group-hover:text-emerald-700">
-                          {cat.name}
-                        </p>
-                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
           {/* All Projects Section Heading & Grid */}
-          <div className="mt-8 border-t border-slate-200 pt-7">
+          <div className="mt-6 border-t border-slate-200 pt-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex items-center rounded-full bg-sky-100/80 px-2.5 py-0.5 text-[11px] font-bold text-sky-800">
@@ -792,16 +732,12 @@ export default function ProjectsPage() {
         </div>
       </section>
 
-      <div id="top-organizations">
-        <TopOrganizationsSection />
-      </div>
-
       {/* Share Project Modal */}
       <ShareProjectModal
         open={!!sharingProject}
         onClose={() => setSharingProject(null)}
         project={sharingProject}
       />
-    </>
+    </div>
   );
 }
