@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ChangePasswordCard } from "@/components/dashboard/ChangePasswordCard";
+import { ImageTintedCard } from "@/components/ui/ImageTintedCard";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import {
@@ -1904,9 +1905,11 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
             /* Modern Grid Cards View */
             <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
               {filteredProjects.map((project) => (
-                <article
+                <ImageTintedCard
                   key={project.id}
-                  className="rounded-xl border border-slate-200/90 bg-white overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col"
+                  imageUrl={project.thumbnail || getProjectDefaultImage(project.category)}
+                  seed={project.id}
+                  className="rounded-xl border overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col"
                 >
                   <div className="relative h-44 bg-slate-100 overflow-hidden">
                     <Image
@@ -2017,7 +2020,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
                       </div>
                     </div>
                   </div>
-                </article>
+                </ImageTintedCard>
               ))}
             </div>
           )}

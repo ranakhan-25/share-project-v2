@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { PageHero } from "@/components/site/sections/PageHero";
+import { ImageTintedCard } from "@/components/ui/ImageTintedCard";
 import { TopOrganizationsSection } from "@/components/site/sections/TopOrganizationsSection";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
 import { getPublicCategories } from "@/lib/share-project-api";
@@ -625,9 +626,11 @@ export default function ProjectsPage() {
                   ? getProjectDefaultImage(project.category.en, idx)
                   : project.image;
                 return (
-                  <article
+                  <ImageTintedCard
                     key={project.id}
-                    className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                    imageUrl={resolvedImage}
+                    seed={project.id || idx}
+                    className="overflow-hidden rounded-[28px] border shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
                   >
                     <div className="relative h-52 bg-slate-100">
                       <Image
@@ -722,7 +725,7 @@ export default function ProjectsPage() {
                         </Link>
                       </div>
                     </div>
-                  </article>
+                  </ImageTintedCard>
                 );
               })}
             </div>

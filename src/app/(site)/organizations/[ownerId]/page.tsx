@@ -27,6 +27,7 @@ import toast from "react-hot-toast";
 import { useLang } from "@/lib/i18n";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
+import { ImageTintedCard } from "@/components/ui/ImageTintedCard";
 import {
   getPublicOrganizationChannel,
   getPublicTopOrganizations,
@@ -565,16 +566,12 @@ export default function OrganizationChannelPage() {
                   const availableShares = Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares || 0));
                   const deadlineText = p.closingDate || p.maturityDate || "Ongoing";
                   const isFav = Boolean(favoriteMap[p.uuid] ?? p.isFavorited);
-                  const cardTints = [
-                    "from-emerald-50/70 via-white to-sky-50/50 border-emerald-200/80 hover:border-emerald-400",
-                    "from-sky-50/70 via-white to-indigo-50/50 border-sky-200/80 hover:border-sky-400",
-                    "from-indigo-50/70 via-white to-rose-50/40 border-indigo-200/80 hover:border-indigo-400",
-                    "from-teal-50/70 via-white to-amber-50/40 border-teal-200/80 hover:border-teal-400",
-                  ];
                   return (
-                    <div
+                    <ImageTintedCard
                       key={p.uuid}
-                      className={`group flex flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-b shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${cardTints[idx % cardTints.length]}`}
+                      imageUrl={imgUrl}
+                      seed={p.uuid || idx}
+                      className="group flex flex-col justify-between overflow-hidden rounded-2xl border shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
                     >
                       {/* Top Cover Image + Category + Share/Favorite */}
                       <div>
@@ -686,7 +683,7 @@ export default function OrganizationChannelPage() {
                           <ArrowUpRight className="h-3 w-3" />
                         </Link>
                       </div>
-                    </div>
+                    </ImageTintedCard>
                   );
                 })}
               </div>

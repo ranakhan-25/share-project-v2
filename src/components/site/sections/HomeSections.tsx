@@ -23,6 +23,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useLang, type Bi } from "@/lib/i18n";
 import { Reveal } from "@/components/ui/Reveal";
+import { ImageTintedCard } from "@/components/ui/ImageTintedCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CountUp } from "@/components/ui/CountUp";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
@@ -295,7 +296,11 @@ export function FeaturedProjects() {
           {!loading &&
             projects.map((p, i) => (
               <Reveal key={p.id} delay={i * 0.12}>
-                <article className="group overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-slate-900/10">
+                <ImageTintedCard
+                  imageUrl={p.thumbnail || getProjectDefaultImage(p.category, i)}
+                  seed={p.id || i}
+                  className="group overflow-hidden rounded-[28px] border shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-slate-900/10"
+                >
 
                   {/* Project Thumbnail */}
                   <div className="relative h-52 overflow-hidden bg-slate-200">
@@ -398,7 +403,7 @@ export function FeaturedProjects() {
                       </Link>
                     </div>
                   </div>
-                </article>
+                </ImageTintedCard>
               </Reveal>
             ))}
 

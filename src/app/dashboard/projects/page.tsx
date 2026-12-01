@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { ImageTintedCard } from "@/components/ui/ImageTintedCard";
 import {
   ArrowRight,
   Building2,
@@ -593,8 +594,13 @@ export default function AllProjectsDashboardPage() {
                 key={p.uuid}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="group relative flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/5"
+                className="flex flex-col"
               >
+                <ImageTintedCard
+                  imageUrl={p.displayImage || FALLBACK_IMAGE}
+                  seed={p.uuid}
+                  className="group relative flex flex-1 flex-col overflow-hidden rounded-3xl border shadow-xs transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/5"
+                >
                 {/* Thumbnail Header */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
                   <Image
@@ -737,6 +743,7 @@ export default function AllProjectsDashboardPage() {
                     </Link>
                   </div>
                 </div>
+                </ImageTintedCard>
               </motion.div>
             );
           })}
