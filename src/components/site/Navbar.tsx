@@ -273,9 +273,9 @@ export function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="group relative hidden items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 px-5 py-2.5 text-sm font-semibold text-ink-950 shadow-lg shadow-emerald-500/25 transition-transform hover:scale-[1.03] active:scale-95 sm:inline-flex"
+              className="group relative inline-flex items-center gap-1.5 sm:gap-2 overflow-hidden rounded-full bg-gradient-to-r from-emerald-400 to-sky-400 px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-ink-950 shadow-lg shadow-emerald-500/25 transition-transform hover:scale-[1.03] active:scale-95"
             >
-              <LogIn className="h-4 w-4" />
+              <LogIn className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               {t({ bn: "লগইন", en: "Login" })}
               <span className="absolute inset-0 -translate-x-full bg-white/30 skew-x-12 transition-transform duration-700 group-hover:translate-x-full" />
             </Link>
