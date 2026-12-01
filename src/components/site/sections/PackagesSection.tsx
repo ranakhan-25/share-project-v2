@@ -314,7 +314,9 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
                           <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${theme.iconBg}`}>
                             <Check className="h-3 w-3" />
                           </span>
-                          <span className="font-semibold text-slate-800">{feat}</span>
+                          <span className="font-semibold text-slate-800">
+                            {typeof feat === "string" ? feat : t(feat)}
+                          </span>
                         </li>
                       ))}
                   </ul>

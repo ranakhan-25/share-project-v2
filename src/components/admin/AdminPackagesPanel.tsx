@@ -49,13 +49,14 @@ export function AdminPackagesPanel() {
     canCompare: true,
     canViewViewers: true,
     canViewComparers: true,
-    extraFeatures: [] as string[],
+    extraFeatures: [] as Array<string | { bn: string; en: string }>,
     paymentMethod: "manual_bkash" as "manual_bkash" | "gateway" | "free_trial",
     bkashGuideImageUrl: "",
     description: "",
     isActive: true,
   });
-  const [newFeatureInput, setNewFeatureInput] = useState("");
+  const [newFeatureBn, setNewFeatureBn] = useState("");
+  const [newFeatureEn, setNewFeatureEn] = useState("");
 
   const loadAll = async () => {
     setLoading(true);
@@ -76,7 +77,8 @@ export function AdminPackagesPanel() {
 
   const openCreate = () => {
     setEditingUuid(null);
-    setNewFeatureInput("");
+    setNewFeatureBn("");
+    setNewFeatureEn("");
     setForm({
       name: "",
       durationDays: 30,
@@ -96,7 +98,8 @@ export function AdminPackagesPanel() {
 
   const openEdit = (pkg: any) => {
     setEditingUuid(pkg.uuid);
-    setNewFeatureInput("");
+    setNewFeatureBn("");
+    setNewFeatureEn("");
     setForm({
       name: String(pkg.name || ""),
       durationDays: Number(pkg.durationDays || 30),
@@ -115,22 +118,47 @@ export function AdminPackagesPanel() {
   };
 
   const addCustomFeature = () => {
-    const val = newFeatureInput.trim();
-    if (!val) return;
+    const bn = newFeatureBn.trim();
+    const en = newFeatureEn.trim();
+    if (!bn && !en) return;
+    if (!bn || !en) {
+      toast.error(
+        t({
+          bn: "একটি ফিল্ড পূরণ করলে বাংলা ও ইংরেজি উভয় ফিল্ডই পূরণ করতে হবে!",
+          en: "Both Bangla and English feature fields are required!",
+        }),
+      );
+      return;
+    }
     setForm((prev) => ({
       ...prev,
-      extraFeatures: [...prev.extraFeatures, val],
+      extraFeatures: [...prev.extraFeatures, { bn, en }],
     }));
-    setNewFeatureInput("");
+    setNewFeatureBn("");
+    setNewFeatureEn("");
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return toast.error("Package name is required");
+    const pendingBn = newFeatureBn.trim();
+    const pendingEn = newFeatureEn.trim();
+    if ((pendingBn && !pendingEn) || (!pendingBn && pendingEn)) {
+      return toast.error(
+        t({
+          bn: "কাস্টম ফিচারের বাংলা ও ইংরেজি উভয় ফিল্ডই পূরণ করুন!",
+          en: "Please fill in both Bangla and English custom feature fields!",
+        }),
+      );
+    }
+    const payload =
+      pendingBn && pendingEn
+        ? { ...form, extraFeatures: [...form.extraFeatures, { bn: pendingBn, en: pendingEn }] }
+        : form;
     setSaving(true);
     try {
       if (editingUuid) {
-        await updateAdminPackage(editingUuid, form);
+        await updateAdminPackage(editingUuid, payload);
         toast.success("Package updated!");
       } else {
         await createAdminPackage(form);
@@ -353,12 +381,12 @@ export function AdminPackagesPanel() {
                       </li>
                     ))}
                     {Array.isArray(pkg.extraFeatures) &&
-                      pkg.extraFeatures.map((feat: string, idx: number) => (
+                      pkg.extraFeatures.map((feat: string | { bn: string; en: string }, idx: number) => (
                         <li key={idx} className="flex items-center gap-2 font-medium text-slate-700">
                           <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-indigo-100 text-indigo-700">
                             <Sparkles className="h-2.5 w-2.5" />
                           </span>
-                          <span>{feat}</span>
+                          <span>{typeof feat === "string" ? feat : t(feat)}</span>
                         </li>
                       ))}
                   </ul>
@@ -638,31 +666,49 @@ export function AdminPackagesPanel() {
               />
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
               <label className="text-xs font-bold text-slate-700 block">
-                {t({ bn: "আরো কাস্টম ফিচার যোগ করুন", en: "Add Extra Custom Features" })}
+                {t({
+                  bn: "আরো কাস্টম ফিচার যোগ করুন (বাংলা ও ইংরেজি উভয়ই দিন)",
+                  en: "Add Extra Custom Features (Both Bangla & English required)",
+                })}
               </label>
-              <div className="flex gap-2">
+              <div className="grid gap-2 sm:grid-cols-2">
                 <input
                   type="text"
-                  value={newFeatureInput}
-                  onChange={(e) => setNewFeatureInput(e.target.value)}
+                  value={newFeatureBn}
+                  onChange={(e) => setNewFeatureBn(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
                       addCustomFeature();
                     }
                   }}
-                  placeholder={t({ bn: "যেমন: ২৪/৭ প্রায়োরিটি সাপোর্ট...", en: "e.g. 24/7 Priority Support..." })}
-                  className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-emerald-500"
+                  placeholder={t({ bn: "বাংলায়: ২৪/৭ প্রায়োরিটি সাপোর্ট...", en: "Bangla: ২৪/৭ প্রায়োরিটি সাপোর্ট..." })}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-emerald-500"
                 />
+                <input
+                  type="text"
+                  value={newFeatureEn}
+                  onChange={(e) => setNewFeatureEn(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addCustomFeature();
+                    }
+                  }}
+                  placeholder={t({ bn: "ইংরেজিতে: 24/7 Priority Support...", en: "English: 24/7 Priority Support..." })}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={addCustomFeature}
-                  className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-600"
+                  className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-600"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  {t({ bn: "যোগ", en: "Add" })}
+                  {t({ bn: "যোগ করুন", en: "Add Feature" })}
                 </button>
               </div>
               {form.extraFeatures.length > 0 && (
@@ -673,7 +719,7 @@ export function AdminPackagesPanel() {
                       className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700"
                     >
                       <Check className="h-3 w-3 text-emerald-600" />
-                      {feat}
+                      {typeof feat === "string" ? feat : `${feat.bn} • ${feat.en}`}
                       <button
                         type="button"
                         onClick={() =>

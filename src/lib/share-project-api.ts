@@ -730,7 +730,7 @@ export type SharePackageRecord = {
   canCompare: boolean;
   canViewViewers: boolean;
   canViewComparers: boolean;
-  extraFeatures?: string[];
+  extraFeatures?: Array<string | { bn: string; en: string }>;
   paymentMethod: "manual_bkash" | "gateway" | "free_trial" | string;
   bkashGuideImageUrl?: string;
   description?: string;
