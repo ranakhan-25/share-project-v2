@@ -160,6 +160,39 @@ export function FeaturesLandTools() {
   const [fileTypeFilter, setFileTypeFilter] = useState<"all" | "image" | "pdf">("all");
   const [searchFilter, setSearchFilter] = useState("");
   const [previewMap, setPreviewMap] = useState<MouzaMapRecord | null>(null);
+  const [downloadingUuid, setDownloadingUuid] = useState<string | null>(null);
+
+  const handleDownloadMouza = async (m: MouzaMapRecord) => {
+    setDownloadingUuid(m.uuid);
+    try {
+      const res = await fetch(m.fileUrl);
+      if (!res.ok) throw new Error("Download failed");
+      const blob = await res.blob();
+      const mime = blob.type || (m.fileType === "pdf" ? "application/pdf" : "image/png");
+      const ext = mime.includes("pdf")
+        ? "pdf"
+        : mime.includes("jpeg") || mime.includes("jpg")
+          ? "jpg"
+          : mime.includes("webp")
+            ? "webp"
+            : "png";
+      const safeName = (m.mouzaName || m.title || "mouza-map")
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .trim();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `${safeName}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+    } catch {
+      window.open(m.fileUrl, "_blank", "noopener,noreferrer");
+    } finally {
+      setDownloadingUuid(null);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -722,16 +755,19 @@ export function FeaturesLandTools() {
                       <Eye className="h-3.5 w-3.5" />
                       {t({ bn: "দেখুন", en: "Preview" })}
                     </button>
-                    <a
-                      href={m.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      download
-                      className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:bg-slate-100"
+                    <button
+                      type="button"
+                      disabled={downloadingUuid === m.uuid}
+                      onClick={() => void handleDownloadMouza(m)}
+                      className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-50"
                       title={t({ bn: "ডাউনলোড", en: "Download" })}
                     >
-                      <Download className="h-4 w-4" />
-                    </a>
+                      {downloadingUuid === m.uuid ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Download className="h-4 w-4" />
+                      )}
+                    </button>
                   </div>
                 </div>
               ))}
@@ -756,15 +792,19 @@ export function FeaturesLandTools() {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <a
-                  href={previewMap.fileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                <button
+                  type="button"
+                  disabled={downloadingUuid === previewMap.uuid}
+                  onClick={() => void handleDownloadMouza(previewMap)}
+                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
-                  <Download className="h-3.5 w-3.5" />
-                  {t({ bn: "ওপেন / ডাউনলোড", en: "Open / Download" })}
-                </a>
+                  {downloadingUuid === previewMap.uuid ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                  {t({ bn: "ডাউনলোড", en: "Download" })}
+                </button>
                 <button
                   type="button"
                   onClick={() => setPreviewMap(null)}
