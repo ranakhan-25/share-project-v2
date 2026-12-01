@@ -180,8 +180,8 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
           </p>
 
           {activeSub && (
-            <div className={`${compact ? "" : "mt-4"} inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-4 py-1.5 text-xs font-bold text-emerald-800 shadow-xs`}>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <div className={`${compact ? "" : "mt-4"} inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white shadow-sm`}>
+              <CheckCircle2 className="h-4 w-4 text-white" />
               <span>
                 {t({ bn: "সক্রিয় প্যাকেজ:", en: "Active Plan:" })} {activeSub.packageName} ({num(activeSub.durationDays)}d)
               </span>
@@ -246,19 +246,19 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
                       {num(pkg.durationDays)} {t({ bn: "দিন", en: "Days" })}
                     </span>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white shadow-2xs ${
                         pkg.paymentMethod === "manual_bkash"
-                          ? "bg-pink-50 text-pink-700 border border-pink-200"
+                          ? "bg-pink-600"
                           : pkg.paymentMethod === "gateway"
-                            ? "bg-sky-50 text-sky-700 border border-sky-200"
-                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            ? "bg-sky-600"
+                            : "bg-emerald-600"
                       }`}
                     >
                       {pkg.paymentMethod === "manual_bkash"
-                        ? "Manual bKash"
+                        ? t({ bn: "ম্যানুয়াল বিকাশ", en: "Manual bKash" })
                         : pkg.paymentMethod === "gateway"
-                          ? "Payment Gateway"
-                          : "Free Trial"}
+                          ? t({ bn: "পেমেন্ট গেটওয়ে", en: "Payment Gateway" })
+                          : t({ bn: "ফ্রি ট্রায়াল", en: "Free Trial" })}
                     </span>
                   </div>
 
@@ -327,7 +327,7 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
                   onClick={() => handleOpenPurchase(pkg)}
                   className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-xs font-bold transition shadow-md ${
                     isCurrentActive
-                      ? "border-2 border-emerald-400 bg-emerald-100/80 text-emerald-900 shadow-none hover:bg-emerald-200/80"
+                      ? "bg-emerald-600 text-white hover:bg-emerald-700"
                       : theme.cta
                   }`}
                 >
