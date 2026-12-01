@@ -579,3 +579,32 @@ export async function confirmAdminPackageSubscription(uuid: string) {
     method: "POST",
   });
 }
+
+/* ==================== MOUZA MAPS MANAGEMENT ==================== */
+
+export async function getAdminMouzaMaps(q?: string) {
+  const res = await request("/share-project/admin/mouza-maps", {
+    params: q ? { q } : undefined,
+  });
+  return unwrap<any>(res);
+}
+
+export async function createAdminMouzaMap(body: Record<string, unknown>) {
+  return request("/share-project/admin/mouza-maps", {
+    method: "POST",
+    body,
+  });
+}
+
+export async function updateAdminMouzaMap(uuid: string, body: Record<string, unknown>) {
+  return request(`/share-project/admin/mouza-maps/${encodeURIComponent(uuid)}`, {
+    method: "PATCH",
+    body,
+  });
+}
+
+export async function deleteAdminMouzaMap(uuid: string) {
+  return request(`/share-project/admin/mouza-maps/${encodeURIComponent(uuid)}`, {
+    method: "DELETE",
+  });
+}

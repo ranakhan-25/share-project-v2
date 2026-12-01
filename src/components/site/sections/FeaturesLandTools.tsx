@@ -1,0 +1,661 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  Calculator,
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
+  ImageIcon,
+  Landmark,
+  Loader2,
+  Map,
+  MapPin,
+  RotateCcw,
+  Ruler,
+  Search,
+  X,
+} from "lucide-react";
+import { useLang } from "@/lib/i18n";
+import { getPublicMouzaMaps, type MouzaMapRecord } from "@/lib/share-project-api";
+
+type LandUnit =
+  | "decimal"
+  | "katha"
+  | "bigha"
+  | "acre"
+  | "hectare"
+  | "sqft"
+  | "sqm"
+  | "kani40"
+  | "gonda";
+
+// 1 unit -> square feet (Bangladesh standard: 1 Decimal = 435.6 sq.ft, 1 Katha = 720 sq.ft)
+const UNIT_TO_SQFT: Record<LandUnit, number> = {
+  decimal: 435.6,
+  katha: 720,
+  bigha: 14400,
+  acre: 43560,
+  hectare: 107639.104,
+  sqft: 1,
+  sqm: 10.7639104,
+  kani40: 40 * 435.6,
+  gonda: 2 * 435.6,
+};
+
+const LAND_UNITS: Array<{ key: LandUnit; bn: string; en: string }> = [
+  { key: "decimal", bn: "শতাংশ / শতক", en: "Decimal / Shotok" },
+  { key: "katha", bn: "কাঠা", en: "Katha" },
+  { key: "bigha", bn: "বিঘা", en: "Bigha" },
+  { key: "acre", bn: "একর", en: "Acre" },
+  { key: "hectare", bn: "হেক্টর", en: "Hectare" },
+  { key: "sqft", bn: "বর্গফুট", en: "Sq. Ft." },
+  { key: "sqm", bn: "বর্গমিটার", en: "Sq. Meter" },
+  { key: "kani40", bn: "কানি (৪০ শতক)", en: "Kani (40 Dec)" },
+  { key: "gonda", bn: "গন্ডা", en: "Gonda" },
+];
+
+const USEFUL_LAND_LINKS = [
+  {
+    title: { bn: "ডিজিটাল মৌজা ম্যাপ (DLRMS)", en: "Digital Mouza Map (DLRMS)" },
+    desc: {
+      bn: "ভূমি রেকর্ড ও জরিপ অধিদপ্তর থেকে অনলাইন মৌজা ম্যাপ ও খতিয়ান সেবা।",
+      en: "Official online Mouza map and Khatian portal by DLRMS Bangladesh.",
+    },
+    url: "https://dlrms.land.gov.bd/",
+    tag: "DLRMS",
+  },
+  {
+    title: { bn: "ই-পর্চা ও খতিয়ান আবেদন", en: "e-Porcha & Khatian Portal" },
+    desc: {
+      bn: "সিএস, এসএ, আরএস ও বিএস খতিয়ান অনুসন্ধান ও সার্টিফাইড কপি আবেদন।",
+      en: "Search CS, SA, RS, BS Khatian records and apply for certified copies.",
+    },
+    url: "https://eporcha.gov.bd/",
+    tag: "e-Porcha",
+  },
+  {
+    title: { bn: "ই-নামজারি (মিউটেশন)", en: "e-Mutation (Namjari)" },
+    desc: {
+      bn: "অনলাইনে জমির নামজারি আবেদন ও আবেদনের বর্তমান অবস্থা যাচাই।",
+      en: "Apply for land mutation online and track application status.",
+    },
+    url: "https://mutation.land.gov.bd/",
+    tag: "Mutation",
+  },
+  {
+    title: { bn: "ভূমি উন্নয়ন কর (LD Tax)", en: "Land Development Tax" },
+    desc: {
+      bn: "অনলাইনে জমির খাজনা বা ভূমি উন্নয়ন কর পরিশোধ ও দাখিলা সংগ্রহ।",
+      en: "Pay land development tax online and download digital Dakhila.",
+    },
+    url: "https://ldtax.gov.bd/",
+    tag: "LD Tax",
+  },
+  {
+    title: { bn: "বাংলাদেশ ভূমি মন্ত্রণালয়", en: "Ministry of Land Bangladesh" },
+    desc: {
+      bn: "ভূমি সংক্রান্ত আইন, নীতিমালা, প্রজ্ঞাপন ও নাগরিক সেবার অফিসিয়াল পোর্টাল।",
+      en: "Official portal for land laws, circulars, and citizen services.",
+    },
+    url: "https://minland.gov.bd/",
+    tag: "Gov Portal",
+  },
+  {
+    title: { bn: "স্মার্ট ভূমি সেবা (Land.gov.bd)", en: "Smart Land Services (Land.gov.bd)" },
+    desc: {
+      bn: "সকল ডিজিটাল ভূমি সেবা ও ভূমি পরিমাপ নির্দেশিকা এক ঠিকানায়।",
+      en: "Unified gateway for all digital land services in Bangladesh.",
+    },
+    url: "https://land.gov.bd/",
+    tag: "Land Portal",
+  },
+];
+
+const DIVISIONS = [
+  "Dhaka",
+  "Chattogram",
+  "Rajshahi",
+  "Khulna",
+  "Barishal",
+  "Sylhet",
+  "Rangpur",
+  "Mymensingh",
+];
+
+export function FeaturesLandTools() {
+  const { t, num } = useLang();
+
+  // Land Calculator state
+  const [calcTab, setCalcTab] = useState<"converter" | "dimension">("converter");
+  const [amountInput, setAmountInput] = useState<string>("1");
+  const [fromUnit, setFromUnit] = useState<LandUnit>("katha");
+  const [lengthFt, setLengthFt] = useState<string>("60");
+  const [widthFt, setWidthFt] = useState<string>("40");
+
+  const totalSqFt = useMemo(() => {
+    if (calcTab === "dimension") {
+      const l = Math.max(0, Number(lengthFt) || 0);
+      const w = Math.max(0, Number(widthFt) || 0);
+      return l * w;
+    }
+    const val = Math.max(0, Number(amountInput) || 0);
+    return val * UNIT_TO_SQFT[fromUnit];
+  }, [calcTab, amountInput, fromUnit, lengthFt, widthFt]);
+
+  // Mouza Maps state
+  const [mouzaMaps, setMouzaMaps] = useState<MouzaMapRecord[]>([]);
+  const [mouzaLoading, setMouzaLoading] = useState(true);
+  const [divisionFilter, setDivisionFilter] = useState("all");
+  const [districtFilter, setDistrictFilter] = useState("");
+  const [upazilaFilter, setUpazilaFilter] = useState("");
+  const [khatianFilter, setKhatianFilter] = useState("");
+  const [fileTypeFilter, setFileTypeFilter] = useState<"all" | "image" | "pdf">("all");
+  const [searchFilter, setSearchFilter] = useState("");
+  const [previewMap, setPreviewMap] = useState<MouzaMapRecord | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setMouzaLoading(true);
+    void getPublicMouzaMaps({
+      division: divisionFilter,
+      district: districtFilter,
+      upazila: upazilaFilter,
+      khatianNo: khatianFilter,
+      fileType: fileTypeFilter,
+      q: searchFilter,
+    })
+      .then((rows) => {
+        if (active) setMouzaMaps(rows);
+      })
+      .catch(() => {
+        if (active) setMouzaMaps([]);
+      })
+      .finally(() => {
+        if (active) setMouzaLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [divisionFilter, districtFilter, upazilaFilter, khatianFilter, fileTypeFilter, searchFilter]);
+
+  const resetMouzaFilters = () => {
+    setDivisionFilter("all");
+    setDistrictFilter("");
+    setUpazilaFilter("");
+    setKhatianFilter("");
+    setFileTypeFilter("all");
+    setSearchFilter("");
+  };
+
+  const hasMouzaFilter =
+    divisionFilter !== "all" ||
+    Boolean(districtFilter.trim()) ||
+    Boolean(upazilaFilter.trim()) ||
+    Boolean(khatianFilter.trim()) ||
+    fileTypeFilter !== "all" ||
+    Boolean(searchFilter.trim());
+
+  const formatConverted = (val: number) => {
+    if (!Number.isFinite(val) || val === 0) return "0";
+    if (val >= 1000) return val.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    return Number(val.toFixed(4)).toString();
+  };
+
+  return (
+    <div className="bg-slate-50/70">
+      {/* ══════════════ SECTION 1: USEFUL LINKS & LAND AREA CALCULATOR ══════════════ */}
+      <section id="useful-links" className="border-t border-slate-200/80 py-14">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-10">
+          {/* Header */}
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+                <Landmark className="h-3.5 w-3.5" />
+                {t({ bn: "UseFul Links ও ক্যালকুলেটর", en: "Useful Links & Land Tools" })}
+              </span>
+              <h2 className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                {t({
+                  bn: "জমির মাপ ক্যালকুলেটর ও প্রয়োজনীয় লিংকসমূহ",
+                  en: "Bangladesh Land Area Calculator & Useful Links",
+                })}
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                {t({
+                  bn: "শতাংশ, কাঠা, বিঘা, একর, কানি, গন্ডা ও বর্গফুট সহজে হিসাব করুন এবং সরকারি ভূমি সেবা পোর্টালে প্রবেশ করুন।",
+                  en: "Convert Decimal, Katha, Bigha, Acre, Kani, Gonda & Sq.Ft instantly and access official land portals.",
+                })}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Interactive Bangladesh Land Measurement Calculator */}
+            <div className="lg:col-span-7 overflow-hidden rounded-3xl border border-emerald-200/80 bg-white shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-4 text-white">
+                <div className="flex items-center gap-2.5">
+                  <Calculator className="h-5 w-5" />
+                  <h3 className="text-base font-extrabold">
+                    {t({ bn: "জমির মাপের ক্যালকুলেটর", en: "Land Measurement Calculator" })}
+                  </h3>
+                </div>
+                <div className="flex rounded-xl bg-white/15 p-1 text-xs font-bold">
+                  <button
+                    type="button"
+                    onClick={() => setCalcTab("converter")}
+                    className={`rounded-lg px-3 py-1.5 transition ${
+                      calcTab === "converter" ? "bg-white text-emerald-800 shadow-xs" : "text-white/90 hover:text-white"
+                    }`}
+                  >
+                    {t({ bn: "একক রূপান্তর", en: "Unit Converter" })}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCalcTab("dimension")}
+                    className={`rounded-lg px-3 py-1.5 transition ${
+                      calcTab === "dimension" ? "bg-white text-emerald-800 shadow-xs" : "text-white/90 hover:text-white"
+                    }`}
+                  >
+                    {t({ bn: "দৈর্ঘ্য × প্রস্থ", en: "Length × Width" })}
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-6 space-y-5">
+                {calcTab === "converter" ? (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600">
+                        {t({ bn: "পরিমাণ লিখুন", en: "Enter Value" })}
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={amountInput}
+                        onChange={(e) => setAmountInput(e.target.value)}
+                        className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-bold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600">
+                        {t({ bn: "একক নির্বাচন করুন", en: "Select Unit" })}
+                      </label>
+                      <select
+                        value={fromUnit}
+                        onChange={(e) => setFromUnit(e.target.value as LandUnit)}
+                        className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-bold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                      >
+                        {LAND_UNITS.map((u) => (
+                          <option key={u.key} value={u.key}>
+                            {t({ bn: u.bn, en: u.en })}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600">
+                        <Ruler className="mr-1 inline h-3.5 w-3.5 text-emerald-600" />
+                        {t({ bn: "দৈর্ঘ্য (ফুট)", en: "Length (Feet)" })}
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={lengthFt}
+                        onChange={(e) => setLengthFt(e.target.value)}
+                        className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-bold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-600">
+                        <Ruler className="mr-1 inline h-3.5 w-3.5 text-emerald-600" />
+                        {t({ bn: "প্রস্থ (ফুট)", en: "Width (Feet)" })}
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={widthFt}
+                        onChange={(e) => setWidthFt(e.target.value)}
+                        className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-bold text-slate-900 outline-none focus:border-emerald-500 focus:bg-white"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Converted Results Grid */}
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {LAND_UNITS.map((u) => {
+                    const converted = totalSqFt / UNIT_TO_SQFT[u.key];
+                    const isSource = calcTab === "converter" && fromUnit === u.key;
+                    return (
+                      <div
+                        key={u.key}
+                        className={`rounded-2xl border p-3 transition ${
+                          isSource
+                            ? "border-emerald-400 bg-emerald-50/80"
+                            : "border-slate-200/80 bg-slate-50/60"
+                        }`}
+                      >
+                        <p className="text-[11px] font-bold text-slate-500">{t({ bn: u.bn, en: u.en })}</p>
+                        <p className="mt-1 truncate text-base font-extrabold text-slate-900">
+                          {formatConverted(converted)}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Useful Land Links */}
+            <div className="lg:col-span-5 space-y-3">
+              <h3 className="text-base font-extrabold text-slate-900">
+                {t({ bn: "প্রয়োজনীয় সরকারি ভূমি সেবার লিংক", en: "Useful Land & Govt. Portals" })}
+              </h3>
+              <div className="grid gap-3">
+                {USEFUL_LAND_LINKS.map((item) => (
+                  <a
+                    key={item.url}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-start justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                          {item.tag}
+                        </span>
+                        <h4 className="text-sm font-extrabold text-slate-900 group-hover:text-emerald-700">
+                          {t(item.title)}
+                        </h4>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500">{t(item.desc)}</p>
+                    </div>
+                    <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-emerald-600" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════ SECTION 2: BANGLADESH MOUZA MAP & KHATIAN EXPLORER ══════════════ */}
+      <section id="mouza-maps" className="border-t border-slate-200/80 bg-white py-14">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-800">
+                <Map className="h-3.5 w-3.5" />
+                {t({ bn: "বাংলাদেশ মৌজা ম্যাপ", en: "Bangladesh Mouza Maps" })}
+              </span>
+              <h2 className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                {t({
+                  bn: "এলাকা ও খতিয়ান অনুযায়ী মৌজা ম্যাপ খুঁজুন",
+                  en: "Search Mouza Maps & Khatian Records",
+                })}
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                {t({
+                  bn: "বিভাগ, জেলা, উপজেলা, খতিয়ান নং এবং ফাইল টাইপ (ইমেজ বা PDF) দিয়ে ফিল্টার করে মৌজা ম্যাপ দেখুন ও ডাউনলোড করুন।",
+                  en: "Filter by division, district, upazila, Khatian no., and file type (Image or PDF) to view or download Mouza maps.",
+                })}
+              </p>
+            </div>
+
+            {hasMouzaFilter && (
+              <button
+                type="button"
+                onClick={resetMouzaFilters}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t({ bn: "ফিল্টার রিসেট", en: "Reset Filters" })}
+              </button>
+            )}
+          </div>
+
+          {/* Filter Bar */}
+          <div className="grid gap-3 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/50 via-white to-emerald-50/50 p-4 sm:grid-cols-2 lg:grid-cols-6">
+            <div className="relative lg:col-span-2">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-600" />
+              <input
+                type="text"
+                value={searchFilter}
+                onChange={(e) => setSearchFilter(e.target.value)}
+                placeholder={t({ bn: "মৌজা নাম, জে.এল নং বা কিওয়ার্ড...", en: "Mouza name, JL no, or keyword..." })}
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-medium outline-none focus:border-indigo-500"
+              />
+            </div>
+
+            <select
+              value={divisionFilter}
+              onChange={(e) => setDivisionFilter(e.target.value)}
+              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
+            >
+              <option value="all">{t({ bn: "সব বিভাগ", en: "All Divisions" })}</option>
+              {DIVISIONS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+
+            <input
+              type="text"
+              value={districtFilter}
+              onChange={(e) => setDistrictFilter(e.target.value)}
+              placeholder={t({ bn: "জেলা (যেমন: Dhaka)", en: "District..." })}
+              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium outline-none focus:border-indigo-500"
+            />
+
+            <input
+              type="text"
+              value={khatianFilter}
+              onChange={(e) => setKhatianFilter(e.target.value)}
+              placeholder={t({ bn: "খতিয়ান নং...", en: "Khatian No..." })}
+              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium outline-none focus:border-indigo-500"
+            />
+
+            <select
+              value={fileTypeFilter}
+              onChange={(e) => setFileTypeFilter(e.target.value as any)}
+              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-indigo-500"
+            >
+              <option value="all">{t({ bn: "সব ফাইল (Image + PDF)", en: "All Files (Image + PDF)" })}</option>
+              <option value="image">{t({ bn: "শুধু ইমেজ (Image)", en: "Images Only" })}</option>
+              <option value="pdf">{t({ bn: "শুধু পিডিএফ (PDF)", en: "PDF Only" })}</option>
+            </select>
+          </div>
+
+          {/* Upazila quick filter + count */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={upazilaFilter}
+                onChange={(e) => setUpazilaFilter(e.target.value)}
+                placeholder={t({ bn: "উপজেলা / থানা দিয়ে ফিল্টার...", en: "Filter by Upazila / Thana..." })}
+                className="h-9 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs outline-none focus:border-indigo-500 focus:bg-white"
+              />
+            </div>
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
+              {num(mouzaMaps.length)} {t({ bn: "টি মৌজা ম্যাপ পাওয়া গেছে", en: "Mouza Maps Found" })}
+            </span>
+          </div>
+
+          {/* Results Grid */}
+          {mouzaLoading ? (
+            <div className="flex justify-center py-12">
+              <Loader2 className="h-7 w-7 animate-spin text-indigo-600" />
+            </div>
+          ) : mouzaMaps.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-12 text-center">
+              <Map className="mx-auto h-10 w-10 text-slate-300" />
+              <p className="mt-3 text-sm font-bold text-slate-700">
+                {t({
+                  bn: "এই ফিল্টারে কোনো মৌজা ম্যাপ পাওয়া যায়নি",
+                  en: "No Mouza maps found matching your filters",
+                })}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {t({
+                  bn: "এডমিন ড্যাশবোর্ড থেকে মৌজা ম্যাপ (Image বা PDF) আপলোড করলে এখানে দেখা যাবে।",
+                  en: "Mouza maps uploaded from the Admin Dashboard (Image or PDF) will appear here.",
+                })}
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {mouzaMaps.map((m) => (
+                <div
+                  key={m.uuid}
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+                >
+                  <div>
+                    <div className="relative h-40 w-full overflow-hidden bg-slate-100">
+                      {m.fileType === "pdf" ? (
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-rose-50 to-amber-50 text-rose-700">
+                          <FileText className="h-12 w-12" />
+                          <span className="mt-2 rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                            PDF DOCUMENT
+                          </span>
+                        </div>
+                      ) : (
+                        <img
+                          src={m.fileUrl}
+                          alt={m.mouzaName}
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      )}
+                      <span
+                        className={`absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs ${
+                          m.fileType === "pdf" ? "bg-rose-600" : "bg-indigo-600"
+                        }`}
+                      >
+                        {m.fileType === "pdf" ? <FileText className="h-3 w-3" /> : <ImageIcon className="h-3 w-3" />}
+                        {m.fileType.toUpperCase()}
+                      </span>
+                    </div>
+
+                    <div className="p-4">
+                      <p className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        <span className="truncate">
+                          {[m.upazila, m.district, m.division].filter(Boolean).join(", ")}
+                        </span>
+                      </p>
+                      <h3 className="mt-1 text-sm font-extrabold text-slate-900 line-clamp-1">
+                        {m.title || m.mouzaName}
+                      </h3>
+                      <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-bold">
+                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-700">
+                          {t({ bn: "মৌজা:", en: "Mouza:" })} {m.mouzaName}
+                        </span>
+                        {m.jlNo && (
+                          <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-indigo-700">
+                            JL: {m.jlNo}
+                          </span>
+                        )}
+                        {m.khatianNo && (
+                          <span className="rounded-md bg-amber-50 px-2 py-0.5 text-amber-800">
+                            {t({ bn: "খতিয়ান:", en: "Khatian:" })} {m.khatianNo}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewMap(m)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      {t({ bn: "দেখুন", en: "Preview" })}
+                    </button>
+                    <a
+                      href={m.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                      className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 hover:bg-slate-100"
+                      title={t({ bn: "ডাউনলোড", en: "Download" })}
+                    >
+                      <Download className="h-4 w-4" />
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Preview Modal for Image or PDF */}
+      {previewMap && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs">
+          <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900">
+                  {previewMap.title || previewMap.mouzaName}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  {[previewMap.upazila, previewMap.district, previewMap.division].filter(Boolean).join(", ")}
+                  {previewMap.jlNo ? ` • JL: ${previewMap.jlNo}` : ""}
+                  {previewMap.khatianNo ? ` • Khatian: ${previewMap.khatianNo}` : ""}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={previewMap.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {t({ bn: "ওপেন / ডাউনলোড", en: "Open / Download" })}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewMap(null)}
+                  className="grid h-8 w-8 place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="max-h-[78vh] overflow-auto bg-slate-100 p-4">
+              {previewMap.fileType === "pdf" ? (
+                <iframe
+                  src={previewMap.fileUrl}
+                  title={previewMap.mouzaName}
+                  className="h-[70vh] w-full rounded-xl border border-slate-200 bg-white"
+                />
+              ) : (
+                <img
+                  src={previewMap.fileUrl}
+                  alt={previewMap.mouzaName}
+                  className="mx-auto max-h-[72vh] rounded-xl object-contain shadow-sm"
+                />
+              )}
+              {previewMap.notes && (
+                <p className="mt-3 rounded-xl bg-white p-3 text-xs text-slate-700">{previewMap.notes}</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

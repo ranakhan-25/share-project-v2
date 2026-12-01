@@ -60,7 +60,7 @@ export default function ProjectsPage() {
   const [categoryMetaList, setCategoryMetaList] = useState<
     Array<{ id: number; name: string; code: string; coverImageUrl?: string | null; defaultImageUrl?: string | null }>
   >([]);
-  const pageSize = 9;
+  const pageSize = 12;
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -497,9 +497,9 @@ export default function ProjectsPage() {
               </span>
             </div>
 
-            <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {loading && ownerPublished.length === 0 ? (
-              Array.from({ length: 6 }).map((_, idx) => (
+              Array.from({ length: 12 }).map((_, idx) => (
                 <div
                   key={`skeleton-${idx}`}
                   className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm animate-pulse"
@@ -570,14 +570,14 @@ export default function ProjectsPage() {
                     key={project.id}
                     imageUrl={resolvedImage}
                     seed={project.id || idx}
-                    className="overflow-hidden rounded-[28px] border shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+                    className="overflow-hidden rounded-lg border shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
                   >
-                    <div className="relative h-52 bg-slate-100">
+                    <div className="relative h-40 bg-slate-100">
                       <Image
                         src={resolvedImage}
                         alt={t(project.name)}
                         fill
-                        sizes="(max-width:768px) 100vw, (max-width:1024px) 50vw, 33vw"
+                        sizes="(max-width:768px) 100vw, (max-width:1024px) 50vw, 25vw"
                         className="object-cover"
                         onError={() =>
                           setFailedImages((prev) =>
@@ -585,7 +585,7 @@ export default function ProjectsPage() {
                           )
                         }
                       />
-                      <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-emerald-700">
+                      <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                         {t(project.category)}
                       </span>
                       <button
@@ -600,47 +600,47 @@ export default function ProjectsPage() {
                           });
                         }}
                         title={t({ bn: "প্রজেক্ট শেয়ার করুন", en: "Share project" })}
-                        className="absolute right-4 top-4 z-10 grid h-8.5 w-8.5 place-items-center rounded-full bg-white/90 backdrop-blur-md text-slate-700 hover:bg-white hover:text-emerald-600 shadow-sm transition cursor-pointer"
+                        className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/90 backdrop-blur-md text-slate-700 hover:bg-white hover:text-emerald-600 shadow-sm transition cursor-pointer"
                       >
-                        <Share2 className="h-4 w-4" />
+                        <Share2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <div className="p-6">
-                      <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                        <MapPin className="h-3.5 w-3.5" />
-                        {t(project.location)}
+                    <div className="p-4">
+                      <p className="flex items-center gap-1 text-[11px] text-slate-500 line-clamp-1">
+                        <MapPin className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{t(project.location)}</span>
                       </p>
-                      <h2 className="mt-2 text-xl font-bold text-slate-900">
+                      <h2 className="mt-1 text-base font-bold text-slate-900 line-clamp-1">
                         {t(project.name)}
                       </h2>
-                      <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 text-center">
+                      <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-lg bg-slate-50/90 p-2 text-center">
                         <div>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[10px] text-slate-400">
                             {t({ bn: "শেয়ার মূল্য", en: "Share price" })}
                           </p>
-                          <p className="mt-1 font-bold text-slate-900">
+                          <p className="mt-0.5 text-xs font-bold text-slate-900 truncate">
                             {taka(project.pricePerShare, true)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[10px] text-slate-400">
                             {t({ bn: "রিটার্ন", en: "Return" })}
                           </p>
-                          <p className="mt-1 font-bold text-emerald-600">
+                          <p className="mt-0.5 text-xs font-bold text-emerald-600">
                             {num(project.returnRate)}%
                           </p>
                         </div>
                         <div>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[10px] text-slate-400">
                             {t({ bn: "মেয়াদ", en: "Duration" })}
                           </p>
-                          <p className="mt-1 font-bold text-slate-900">
+                          <p className="mt-0.5 text-[11px] font-bold text-slate-900 whitespace-nowrap">
                             {t(project.duration).split(" - ")[0]}
                           </p>
                         </div>
                       </div>
-                      <div className="mt-5">
-                        <div className="flex justify-between text-xs">
+                      <div className="mt-3">
+                        <div className="flex justify-between text-[11px]">
                           <span className="text-slate-500">
                             {t({ bn: "বিক্রিত", en: "Sold" })}
                           </span>
@@ -648,20 +648,20 @@ export default function ProjectsPage() {
                             {percent}%
                           </span>
                         </div>
-                        <div className="mt-2 h-2 rounded-full bg-slate-100">
+                        <div className="mt-1.5 h-1.5 rounded-full bg-slate-100">
                           <div
                             className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-500"
                             style={{ width: `${percent}%` }}
                           />
                         </div>
                       </div>
-                      <div className="mt-5">
+                      <div className="mt-3.5">
                         <Link
                           href={`/projects/${project.id}`}
-                          className="flex w-full items-center justify-between rounded-2xl bg-ink-950 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
+                          className="flex w-full items-center justify-between rounded-lg bg-ink-950 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-600"
                         >
                           {t({ bn: "বিস্তারিত দেখুন", en: "View details" })}
-                          <ArrowRight className="h-4 w-4" />
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </div>
                     </div>

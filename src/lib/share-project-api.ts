@@ -847,4 +847,45 @@ export async function getOwnerProjectByUuid(uuid: string) {
   return unwrap<ShareApiProject & Record<string, any>>(res.data);
 }
 
+export interface MouzaMapRecord {
+  id: number;
+  uuid: string;
+  title: string;
+  division: string;
+  district: string;
+  upazila: string;
+  mouzaName: string;
+  jlNo: string;
+  khatianNo: string;
+  fileType: "image" | "pdf";
+  fileUrl: string;
+  notes: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export async function getPublicMouzaMaps(filters?: {
+  division?: string;
+  district?: string;
+  upazila?: string;
+  khatianNo?: string;
+  fileType?: string;
+  q?: string;
+}) {
+  const qs = new URLSearchParams();
+  if (filters?.division && filters.division !== "all") qs.set("division", filters.division);
+  if (filters?.district?.trim()) qs.set("district", filters.district.trim());
+  if (filters?.upazila?.trim()) qs.set("upazila", filters.upazila.trim());
+  if (filters?.khatianNo?.trim()) qs.set("khatianNo", filters.khatianNo.trim());
+  if (filters?.fileType && filters.fileType !== "all") qs.set("fileType", filters.fileType);
+  if (filters?.q?.trim()) qs.set("q", filters.q.trim());
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  const res = await api.get(`${ROOT}/public/mouza-maps${suffix}`);
+  const rows = unwrap<MouzaMapRecord[]>(res.data);
+  return (Array.isArray(rows) ? rows : []).map((r) => ({
+    ...r,
+    fileUrl: resolveBackendAssetUrl(r.fileUrl),
+  }));
+}
+
 

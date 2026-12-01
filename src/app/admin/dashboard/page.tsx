@@ -26,6 +26,7 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  Map as MapIcon,
   Menu,
   Plus,
   RefreshCw,
@@ -98,9 +99,10 @@ import { LogoMark } from "@/components/site/Logo";
 import { ProjectDetailContent } from "@/components/admin/ProjectDetailContent";
 import { AdminProjectImageSettings } from "@/components/admin/AdminProjectImageSettings";
 import { AdminPackagesPanel } from "@/components/admin/AdminPackagesPanel";
+import { AdminMouzaMapsPanel } from "@/components/admin/AdminMouzaMapsPanel";
 import { showAlert } from "@/lib/swal";
 
-type SidebarMenuKey = "dashboard" | "projects" | "investments" | "analytics" | "users" | "organizations" | "categories" | "packages" | "settings";
+type SidebarMenuKey = "dashboard" | "projects" | "investments" | "analytics" | "users" | "organizations" | "categories" | "packages" | "mouza-maps" | "settings";
 
 type ProjectFilterStatus =
   | "all"
@@ -1044,6 +1046,7 @@ export default function ShareProjectAdminDashboardPage() {
     { key: "organizations", label: t({ bn: "অর্গানাইজেশন", en: "Organizations" }), icon: Building2, count: organizationUsers.length },
     { key: "categories", label: t({ bn: "ক্যাটাগরি", en: "Category" }), icon: FolderClosed, count: categories.length },
     { key: "packages", label: t({ bn: "প্যাকেজ", en: "Packages" }), icon: Briefcase },
+    { key: "mouza-maps", label: t({ bn: "মৌজা ম্যাপ", en: "Mouza Maps" }), icon: MapIcon },
     { key: "settings", label: t({ bn: "সেটিংস", en: "Settings" }), icon: Settings },
   ];
 
@@ -2688,6 +2691,8 @@ export default function ShareProjectAdminDashboardPage() {
 
               {/* VIEW: SETTINGS */}
               {activeMenu === "packages" && <AdminPackagesPanel />}
+
+              {activeMenu === "mouza-maps" && <AdminMouzaMapsPanel />}
 
               {activeMenu === "settings" && <AdminProjectImageSettings />}
             </main>
