@@ -25,11 +25,21 @@ import {
   type StoredUser,
 } from "@/lib/admin-auth/adminAuthStorage";
 
-export const NAV_LINKS: { href: string; label: Bi }[] = [
-  { href: "/", label: { bn: "হোম", en: "Home" } },
+export const EXPLORE_LINKS: { href: string; label: Bi }[] = [
   { href: "/projects", label: { bn: "প্রজেক্ট", en: "Projects" } },
   { href: "/organizations", label: { bn: "অর্গানাইজেশন", en: "Organizations" } },
   { href: "/investments", label: { bn: "ইনভেস্টমেন্ট", en: "Investment" } },
+];
+
+export const NAV_LINKS: { href: string; label: Bi }[] = [
+  { href: "/", label: { bn: "হোম", en: "Home" } },
+  ...EXPLORE_LINKS,
+  { href: "/features", label: { bn: "ফিচার", en: "Features" } },
+  { href: "/about", label: { bn: "আমাদের সম্পর্কে", en: "About" } },
+  { href: "/contact", label: { bn: "যোগাযোগ", en: "Contact" } },
+];
+
+const DESKTOP_AFTER_EXPLORE: { href: string; label: Bi }[] = [
   { href: "/features", label: { bn: "ফিচার", en: "Features" } },
   { href: "/about", label: { bn: "আমাদের সম্পর্কে", en: "About" } },
   { href: "/contact", label: { bn: "যোগাযোগ", en: "Contact" } },
@@ -45,7 +55,9 @@ export function Navbar() {
   // Authentication State
   const [user, setUser] = useState<StoredUser | null>(null);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [exploreOpen, setExploreOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
+  const exploreRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -57,6 +69,7 @@ export function Navbar() {
   useEffect(() => {
     setOpen(false);
     setProfileDropdownOpen(false);
+    setExploreOpen(false);
 
     // Read stored authentication session
     const token = getStoredAccessToken();
@@ -75,11 +88,14 @@ export function Navbar() {
     }
   }, [pathname]);
 
-  // Click outside listener for profile dropdown
+  // Click outside listener for profile & explore dropdowns
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
         setProfileDropdownOpen(false);
+      }
+      if (exploreRef.current && !exploreRef.current.contains(e.target as Node)) {
+        setExploreOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -149,9 +165,96 @@ export function Navbar() {
 
         {/* desktop menu */}
         <ul className="relative hidden items-center gap-1 rounded-full bg-black/[0.04] p-1 ring-1 ring-black/8 md:flex">
-          {NAV_LINKS.map((l) => {
-            const active =
-              l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
+          {/* Home */}
+          <li>
+            <Link
+              href="/"
+              className={`relative block rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                pathname === "/" ? "text-white" : "text-ink-950/60 hover:text-ink-950"
+              }`}
+            >
+              {pathname === "/" && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 -z-0 rounded-full bg-ink-950"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                />
+              )}
+              <span className="relative z-10">{t({ bn: "হোম", en: "Home" })}</span>
+            </Link>
+          </li>
+
+          {/* Desktop-only Dropdown for Projects, Organizations, Investment */}
+          <li
+            ref={exploreRef}
+            className="relative"
+            onMouseEnter={() => setExploreOpen(true)}
+            onMouseLeave={() => setExploreOpen(false)}
+          >
+            {(() => {
+              const exploreActive = EXPLORE_LINKS.some((l) => pathname.startsWith(l.href));
+              return (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setExploreOpen((v) => !v)}
+                    className={`relative flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                      exploreActive ? "text-white" : "text-ink-950/60 hover:text-ink-950"
+                    }`}
+                  >
+                    {exploreActive && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        className="absolute inset-0 -z-0 rounded-full bg-ink-950"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                    <span className="relative z-10">{t({ bn: "প্রজেক্টস", en: "Projects" })}</span>
+                    <ChevronDown
+                      className={`relative z-10 h-3.5 w-3.5 transition-transform ${
+                        exploreOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  <AnimatePresence>
+                    {exploreOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.97 }}
+                        transition={{ duration: 0.16 }}
+                        className="absolute left-0 top-full z-50 mt-2 w-52 rounded-2xl border border-black/10 bg-white p-1.5 shadow-xl ring-1 ring-black/5"
+                      >
+                        {EXPLORE_LINKS.map((item) => {
+                          const itemActive = pathname.startsWith(item.href);
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={() => setExploreOpen(false)}
+                              className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                                itemActive
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "text-slate-700 hover:bg-slate-50 hover:text-slate-950"
+                              }`}
+                            >
+                              <span>{t(item.label)}</span>
+                              <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
+                            </Link>
+                          );
+                        })}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </>
+              );
+            })()}
+          </li>
+
+          {/* Remaining Desktop Links */}
+          {DESKTOP_AFTER_EXPLORE.map((l) => {
+            const active = pathname.startsWith(l.href);
             return (
               <li key={l.href}>
                 <Link
