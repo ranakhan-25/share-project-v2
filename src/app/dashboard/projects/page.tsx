@@ -1169,30 +1169,77 @@ export default function AllProjectsDashboardPage() {
                         )}
 
                         {/* Comparison Matrix Table */}
-                        <div className="mt-4 space-y-2.5 border-t border-slate-100 pt-3 text-xs flex-1">
+                        <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs flex-1">
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                            <span className="text-slate-400">{t({ bn: "শেয়ার মূল্য", en: "Share Price" })}</span>
+                            <span className="text-slate-400">{t({ bn: "জমির পরিমাণ (Land Size)", en: "Land Size" })}</span>
+                            <span className="font-semibold text-slate-800">{p.landSize || "—"}</span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "শেয়ার সংখ্যা (মোট / এভেইলেবল)", en: "Land Share Number" })}</span>
+                            <span className="font-semibold text-slate-800">
+                              {num(Number(p.totalShares || 0))}{" "}
+                              <span className="text-emerald-600">
+                                ({t({ bn: "এভেইলেবল", en: "Avail" })}:{" "}
+                                {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))})
+                              </span>
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "প্রতি শেয়ারের মূল্য", en: "Per Land Share Price" })}</span>
                             <span className="font-bold text-slate-900">{taka(Number(p.pricePerShare || 0))}</span>
                           </div>
 
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                            <span className="text-slate-400">{t({ bn: "শেয়ার প্রতি আয়তন", en: "Approx Size / Share" })}</span>
+                            <span className="text-slate-400">{t({ bn: "প্রস্তাবিত ফ্ল্যাট সংখ্যা", en: "Proposed No of Flat" })}</span>
                             <span className="font-semibold text-slate-800">
-                              {p.approxSizeSqFt ? `${num(Number(p.approxSizeSqFt))} sq ft` : "—"}
+                              {p.proposedFlats ? num(Number(p.proposedFlats)) : "—"}
                             </span>
                           </div>
 
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                            <span className="text-slate-400">{t({ bn: "প্রতি স্কয়ার ফিট ব্যয়", en: "Rate / Sq Ft" })}</span>
+                            <span className="text-slate-400">{t({ bn: "প্রতি ফ্লোরে অ্যাপার্টমেন্ট", en: "Apartments / Floor" })}</span>
                             <span className="font-semibold text-slate-800">
-                              {p.perSqFtRate ? taka(Number(p.perSqFtRate)) : "—"}
+                              {p.apartmentsPerFloor ? num(Number(p.apartmentsPerFloor)) : "—"}
                             </span>
                           </div>
 
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                            <span className="text-slate-400">{t({ bn: "শেয়ার প্রতি নির্মাণ ব্যয়", en: "Approx Cost / Share" })}</span>
+                            <span className="text-slate-400">{t({ bn: "ফ্ল্যাট সাইজ", en: "Flat Size" })}</span>
+                            <span className="font-semibold text-slate-800">
+                              {p.approxSizeSqFt ? `${num(Number(p.approxSizeSqFt))} SFT (+/-)` : "—"}
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "নির্মাণ ব্যয়", en: "Construction Cost" })}</span>
                             <span className="font-semibold text-slate-800">
                               {p.totalApproxCost ? taka(Number(p.totalApproxCost)) : "—"}
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "জমির মুখ (Land Facing)", en: "Land Facing" })}</span>
+                            <span className="font-semibold text-slate-800">{p.landFacing || "—"}</span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "কর্নার প্লট", en: "Corner Plot" })}</span>
+                            <span className={`font-bold ${p.cornerPlot === "Yes" ? "text-emerald-600" : "text-slate-700"}`}>
+                              {p.cornerPlot || "—"}
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-start gap-2 py-1 border-b border-slate-50">
+                            <span className="text-slate-400 shrink-0">{t({ bn: "আশেপাশের সুবিধা", en: "Near By Facilities" })}</span>
+                            <span className="font-semibold text-slate-800 text-right">{p.nearbyFacilities || "—"}</span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "হ্যান্ডওভার তারিখ", en: "Handover Date" })}</span>
+                            <span className="font-semibold text-slate-800">
+                              {p.handoverDate ? String(p.handoverDate).slice(0, 10) : p.endDate ? String(p.endDate).slice(0, 10) : "—"}
                             </span>
                           </div>
 
@@ -1201,17 +1248,6 @@ export default function AllProjectsDashboardPage() {
                             <span className="font-bold text-emerald-600 flex items-center gap-1">
                               <TrendingUp className="h-3 w-3" />
                               {num(Number(p.expectedAnnualReturn || 0))}%
-                            </span>
-                          </div>
-
-                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                            <span className="text-slate-400">{t({ bn: "মোট শেয়ার", en: "Total Shares" })}</span>
-                            <span className="font-semibold text-slate-800">
-                              {num(Number(p.totalShares || 0))}{" "}
-                              <span className="text-emerald-600">
-                                ({t({ bn: "এভেইলেবল", en: "Avail" })}:{" "}
-                                {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))})
-                              </span>
                             </span>
                           </div>
 

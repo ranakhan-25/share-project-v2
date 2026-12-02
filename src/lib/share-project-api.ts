@@ -26,6 +26,16 @@ export type ShareApiProject = {
   expectedAnnualReturn?: number | string;
   startDate?: string;
   endDate?: string;
+  approxSizeSqFt?: number | string | null;
+  perSqFtRate?: number | string | null;
+  totalApproxCost?: number | string | null;
+  landSize?: string | null;
+  proposedFlats?: number | null;
+  apartmentsPerFloor?: number | null;
+  landFacing?: string | null;
+  cornerPlot?: string | null;
+  nearbyFacilities?: string | null;
+  handoverDate?: string | null;
   status: string;
   rejectionReason?: string | null;
   categoryId: number;
