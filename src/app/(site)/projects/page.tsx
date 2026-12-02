@@ -445,8 +445,8 @@ export default function ProjectsPage() {
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-              <div className="relative min-w-[150px] sm:min-w-[180px]">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:shrink-0">
+              <div className="relative min-w-0 sm:min-w-[180px]">
                 <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <select
                   value={category}
@@ -463,7 +463,7 @@ export default function ProjectsPage() {
                 <ChevronRight className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rotate-90 text-slate-400" />
               </div>
 
-              <div className="relative min-w-[140px] sm:min-w-[170px]">
+              <div className="relative min-w-0 sm:min-w-[170px]">
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
