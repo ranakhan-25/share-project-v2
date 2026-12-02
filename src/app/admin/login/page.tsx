@@ -264,7 +264,7 @@ export default function SuperAdminLoginPage() {
 
         {/* RIGHT — form */}
         <div className="relative flex flex-col justify-center bg-white p-7 sm:p-12">
-          <div className="absolute right-6 top-6 sm:right-8 sm:top-8">
+          <div className="hidden md:block absolute right-6 top-6 sm:right-8 sm:top-8">
             <LangSwitch id="admin-login-lang" tone="light" />
           </div>
 
