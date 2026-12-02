@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Activity, Building2, ChevronDown, ChevronLeft, ChevronRight, Layers, MousePointerClick, Tag } from "lucide-react";
+import { Activity, Building2, ChevronDown, ChevronLeft, ChevronRight, Layers, MapPin, MousePointerClick, Search, Tag } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { CountUp } from "@/components/ui/CountUp";
 import {
@@ -215,95 +215,118 @@ export function Hero() {
       </button>
 
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
-        {/* Headline */}
-        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950">
-          {t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক শেয়ার প্রজেক্ট খুলুন", en: "Find The Right Project" })}
-        </h1>
+        <div className="rounded-3xl border border-white/70 bg-white/55 p-4 sm:p-7 backdrop-blur-xl shadow-2xl shadow-slate-900/10">
+          {/* Top Eyebrow + Headline */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1 text-[11px] font-bold tracking-wide text-emerald-800 shadow-2xs">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              {t({ bn: "লাইভ শেয়ার মার্কেটপ্লেস", en: "Live Share Marketplace" })}
+            </span>
+          </div>
 
-          {/* 4 Clickable Circular Stat Badges */}
-          <div className="mt-5 grid grid-cols-2 gap-3.5 sm:flex sm:flex-wrap sm:items-center sm:gap-8">
-            {statItems.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="group flex min-w-0 items-center gap-2.5 sm:gap-3 rounded-xl p-1 -m-1 transition hover:bg-white/50"
-              >
-                <div className="grid h-10 w-10 sm:h-14 sm:w-14 shrink-0 place-items-center rounded-full border-2 border-[#1e4d8c] bg-white/90 p-1 shadow-xs transition group-hover:scale-105">
-                  <div className="grid h-full w-full place-items-center rounded-full bg-[#1e4d8c] text-white">
+          <h1 className="mt-3 text-2xl sm:text-4xl lg:text-[42px] font-extrabold leading-tight tracking-tight text-slate-950">
+            {t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক শেয়ার প্রজেক্ট খুলুন", en: "Find The Right Project" })}
+          </h1>
+
+          {/* 4 Clickable Frosted-Glass Stat Cards (2x2 on mobile, 4-col on desktop) */}
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {statItems.map((item, idx) => {
+              const accents = [
+                { iconBg: "from-emerald-500 to-teal-600", border: "hover:border-emerald-300", num: "text-emerald-700" },
+                { iconBg: "from-indigo-500 to-blue-600", border: "hover:border-indigo-300", num: "text-indigo-700" },
+                { iconBg: "from-sky-500 to-cyan-600", border: "hover:border-sky-300", num: "text-sky-700" },
+                { iconBg: "from-amber-500 to-orange-500", border: "hover:border-amber-300", num: "text-amber-700" },
+              ];
+              const accent = accents[idx % accents.length];
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={`group flex min-w-0 items-center gap-3 rounded-2xl border border-white/85 bg-white/85 p-3 sm:p-3.5 shadow-sm backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-md ${accent.border}`}
+                >
+                  <div
+                    className={`grid h-10 w-10 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${accent.iconBg} text-white shadow-sm transition group-hover:scale-105`}
+                  >
                     <item.icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-[#1e4d8c] group-hover:underline">
-                    {item.label}
-                  </p>
-                  <p className="text-base sm:text-xl font-extrabold leading-tight text-[#1e4d8c]">
-                    {num(item.value)}
-                  </p>
-                </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 group-hover:text-slate-800">
+                      {item.label}
+                    </p>
+                    <p className={`text-lg sm:text-xl font-extrabold leading-tight ${accent.num}`}>
+                      {num(item.value)}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Elevated Gradient Search & Filter Dock */}
+          <form
+            onSubmit={handleSearch}
+            className="mt-5 w-full rounded-2xl border border-white/60 bg-gradient-to-r from-[#0f294a] via-[#164173] to-[#0f3b5c] p-2.5 sm:p-3.5 shadow-xl shadow-slate-900/20"
+          >
+            <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-[1.5fr_1fr_auto]">
+              {/* Keyword Search */}
+              <div className="relative flex items-center rounded-xl bg-white/95 px-3.5 shadow-inner ring-1 ring-slate-200/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-400">
+                <Tag className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-slate-400" />
+                <input
+                  type="text"
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                  placeholder={t({ bn: "প্রজেক্ট, লোকেশন বা কিওয়ার্ড লিখুন...", en: "Search by project, location or keyword..." })}
+                  className="h-12 sm:h-13 w-full bg-transparent px-2.5 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 outline-none"
+                />
+              </div>
+
+              {/* Category / Organization Type Dropdown */}
+              <div className="relative flex items-center rounded-xl bg-white/95 px-3.5 shadow-inner ring-1 ring-slate-200/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-400">
+                <Building2 className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-slate-400" />
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="h-12 sm:h-13 w-full appearance-none bg-transparent pl-2.5 pr-8 text-sm sm:text-base font-medium text-slate-700 outline-none"
+                >
+                  <option value="all">
+                    {t({ bn: "সব ক্যাটাগরি / অর্গানাইজেশন টাইপ", en: "All Categories / Org Type" })}
+                  </option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.name}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 sm:h-5 sm:w-5 text-slate-400" />
+              </div>
+
+              {/* Search Button */}
+              <button
+                type="submit"
+                className="inline-flex h-12 sm:h-13 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-7 sm:px-9 text-sm sm:text-base font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:from-emerald-300 hover:to-teal-300 active:scale-[0.98]"
+              >
+                <Search className="h-4 w-4 sm:h-5 sm:w-5" />
+                <span>{t({ bn: "খুঁজুন", en: "Search" })}</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Division / Location-Wise Glass Chips */}
+          <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2">
+            {DIVISIONS.map((div) => (
+              <Link
+                key={div}
+                href={`/projects?division=${encodeURIComponent(div)}`}
+                className="group inline-flex items-center gap-1.5 rounded-full border border-white/85 bg-white/80 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-2xs backdrop-blur-sm transition hover:border-emerald-500 hover:bg-emerald-600 hover:text-white"
+              >
+                <MapPin className="h-3 w-3 text-emerald-600 transition group-hover:text-white" />
+                <span>{div}</span>
+                <span className="rounded-full bg-slate-900/10 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-700 transition group-hover:bg-white/20 group-hover:text-white">
+                  {num(divisionCounts[div] || 0)}
+                </span>
               </Link>
             ))}
           </div>
-
-        {/* Navy Search & Filter Bar */}
-        <form
-          onSubmit={handleSearch}
-          className="mt-7 w-full rounded-2xl bg-[#184b8c] p-3.5 sm:p-5 shadow-xl shadow-slate-900/15"
-        >
-          <div className="grid gap-3 sm:gap-3.5 sm:grid-cols-[1.5fr_1fr_auto]">
-            {/* Keyword Search */}
-            <div className="relative flex items-center rounded-xl bg-white px-3.5">
-              <Tag className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-slate-500" />
-              <input
-                type="text"
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                placeholder={t({ bn: "প্রজেক্ট, লোকেশন বা কিওয়ার্ড লিখুন...", en: "Search by project, location or keyword..." })}
-                className="h-12 sm:h-14 w-full bg-transparent px-2.5 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 outline-none"
-              />
-            </div>
-
-            {/* Category / Organization Type Dropdown */}
-            <div className="relative flex items-center rounded-xl bg-white px-3.5">
-              <Building2 className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-slate-500" />
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="h-12 sm:h-14 w-full appearance-none bg-transparent pl-2.5 pr-8 text-sm sm:text-base font-medium text-slate-700 outline-none"
-              >
-                <option value="all">
-                  {t({ bn: "সব ক্যাটাগরি / অর্গানাইজেশন টাইপ", en: "All Categories / Org Type" })}
-                </option>
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.name}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 sm:h-5 sm:w-5 text-slate-500" />
-            </div>
-
-            {/* Search Button */}
-            <button
-              type="submit"
-              className="h-12 sm:h-14 rounded-xl bg-[#a8d8a8] px-8 sm:px-10 text-sm sm:text-base font-bold text-slate-900 transition hover:bg-[#94cc94] active:scale-[0.98]"
-            >
-              {t({ bn: "খুঁজুন", en: "Search" })}
-            </button>
-          </div>
-        </form>
-
-        {/* Division / Location-Wise Filter Pills */}
-        <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-2.5 sm:gap-3">
-          {DIVISIONS.map((div) => (
-            <Link
-              key={div}
-              href={`/projects?division=${encodeURIComponent(div)}`}
-              className="rounded-md bg-[#4d75a8]/90 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-[#184b8c]"
-            >
-              {div} ({num(divisionCounts[div] || 0)})
-            </Link>
-          ))}
         </div>
       </div>
     </section>
