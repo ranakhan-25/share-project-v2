@@ -73,7 +73,7 @@ export function ShareProjectFeatures() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="max-w-sm text-sm leading-relaxed text-ink-950/60 md:text-right"
+            className="max-w-sm text-sm leading-relaxed text-ink-950/60 md:text-left"
           >
             {t({
               bn: "Share Project-এর সাথে আপনি পাচ্ছেন সম্পূর্ণ স্বচ্ছ ও নিরাপদ বিনিয়োগ ব্যবস্থা—যা আপনার আর্থিক ভবিষ্যৎ গড়তে সাহায্য করবে।",

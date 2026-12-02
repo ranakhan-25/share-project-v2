@@ -8,7 +8,7 @@ export function SectionHeading({
   eyebrow,
   title,
   subtitle,
-  align = "center",
+  align = "left",
   dark = false,
   singleLine = false,
 }: {
