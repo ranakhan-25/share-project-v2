@@ -228,32 +228,60 @@ export function Hero() {
             {t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক শেয়ার প্রজেক্ট খুলুন", en: "Find The Right Project" })}
           </h1>
 
-          {/* 4 Clickable Frosted-Glass Stat Cards (2x2 on mobile, 4-col on desktop) */}
+          {/* 4 Clickable Unique Tinted Stat Cards (2x2 on mobile, 4-col on desktop) */}
           <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {statItems.map((item, idx) => {
               const accents = [
-                { iconBg: "from-emerald-500 to-teal-600", border: "hover:border-emerald-300", num: "text-emerald-700" },
-                { iconBg: "from-indigo-500 to-blue-600", border: "hover:border-indigo-300", num: "text-indigo-700" },
-                { iconBg: "from-sky-500 to-cyan-600", border: "hover:border-sky-300", num: "text-sky-700" },
-                { iconBg: "from-amber-500 to-orange-500", border: "hover:border-amber-300", num: "text-amber-700" },
+                {
+                  card: "border-emerald-200/90 bg-gradient-to-br from-emerald-50/95 via-white/90 to-teal-100/75 hover:border-emerald-400",
+                  glow: "bg-emerald-400",
+                  iconBg: "from-emerald-500 via-emerald-600 to-teal-600 shadow-emerald-500/35",
+                  label: "text-emerald-800/75",
+                  num: "text-emerald-900",
+                },
+                {
+                  card: "border-indigo-200/90 bg-gradient-to-br from-indigo-50/95 via-white/90 to-violet-100/75 hover:border-indigo-400",
+                  glow: "bg-indigo-400",
+                  iconBg: "from-indigo-500 via-indigo-600 to-violet-600 shadow-indigo-500/35",
+                  label: "text-indigo-800/75",
+                  num: "text-indigo-900",
+                },
+                {
+                  card: "border-sky-200/90 bg-gradient-to-br from-sky-50/95 via-white/90 to-cyan-100/75 hover:border-sky-400",
+                  glow: "bg-sky-400",
+                  iconBg: "from-sky-500 via-cyan-600 to-blue-600 shadow-sky-500/35",
+                  label: "text-sky-800/75",
+                  num: "text-sky-900",
+                },
+                {
+                  card: "border-amber-200/90 bg-gradient-to-br from-amber-50/95 via-white/90 to-orange-100/75 hover:border-amber-400",
+                  glow: "bg-amber-400",
+                  iconBg: "from-amber-500 via-orange-500 to-rose-500 shadow-amber-500/35",
+                  label: "text-amber-800/75",
+                  num: "text-amber-950",
+                },
               ];
               const accent = accents[idx % accents.length];
               return (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className={`group flex min-w-0 items-center gap-3 rounded-2xl border border-white/85 bg-white/85 p-3 sm:p-3.5 shadow-sm backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-md ${accent.border}`}
+                  className={`group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl border p-3 sm:p-3.5 shadow-sm backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${accent.card}`}
                 >
+                  <span
+                    className={`pointer-events-none absolute -right-4 -top-4 h-16 w-16 rounded-full ${accent.glow} opacity-20 blur-xl transition group-hover:opacity-35`}
+                  />
                   <div
-                    className={`grid h-10 w-10 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${accent.iconBg} text-white shadow-sm transition group-hover:scale-105`}
+                    className={`relative grid h-10 w-10 sm:h-12 sm:w-12 shrink-0 rotate-3 place-items-center rounded-2xl bg-gradient-to-br ${accent.iconBg} text-white shadow-lg ring-2 ring-white/90 transition duration-300 group-hover:rotate-0 group-hover:scale-105`}
                   >
-                    <item.icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                    <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/35" />
+                    <item.icon className="h-4 w-4 sm:h-5 sm:w-5 drop-shadow-xs" />
                   </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-slate-500 group-hover:text-slate-800">
+                  <div className="relative min-w-0">
+                    <p className={`truncate text-[10px] sm:text-[11px] font-bold uppercase tracking-wide ${accent.label}`}>
                       {item.label}
                     </p>
-                    <p className={`text-lg sm:text-xl font-extrabold leading-tight ${accent.num}`}>
+                    <p className={`text-lg sm:text-xl font-extrabold leading-tight tabular-nums ${accent.num}`}>
                       {num(item.value)}
                     </p>
                   </div>
