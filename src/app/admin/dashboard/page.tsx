@@ -747,7 +747,13 @@ export default function ShareProjectAdminDashboardPage() {
           },
         };
         if (userForm.password.length >= 8) updatePayload.password = userForm.password;
-        await updateShareUser(userModal.item.uuid, updatePayload);
+        const res: any = await updateShareUser(userModal.item.uuid, updatePayload);
+        const updatedUser = res?.data || res;
+        if (updatedUser?.uuid) {
+          setUsers((prev) =>
+            prev.map((item) => (item.uuid === updatedUser.uuid ? { ...item, ...updatedUser } : item)),
+          );
+        }
       } else {
         if (!userForm.email.trim()) return toast.error("Email is required");
         if (userForm.password.length < 8) return toast.error("Password must be at least 8 chars");
@@ -2319,14 +2325,18 @@ export default function ShareProjectAdminDashboardPage() {
                               className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs flex flex-col justify-between"
                             >
                               <div>
-                                <div
-                                  className="h-28 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-800 bg-cover bg-center"
-                                  style={
-                                    u.orgCoverUrl
-                                      ? { backgroundImage: `url(${resolveBackendAssetUrl(String(u.orgCoverUrl))})` }
-                                      : undefined
-                                  }
-                                />
+                                <div className="relative h-28 w-full overflow-hidden bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-800">
+                                  {Boolean(u.orgCoverUrl) && (
+                                    <img
+                                      src={resolveBackendAssetUrl(String(u.orgCoverUrl))}
+                                      alt={`${orgName} cover`}
+                                      onError={(e) => {
+                                        e.currentTarget.style.display = "none";
+                                      }}
+                                      className="h-full w-full object-cover"
+                                    />
+                                  )}
+                                </div>
                                 <div className="px-4 pb-4">
                                   <div className="relative z-10 -mt-8 mb-2.5 flex items-end justify-between">
                                     <img
