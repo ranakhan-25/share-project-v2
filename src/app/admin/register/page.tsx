@@ -50,8 +50,8 @@ const slides: { image: string; badge: Bi; title: Bi; description: Bi }[] = [
       en: "Unified identity with full enterprise security.",
     },
     description: {
-      bn: "শেয়ার প্রজেক্ট এডমিন অ্যাকাউন্ট তৈরি করলে তা রিয়েলবিজ প্রো কোর সিস্টেমের সাথে সিঙ্ক হয়।",
-      en: "Your Share Project Admin account seamlessly synchronizes with the Realbiz Pro ecosystem.",
+      bn: "শেয়ার প্রজেক্ট এডমিন অ্যাকাউন্ট তৈরি করলে তা মালিকানা কোর সিস্টেমের সাথে সিঙ্ক হয়।",
+      en: "Your Share Project Admin account seamlessly synchronizes with the Malikana ecosystem.",
     },
   },
 ];
