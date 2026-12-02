@@ -126,7 +126,7 @@ export default function ArchitectureServices() {
             <motion.div
               key={exp.title.en}
               variants={item}
-              className="text-center md:text-left"
+              className="text-left"
             >
               <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-950/50">
                 {t(exp.title)}

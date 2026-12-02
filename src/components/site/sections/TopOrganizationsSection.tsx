@@ -40,7 +40,8 @@ export function TopOrganizationsSection() {
           <div>
             
             <h2 className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              {t({ bn: "টপ অর্গানাইজেশনস (Top Organizations)", en: "Top Organizations" })}
+              {t({ bn: "টপ ", en: "Top " })}
+              <span className="text-emerald-600">{t({ bn: "অর্গানাইজেশনস", en: "Organizations" })}</span>
             </h2>
             <p className="mt-1 text-sm text-slate-500">
               {t({

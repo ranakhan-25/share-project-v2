@@ -50,8 +50,8 @@ const slides: { image: string; badge: Bi; title: Bi; description: Bi }[] = [
       en: "Unified identity with full enterprise security.",
     },
     description: {
-      bn: "শেয়ার প্রজেক্ট এডমিন অ্যাকাউন্ট তৈরি করলে তা রিয়েলবিজ প্রো কোর সিস্টেমের সাথে সিঙ্ক হয়।",
-      en: "Your Share Project Admin account seamlessly synchronizes with the Realbiz Pro ecosystem.",
+      bn: "শেয়ার প্রজেক্ট এডমিন অ্যাকাউন্ট তৈরি করলে তা মালিকানা কোর সিস্টেমের সাথে সিঙ্ক হয়।",
+      en: "Your Share Project Admin account seamlessly synchronizes with the Malikana ecosystem.",
     },
   },
 ];
@@ -278,7 +278,7 @@ export default function SuperAdminRegisterPage() {
 
         {/* RIGHT — form */}
         <div className="relative flex flex-col justify-center bg-white p-7 sm:p-10">
-          <div className="absolute right-6 top-6 sm:right-8 sm:top-8">
+          <div className="hidden md:block absolute right-6 top-6 sm:right-8 sm:top-8">
             <LangSwitch id="admin-reg-lang" tone="light" />
           </div>
 

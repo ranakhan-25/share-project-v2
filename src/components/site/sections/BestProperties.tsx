@@ -24,7 +24,7 @@ export function BestProperties() {
               {t({ bn: "সেরা", en: "Best" })}
             </span>
             {/* Italic Serif Font for "properties" */}
-            <span className="font-serif italic text-ink-950/60">
+            <span className="font-serif italic text-emerald-600">
               {t({ bn: "প্রপার্টিসমূহ", en: "properties" })}
             </span>
           </h2>

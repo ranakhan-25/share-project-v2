@@ -46,12 +46,12 @@ const slides: { image: string; badge: Bi; title: Bi; description: Bi }[] = [
       "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1400&q=90",
     badge: { bn: "নিরাপদ পরিচালনা", en: "Secure Operations" },
     title: {
-      bn: "রিয়েলবিজ প্রো অ্যাডমিন ইন্টিগ্রেশন।",
-      en: "Realbiz Pro Admin Integration.",
+      bn: "মালিকানার অ্যাডমিন ইন্টিগ্রেশন।",
+      en: "Malikana Admin Integration.",
     },
     description: {
       bn: "আপনার সিস্টেম অ্যাডমিনিস্ট্রেটর ক্রেডেনশিয়াল দিয়ে সরাসরি শেয়ার প্রজেক্টের গভর্ন্যান্সে প্রবেশ করুন।",
-      en: "Direct access into Share Project administrative controls using your primary Realbiz Pro credentials.",
+      en: "Direct access into Share Project administrative controls using your primary Malikana credentials.",
     },
   },
   {
@@ -257,14 +257,14 @@ export default function SuperAdminLoginPage() {
             </div>
             <div className="mt-6 flex items-center justify-between border-t border-white/15 pt-4 text-[10px] uppercase tracking-wider text-white/50">
               <span>{t({ bn: "এডমিন গেটওয়ে", en: "Admin Gateway" })}</span>
-              <span>{t({ bn: "রিয়েলবিজ প্রো", en: "Realbiz Pro" })}</span>
+              <span>{t({ bn: "মালিকানা", en: "Malikana" })}</span>
             </div>
           </div>
         </div>
 
         {/* RIGHT — form */}
         <div className="relative flex flex-col justify-center bg-white p-7 sm:p-12">
-          <div className="absolute right-6 top-6 sm:right-8 sm:top-8">
+          <div className="hidden md:block absolute right-6 top-6 sm:right-8 sm:top-8">
             <LangSwitch id="admin-login-lang" tone="light" />
           </div>
 
@@ -285,8 +285,8 @@ export default function SuperAdminLoginPage() {
               <div className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 {t({
-                  bn: "রিয়েলবিজ প্রো এডমিন",
-                  en: "Realbiz Pro Admin",
+                  bn: "মালিকানার এডমিন",
+                  en: "Malikana Admin",
                 })}
               </div>
               <h1 className="text-3xl font-bold tracking-tight text-slate-900">
@@ -294,8 +294,8 @@ export default function SuperAdminLoginPage() {
               </h1>
               <p className="text-sm text-slate-500">
                 {t({
-                  bn: "রিয়েলবিজ প্রো এডমিন ক্রেডেনশিয়াল দিয়ে সাইন ইন করুন।",
-                  en: "Sign in with your Realbiz Pro Admin credentials to access the console.",
+                  bn: "মালিকানার এডমিন ক্রেডেনশিয়াল দিয়ে সাইন ইন করুন।",
+                  en: "Sign in with your Malikana Admin credentials to access the console.",
                 })}
               </p>
             </motion.div>

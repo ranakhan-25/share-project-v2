@@ -61,19 +61,25 @@ export function ShareProjectFeatures() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="max-w-xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl"
+            className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl lg:whitespace-nowrap"
           >
-            {t({ 
-              bn: "শেয়ার বিনিয়োগে সফল হতে যা যা প্রয়োজন", 
-              en: "Everything You Need to Master Share Investing" 
+            {t({
+              bn: "শেয়ার বিনিয়োগে সফল হতে ",
+              en: "Everything You Need to ",
             })}
+            <span className="text-emerald-600">
+              {t({
+                bn: "যা যা প্রয়োজন",
+                en: "Master Share Investing",
+              })}
+            </span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="max-w-sm text-sm leading-relaxed text-ink-950/60 md:text-right"
+            className="max-w-sm text-sm leading-relaxed text-ink-950/60 md:text-left"
           >
             {t({
               bn: "Share Project-এর সাথে আপনি পাচ্ছেন সম্পূর্ণ স্বচ্ছ ও নিরাপদ বিনিয়োগ ব্যবস্থা—যা আপনার আর্থিক ভবিষ্যৎ গড়তে সাহায্য করবে।",

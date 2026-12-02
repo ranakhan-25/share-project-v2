@@ -35,12 +35,14 @@ export const NAV_LINKS: { href: string; label: Bi }[] = [
   { href: "/", label: { bn: "হোম", en: "Home" } },
   ...EXPLORE_LINKS,
   { href: "/features", label: { bn: "ফিচার", en: "Features" } },
+  { href: "/pricing", label: { bn: "প্রাইসিং", en: "Pricing" } },
   { href: "/about", label: { bn: "আমাদের সম্পর্কে", en: "About" } },
   { href: "/contact", label: { bn: "যোগাযোগ", en: "Contact" } },
 ];
 
 const DESKTOP_AFTER_EXPLORE: { href: string; label: Bi }[] = [
   { href: "/features", label: { bn: "ফিচার", en: "Features" } },
+  { href: "/pricing", label: { bn: "প্রাইসিং", en: "Pricing" } },
   { href: "/about", label: { bn: "আমাদের সম্পর্কে", en: "About" } },
   { href: "/contact", label: { bn: "যোগাযোগ", en: "Contact" } },
 ];
