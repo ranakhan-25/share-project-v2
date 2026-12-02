@@ -66,7 +66,10 @@ export function PartnerNetworkSection() {
             {t({ bn: "অংশীদারী নেটওয়ার্ক", en: "PARTNERSHIP NETWORK" })}
           </p>
           <h2 className="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-            {t({ bn: "আমাদের মূল্যবান পার্টনার নেটওয়ার্ক", en: "Our Valued Partner Network" })}
+            {t({ bn: "আমাদের মূল্যবান ", en: "Our Valued " })}
+            <span className="text-emerald-600">
+              {t({ bn: "পার্টনার নেটওয়ার্ক", en: "Partner Network" })}
+            </span>
           </h2>
           <p className="mt-2.5 text-sm sm:text-base font-semibold text-emerald-700">
             {t({
