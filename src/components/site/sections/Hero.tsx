@@ -262,14 +262,14 @@ export function Hero() {
             })}
           </div>
 
-          {/* Elevated Gradient Search & Filter Dock */}
+          {/* Search & Filter Bar */}
           <form
             onSubmit={handleSearch}
-            className="mt-5 w-full rounded-2xl border border-white/60 bg-gradient-to-r from-[#0f294a] via-[#164173] to-[#0f3b5c] p-2.5 sm:p-3.5 shadow-xl shadow-slate-900/20"
+            className="mt-5 w-full"
           >
             <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-[1.5fr_1fr_auto]">
               {/* Keyword Search */}
-              <div className="relative flex items-center rounded-xl bg-white/95 px-3.5 shadow-inner ring-1 ring-slate-200/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-400">
+              <div className="relative flex items-center rounded-xl border border-slate-200/90 bg-white px-3.5 shadow-sm focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400/30">
                 <Tag className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-slate-400" />
                 <input
                   type="text"
@@ -281,7 +281,7 @@ export function Hero() {
               </div>
 
               {/* Category / Organization Type Dropdown */}
-              <div className="relative flex items-center rounded-xl bg-white/95 px-3.5 shadow-inner ring-1 ring-slate-200/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-400">
+              <div className="relative flex items-center rounded-xl border border-slate-200/90 bg-white px-3.5 shadow-sm focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400/30">
                 <Building2 className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-slate-400" />
                 <select
                   value={selectedCategory}
