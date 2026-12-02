@@ -1092,7 +1092,7 @@ export default function AllProjectsDashboardPage() {
                     </h3>
                     <p className="text-[11px] text-slate-400">
                       {t({
-                        bn: `নির্বাচিত ${compareList.length}টি প্রজেক্টের বিস্তারিত তুলনা`,
+                        bn: `নির্বাচিত ${num(compareList.length)}টি প্রজেক্টের বিস্তারিত তুলনা`,
                         en: `Detailed comparison of ${compareList.length} selected projects`,
                       })}
                     </p>
