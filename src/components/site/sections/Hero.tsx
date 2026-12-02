@@ -212,7 +212,7 @@ export function Hero() {
       </button>
 
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
-        <div className="rounded-3xl border border-white/50 bg-white/20 p-4 sm:p-7 backdrop-blur-sm shadow-2xl shadow-slate-900/10">
+        <div className="rounded-3xl border border-blue-200/45 bg-blue-500/15 p-4 sm:p-7 backdrop-blur-[2px] shadow-2xl shadow-slate-900/10">
           {/* Top Eyebrow + Headline */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1 text-[11px] font-bold tracking-wide text-emerald-800 shadow-2xs">
@@ -221,7 +221,7 @@ export function Hero() {
             </span>
           </div>
 
-          <h1 className="mt-3 text-2xl sm:text-4xl lg:text-[42px] font-extrabold leading-tight tracking-tight text-slate-950">
+          <h1 className="mt-3 text-2xl sm:text-4xl lg:text-[42px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(15,23,42,0.65)]">
             {t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক শেয়ার প্রজেক্ট খুলুন", en: "Find The Right Project" })}
           </h1>
 
@@ -342,7 +342,7 @@ export function Hero() {
           </form>
 
           {/* Division / Location-Wise Glass Chips */}
-          <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2">
+          <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2">
             {DIVISIONS.map((div) => (
               <Link
                 key={div}
