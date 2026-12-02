@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getStoredAccessToken } from "@/lib/admin-auth/adminAuthStorage";
 import { LogoMark } from "@/components/site/Logo";
-import toast from "react-hot-toast";
+import { showAlert } from "@/lib/swal";
 
 export default function MyInvestmentsPage() {
   const router = useRouter();
@@ -12,8 +12,11 @@ export default function MyInvestmentsPage() {
   useEffect(() => {
     const token = getStoredAccessToken();
     if (!token) {
-      toast.error("মাই ইনভেস্টমেন্ট দেখার জন্য আগে লগইন করুন।");
-      router.replace("/login?redirect=/dashboard/my-investments");
+      void showAlert
+        .warning("লগইন প্রয়োজন", "মাই ইনভেস্টমেন্ট দেখার জন্য আগে লগইন করুন।")
+        .then(() => {
+          router.replace("/login?redirect=/dashboard/my-investments");
+        });
     } else {
       router.replace("/dashboard/my-investments");
     }

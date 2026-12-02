@@ -24,6 +24,7 @@ import {
   Users,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import { showAlert } from "@/lib/swal";
 import { useLang } from "@/lib/i18n";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
@@ -95,8 +96,13 @@ export default function OrganizationChannelPage() {
   const handleFollow = async () => {
     const user = getStoredUser();
     if (!user) {
-      toast.error(t({ bn: "ফলো করতে অনুগ্রহ করে আগে লগইন করুন", en: "Please log in first to follow" }));
-      router.push("/login");
+      const goLogin = await showAlert.confirm(
+        t({ bn: "লগইন প্রয়োজন", en: "Login Required" }),
+        t({ bn: "ফলো করতে অনুগ্রহ করে আগে লগইন করুন।", en: "Please log in first to follow." }),
+        t({ bn: "লগইন করুন", en: "Go to Login" }),
+        "#059669",
+      );
+      if (goLogin) router.push("/login");
       return;
     }
     setFollowBusy(true);
@@ -127,8 +133,13 @@ export default function OrganizationChannelPage() {
   const handleBell = async () => {
     const user = getStoredUser();
     if (!user) {
-      toast.error(t({ bn: "নোটিফিকেশন চালু করতে লগইন করুন", en: "Please log in first" }));
-      router.push("/login");
+      const goLogin = await showAlert.confirm(
+        t({ bn: "লগইন প্রয়োজন", en: "Login Required" }),
+        t({ bn: "নোটিফিকেশন চালু করতে অনুগ্রহ করে আগে লগইন করুন।", en: "Please log in first to enable notifications." }),
+        t({ bn: "লগইন করুন", en: "Go to Login" }),
+        "#059669",
+      );
+      if (goLogin) router.push("/login");
       return;
     }
     if (!channel) return;
@@ -190,8 +201,13 @@ export default function OrganizationChannelPage() {
   const handleToggleFavorite = async (uuid: string, title: string) => {
     const user = getStoredUser();
     if (!user) {
-      toast.error(t({ bn: "ফেভারিট / রেটিং করতে আগে লগইন করুন", en: "Please log in first to favorite" }));
-      router.push("/login");
+      const goLogin = await showAlert.confirm(
+        t({ bn: "লগইন প্রয়োজন", en: "Login Required" }),
+        t({ bn: "ফেভারিট / রেটিং করতে অনুগ্রহ করে আগে লগইন করুন।", en: "Please log in first to favorite." }),
+        t({ bn: "লগইন করুন", en: "Go to Login" }),
+        "#059669",
+      );
+      if (goLogin) router.push("/login");
       return;
     }
     setFavoriteBusyUuid(uuid);
