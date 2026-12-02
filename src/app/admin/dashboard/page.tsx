@@ -94,6 +94,8 @@ import {
   getStoredUser,
 } from "@/lib/admin-auth/adminAuthStorage";
 import { useLang } from "@/lib/i18n";
+import { resolveBackendAssetUrl } from "@/lib/share-project-api";
+import { compressImageFileToDataUrl } from "@/lib/project-defaults";
 import { Navbar } from "@/components/site/Navbar";
 import { LogoMark } from "@/components/site/Logo";
 import { ProjectDetailContent } from "@/components/admin/ProjectDetailContent";
@@ -725,8 +727,16 @@ export default function ShareProjectAdminDashboardPage() {
         } = {
           name: userForm.name.trim(),
           phone: userForm.phone.trim(),
-          orgLogoUrl: userForm.orgLogoUrl.trim(),
-          orgCoverUrl: userForm.orgCoverUrl.trim(),
+          ...(userForm.orgLogoUrl.trim() && !/\/public\/organizations\/\d+\/logo/.test(userForm.orgLogoUrl)
+            ? { orgLogoUrl: userForm.orgLogoUrl.trim() }
+            : !userForm.orgLogoUrl.trim()
+              ? { orgLogoUrl: "" }
+              : {}),
+          ...(userForm.orgCoverUrl.trim() && !/\/public\/organizations\/\d+\/cover/.test(userForm.orgCoverUrl)
+            ? { orgCoverUrl: userForm.orgCoverUrl.trim() }
+            : !userForm.orgCoverUrl.trim()
+              ? { orgCoverUrl: "" }
+              : {}),
           profile: {
             ...(userForm.companyName.trim() ? { companyName: userForm.companyName.trim() } : {}),
             ...(userForm.businessType.trim() ? { businessType: userForm.businessType.trim() } : {}),
@@ -2311,12 +2321,16 @@ export default function ShareProjectAdminDashboardPage() {
                               <div>
                                 <div
                                   className="h-28 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-800 bg-cover bg-center"
-                                  style={u.orgCoverUrl ? { backgroundImage: `url(${String(u.orgCoverUrl)})` } : undefined}
+                                  style={
+                                    u.orgCoverUrl
+                                      ? { backgroundImage: `url(${resolveBackendAssetUrl(String(u.orgCoverUrl))})` }
+                                      : undefined
+                                  }
                                 />
                                 <div className="px-4 pb-4">
                                   <div className="relative z-10 -mt-8 mb-2.5 flex items-end justify-between">
                                     <img
-                                      src={String(u.orgLogoUrl || "/image/logo.jpeg")}
+                                      src={resolveBackendAssetUrl(String(u.orgLogoUrl || "")) || "/image/logo.jpeg"}
                                       alt={orgName}
                                       onError={(e) => {
                                         e.currentTarget.src = "/image/logo.jpeg";
@@ -3200,19 +3214,21 @@ export default function ShareProjectAdminDashboardPage() {
                       <input
                         type="file"
                         accept="image/*"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           const file = e.target.files?.[0];
                           if (!file) return;
-                          const reader = new FileReader();
-                          reader.onload = () =>
-                            setUserForm((prev) => ({ ...prev, orgCoverUrl: String(reader.result || "") }));
-                          reader.readAsDataURL(file);
+                          try {
+                            const dataUrl = await compressImageFileToDataUrl(file);
+                            setUserForm((prev) => ({ ...prev, orgCoverUrl: dataUrl }));
+                          } catch {
+                            toast.error("Could not process cover image");
+                          }
                         }}
                         className="mt-1.5 block w-full text-[11px] text-slate-500 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-2.5 file:py-1 file:text-[11px] file:font-semibold file:text-emerald-700 hover:file:bg-emerald-200"
                       />
                       {userForm.orgCoverUrl && (
                         <img
-                          src={userForm.orgCoverUrl}
+                          src={resolveBackendAssetUrl(userForm.orgCoverUrl)}
                           alt="Cover preview"
                           className="mt-2 h-16 w-full rounded-lg border border-slate-200 object-cover"
                         />
@@ -3232,19 +3248,21 @@ export default function ShareProjectAdminDashboardPage() {
                       <input
                         type="file"
                         accept="image/*"
-                        onChange={(e) => {
+                        onChange={async (e) => {
                           const file = e.target.files?.[0];
                           if (!file) return;
-                          const reader = new FileReader();
-                          reader.onload = () =>
-                            setUserForm((prev) => ({ ...prev, orgLogoUrl: String(reader.result || "") }));
-                          reader.readAsDataURL(file);
+                          try {
+                            const dataUrl = await compressImageFileToDataUrl(file);
+                            setUserForm((prev) => ({ ...prev, orgLogoUrl: dataUrl }));
+                          } catch {
+                            toast.error("Could not process logo image");
+                          }
                         }}
                         className="mt-1.5 block w-full text-[11px] text-slate-500 file:mr-2 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-2.5 file:py-1 file:text-[11px] file:font-semibold file:text-emerald-700 hover:file:bg-emerald-200"
                       />
                       {userForm.orgLogoUrl && (
                         <img
-                          src={userForm.orgLogoUrl}
+                          src={resolveBackendAssetUrl(userForm.orgLogoUrl)}
                           alt="Logo preview"
                           className="mt-2 h-14 w-14 rounded-full border border-slate-200 bg-white object-cover"
                         />
