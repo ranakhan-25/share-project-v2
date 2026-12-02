@@ -177,9 +177,9 @@ export function Hero() {
             src={slides[slideIndex] || "/image/images1.jpg"}
             alt="Hero background"
             variants={{
-              enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%", opacity: 0.4 }),
+              enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%", opacity: 1 }),
               center: { x: 0, opacity: 1 },
-              exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0.4 }),
+              exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 1 }),
             }}
             initial="enter"
             animate="center"
@@ -192,9 +192,6 @@ export function Hero() {
           />
         </AnimatePresence>
       </div>
-
-      {/* Soft light readability overlay so headline and stats stay crisp on any slide */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-white/80 via-white/60 to-white/40" />
 
       {/* Left & Right Slider Arrow Buttons */}
       <button
