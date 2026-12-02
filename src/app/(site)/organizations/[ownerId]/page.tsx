@@ -440,59 +440,59 @@ export default function OrganizationChannelPage() {
         {activeTab === "insight" ? (
           <div className="space-y-6">
             {/* Colorized Key Metrics */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-white p-5 shadow-2xs transition hover:shadow-md">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-emerald-700">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+              <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-white p-3.5 sm:p-5 shadow-2xs transition hover:shadow-md">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] sm:text-xs font-bold text-emerald-700">
                     {t({ bn: "পাবলিশড প্রজেক্ট", en: "Published Projects" })}
                   </p>
-                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
-                    <Layers className="h-4 w-4" />
+                  <span className="grid h-7 w-7 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
+                    <Layers className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </span>
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-emerald-950">
+                <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-extrabold text-emerald-950">
                   {num(channel.publishedCount)}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-50/90 via-white to-white p-5 shadow-2xs transition hover:shadow-md">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-sky-700">
+              <div className="rounded-2xl border border-sky-200/80 bg-gradient-to-br from-sky-50/90 via-white to-white p-3.5 sm:p-5 shadow-2xs transition hover:shadow-md">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] sm:text-xs font-bold text-sky-700">
                     {t({ bn: "মোট শেয়ার সংখ্যা", en: "Total Shares Offered" })}
                   </p>
-                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-sky-100 text-sky-700">
-                    <TrendingUp className="h-4 w-4" />
+                  <span className="grid h-7 w-7 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-xl bg-sky-100 text-sky-700">
+                    <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </span>
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-sky-950">
+                <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-extrabold text-sky-950">
                   {num(totalShares)}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/90 via-white to-white p-5 shadow-2xs transition hover:shadow-md">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-rose-700">
+              <div className="rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/90 via-white to-white p-3.5 sm:p-5 shadow-2xs transition hover:shadow-md">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] sm:text-xs font-bold text-rose-700">
                     {t({ bn: "মোট ফলোয়ার", en: "Total Followers" })}
                   </p>
-                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-rose-100 text-rose-700">
-                    <Users className="h-4 w-4" />
+                  <span className="grid h-7 w-7 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-xl bg-rose-100 text-rose-700">
+                    <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </span>
                 </div>
-                <p className="mt-2 text-2xl font-extrabold text-rose-950">
+                <p className="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-extrabold text-rose-950">
                   {num(channel.followerCount)}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/90 via-white to-white p-5 shadow-2xs transition hover:shadow-md">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-indigo-700">
+              <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/90 via-white to-white p-3.5 sm:p-5 shadow-2xs transition hover:shadow-md">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] sm:text-xs font-bold text-indigo-700">
                     {t({ bn: "ইন্ডাস্ট্রি / ধরন", en: "Business Type" })}
                   </p>
-                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-indigo-100 text-indigo-700">
-                    <Building2 className="h-4 w-4" />
+                  <span className="grid h-7 w-7 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700">
+                    <Building2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </span>
                 </div>
-                <p className="mt-2 truncate text-base font-extrabold text-indigo-950">
+                <p className="mt-1.5 sm:mt-2 truncate text-xs sm:text-base font-extrabold text-indigo-950">
                   {channel.businessType || t({ bn: "শেয়ার প্রজেক্ট", en: "Share Project" })}
                 </p>
               </div>
