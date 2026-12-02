@@ -368,7 +368,7 @@ export function StatsStrip() {
   const items = [
     { to: 12480, suffix: "+", label: { bn: "সক্রিয় শেয়ারহোল্ডার", en: "Active shareholders" } },
     { to: 48, suffix: "+", label: { bn: "চলমান প্রজেক্ট", en: "Live projects" } },
-    { to: 320, suffix: "Cr+", label: { bn: "মোট কালেকশন (৳)", en: "Total collected (৳)" } },
+    { to: 320, suffix: t({ bn: " কোটি+", en: "Cr+" }), label: { bn: "মোট কালেকশন (৳)", en: "Total collected (৳)" } },
     { to: 99, suffix: "%", label: { bn: "সময়োচিত রিপোর্ট", en: "On-time reporting" } },
   ];
   return (

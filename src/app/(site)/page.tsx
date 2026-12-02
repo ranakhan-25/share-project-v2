@@ -20,6 +20,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <StatsStrip />
       <BusinessCategoriesSection />
       <FeaturedProjects />
       <TopOrganizationsSection />
@@ -27,7 +28,6 @@ export default function HomePage() {
       <PackagesSection />
       <ShareProjectFeatures />
       <ArchitectureServices />
-      <StatsStrip />
       <BestProperties />
       <BusinessFeature />
       <BenefitsBento />
