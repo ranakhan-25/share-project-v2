@@ -201,7 +201,7 @@ export function Hero() {
         type="button"
         onClick={handlePrevSlide}
         aria-label="Previous background slide"
-        className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
+        className="absolute left-2 sm:left-4 top-1/3 sm:top-1/2 -translate-y-1/2 z-20 hidden sm:grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
@@ -209,35 +209,35 @@ export function Hero() {
         type="button"
         onClick={handleNextSlide}
         aria-label="Next background slide"
-        className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
+        className="absolute right-2 sm:right-4 top-1/3 sm:top-1/2 -translate-y-1/2 z-20 hidden sm:grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
       >
         <ChevronRight className="h-5 w-5" />
       </button>
 
-      <div className="mx-auto w-full max-w-6xl px-14 sm:px-16">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
         {/* Headline */}
         <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950">
-          {t({ bn: "সঠিক শেয়ার প্রজেক্ট খুঁজুন", en: "Find The Right Project" })}
+          {t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক শেয়ার প্রজেক্ট খুলুন", en: "Find The Right Project" })}
         </h1>
 
           {/* 4 Clickable Circular Stat Badges */}
-          <div className="mt-5 flex flex-wrap items-center gap-5 sm:gap-8">
+          <div className="mt-5 grid grid-cols-2 gap-3.5 sm:flex sm:flex-wrap sm:items-center sm:gap-8">
             {statItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                className="group flex items-center gap-3 rounded-xl p-1 -m-1 transition hover:bg-white/50"
+                className="group flex min-w-0 items-center gap-2.5 sm:gap-3 rounded-xl p-1 -m-1 transition hover:bg-white/50"
               >
-                <div className="grid h-12 w-12 sm:h-14 sm:w-14 shrink-0 place-items-center rounded-full border-2 border-[#1e4d8c] bg-white/90 p-1 shadow-xs transition group-hover:scale-105">
+                <div className="grid h-10 w-10 sm:h-14 sm:w-14 shrink-0 place-items-center rounded-full border-2 border-[#1e4d8c] bg-white/90 p-1 shadow-xs transition group-hover:scale-105">
                   <div className="grid h-full w-full place-items-center rounded-full bg-[#1e4d8c] text-white">
-                    <item.icon className="h-5 w-5" />
+                    <item.icon className="h-4 w-4 sm:h-5 sm:w-5" />
                   </div>
                 </div>
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-[#1e4d8c] group-hover:underline">
+                <div className="min-w-0">
+                  <p className="truncate text-[10px] sm:text-[11px] font-bold uppercase tracking-wide text-[#1e4d8c] group-hover:underline">
                     {item.label}
                   </p>
-                  <p className="text-lg sm:text-xl font-extrabold leading-tight text-[#1e4d8c]">
+                  <p className="text-base sm:text-xl font-extrabold leading-tight text-[#1e4d8c]">
                     {num(item.value)}
                   </p>
                 </div>
@@ -248,28 +248,28 @@ export function Hero() {
         {/* Navy Search & Filter Bar */}
         <form
           onSubmit={handleSearch}
-          className="mt-7 rounded-xl bg-[#184b8c] p-3 sm:p-4 shadow-lg shadow-slate-900/10"
+          className="mt-7 w-full rounded-2xl bg-[#184b8c] p-3.5 sm:p-5 shadow-xl shadow-slate-900/15"
         >
-          <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_auto]">
+          <div className="grid gap-3 sm:gap-3.5 sm:grid-cols-[1.5fr_1fr_auto]">
             {/* Keyword Search */}
-            <div className="relative flex items-center rounded-lg bg-white px-3">
-              <Tag className="h-4 w-4 shrink-0 text-slate-500" />
+            <div className="relative flex items-center rounded-xl bg-white px-3.5">
+              <Tag className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-slate-500" />
               <input
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder={t({ bn: "প্রজেক্ট, লোকেশন বা কিওয়ার্ড লিখুন...", en: "Search by project, location or keyword..." })}
-                className="h-11 w-full bg-transparent px-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-none"
+                className="h-12 sm:h-14 w-full bg-transparent px-2.5 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 outline-none"
               />
             </div>
 
             {/* Category / Organization Type Dropdown */}
-            <div className="relative flex items-center rounded-lg bg-white px-3">
-              <Building2 className="h-4 w-4 shrink-0 text-slate-500" />
+            <div className="relative flex items-center rounded-xl bg-white px-3.5">
+              <Building2 className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-slate-500" />
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="h-11 w-full appearance-none bg-transparent pl-2.5 pr-7 text-xs sm:text-sm font-medium text-slate-700 outline-none"
+                className="h-12 sm:h-14 w-full appearance-none bg-transparent pl-2.5 pr-8 text-sm sm:text-base font-medium text-slate-700 outline-none"
               >
                 <option value="all">
                   {t({ bn: "সব ক্যাটাগরি / অর্গানাইজেশন টাইপ", en: "All Categories / Org Type" })}
@@ -280,13 +280,13 @@ export function Hero() {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-slate-500" />
+              <ChevronDown className="pointer-events-none absolute right-3.5 h-4 w-4 sm:h-5 sm:w-5 text-slate-500" />
             </div>
 
             {/* Search Button */}
             <button
               type="submit"
-              className="h-11 rounded-lg bg-[#a8d8a8] px-7 text-xs sm:text-sm font-bold text-slate-900 transition hover:bg-[#94cc94] active:scale-[0.98]"
+              className="h-12 sm:h-14 rounded-xl bg-[#a8d8a8] px-8 sm:px-10 text-sm sm:text-base font-bold text-slate-900 transition hover:bg-[#94cc94] active:scale-[0.98]"
             >
               {t({ bn: "খুঁজুন", en: "Search" })}
             </button>
