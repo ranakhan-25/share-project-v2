@@ -372,9 +372,9 @@ export function StatsStrip() {
     { to: 99, suffix: "%", label: { bn: "সময়োচিত রিপোর্ট", en: "On-time reporting" } },
   ];
   return (
-    <section className="relative z-10 bg-white pb-4 pt-6">
+    <section className="relative z-10 bg-white py-8 sm:py-10">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-black/8 ring-1 ring-black/10 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {items.map((it, i) => (
             <motion.div
               key={i}
@@ -382,12 +382,12 @@ export function StatsStrip() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
-              className="bg-white/95 p-7 text-center backdrop-blur-xl transition-colors hover:bg-emerald-50/40"
+              className="rounded-2xl bg-white px-3 py-5 text-center transition-colors hover:bg-emerald-50/40"
             >
-              <div className="text-3xl font-extrabold tracking-tight text-ink-950 sm:text-4xl">
+              <div className="text-4xl font-extrabold tracking-tight text-ink-950 sm:text-5xl lg:text-[52px] leading-none">
                 <CountUp to={it.to} suffix={it.suffix} />
               </div>
-              <p className="mt-1 text-sm text-ink-950/60">{t(it.label)}</p>
+              <p className="mt-2.5 text-sm sm:text-base font-medium text-slate-600">{t(it.label)}</p>
             </motion.div>
           ))}
         </div>
