@@ -661,6 +661,7 @@ export const HERO_IMAGE_CHANGED_EVENT = SITE_SETTINGS_CHANGED_EVENT;
 export type PublicSiteSettings = {
   heroImageUrl: string;
   heroSliderImages: string[];
+  partnerLogos: string[];
   siteLogoUrl: string;
   contactPhone: string;
   contactEmail: string;
@@ -672,6 +673,7 @@ export type PublicSiteSettings = {
 const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   heroImageUrl: "/image/images1.jpg",
   heroSliderImages: ["/image/images1.jpg"],
+  partnerLogos: [],
   siteLogoUrl: "/image/logo.jpeg",
   contactPhone: "01897621295",
   contactEmail: "malikana@gmail.com",
@@ -702,10 +704,14 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
       const resolvedSlides = Array.isArray(data?.heroSliderImages)
         ? data.heroSliderImages.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
         : [];
+      const resolvedPartners = Array.isArray(data?.partnerLogos)
+        ? data.partnerLogos.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
+        : [];
       const fallbackHero = resolveBackendAssetUrl(data?.heroImageUrl) || DEFAULT_SITE_SETTINGS.heroImageUrl;
       const merged: PublicSiteSettings = {
         heroImageUrl: resolvedSlides[0] || fallbackHero,
         heroSliderImages: resolvedSlides.length > 0 ? resolvedSlides : [fallbackHero],
+        partnerLogos: resolvedPartners,
         siteLogoUrl: resolveBackendAssetUrl(data?.siteLogoUrl) || DEFAULT_SITE_SETTINGS.siteLogoUrl,
         contactPhone: data?.contactPhone || DEFAULT_SITE_SETTINGS.contactPhone,
         contactEmail: data?.contactEmail || DEFAULT_SITE_SETTINGS.contactEmail,
