@@ -167,7 +167,7 @@ export function Hero() {
   ];
 
   return (
-    <section className="relative isolate mt-[68px] flex min-h-[calc(100vh-68px)] w-full flex-col justify-end overflow-hidden pt-20 pb-10 sm:pt-28 sm:pb-14 text-slate-900">
+    <section className="relative isolate mt-[68px] flex min-h-[calc(100svh-68px)] lg:h-[calc(100vh-68px)] lg:min-h-[560px] w-full flex-col justify-end overflow-hidden pt-6 pb-6 sm:pt-10 sm:pb-10 text-slate-900">
       {/* 4-Second Right-to-Left Auto-Sliding Background Images (Up to 5 from Admin) */}
       <div className="absolute inset-0 -z-20 bg-slate-100">
         <AnimatePresence mode="sync" custom={slideDirection} initial={false}>
@@ -212,7 +212,7 @@ export function Hero() {
       </button>
 
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
-        <div className="rounded-3xl border border-blue-200/45 bg-blue-500/15 p-4 sm:p-7 backdrop-blur-[2px] shadow-2xl shadow-slate-900/10">
+        <div className="rounded-3xl border border-blue-200/45 bg-blue-500/15 p-4 sm:p-6 backdrop-blur-[2px] shadow-2xl shadow-slate-900/10">
           {/* Top Eyebrow + Headline */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1 text-[11px] font-bold tracking-wide text-emerald-800 shadow-2xs">
@@ -222,11 +222,11 @@ export function Hero() {
           </div>
 
           <h1 className="mt-3 text-2xl sm:text-4xl lg:text-[42px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(15,23,42,0.65)]">
-            {t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক শেয়ার প্রজেক্ট খুলুন", en: "Find The Right Project" })}
+            {t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক শেয়ার প্রজেক্ট খুজুন", en: "Find The Right Project" })}
           </h1>
 
           {/* 4 Clickable Unique Tinted Stat Cards (2x2 on mobile, 4-col on desktop) */}
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
             {statItems.map((item, idx) => {
               const accents = [
                 {
@@ -295,7 +295,7 @@ export function Hero() {
           {/* Search & Filter Bar */}
           <form
             onSubmit={handleSearch}
-            className="mt-5 w-full"
+            className="mt-4 w-full"
           >
             <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-[1.5fr_1fr_auto]">
               {/* Keyword Search */}
