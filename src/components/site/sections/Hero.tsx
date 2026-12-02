@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Activity, Building2, ChevronDown, ChevronLeft, ChevronRight, Layers, MapPin, MousePointerClick, Search, Tag } from "lucide-react";
+import { Building2, ChevronDown, ChevronLeft, ChevronRight, Landmark, LayoutGrid, MapPin, PieChart, Rocket, Search, Tag } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { CountUp } from "@/components/ui/CountUp";
 import {
@@ -141,25 +141,25 @@ export function Hero() {
 
   const statItems = [
     {
-      icon: Activity,
+      icon: Rocket,
       label: t({ bn: "লাইভ প্রজেক্ট", en: "LIVE PROJECTS" }),
       value: stats.liveProjects,
       href: "/projects",
     },
     {
-      icon: Layers,
+      icon: PieChart,
       label: t({ bn: "মোট শেয়ার", en: "TOTAL SHARES" }),
       value: stats.totalShares,
       href: "/projects?sort=availability",
     },
     {
-      icon: Building2,
+      icon: Landmark,
       label: t({ bn: "অর্গানাইজেশন", en: "ORGANIZATIONS" }),
       value: stats.organizations,
       href: "/organizations",
     },
     {
-      icon: MousePointerClick,
+      icon: LayoutGrid,
       label: t({ bn: "ক্যাটাগরি", en: "CATEGORIES" }),
       value: stats.categories,
       href: "/projects/categories",
@@ -235,28 +235,32 @@ export function Hero() {
                 {
                   card: "border-emerald-200/90 bg-gradient-to-br from-emerald-50/95 via-white/90 to-teal-100/75 hover:border-emerald-400",
                   glow: "bg-emerald-400",
-                  iconBg: "from-emerald-500 via-emerald-600 to-teal-600 shadow-emerald-500/35",
+                  iconBg: "from-emerald-400 via-emerald-500 to-teal-600 shadow-emerald-500/25",
+                  iconColor: "text-emerald-600",
                   label: "text-emerald-800/75",
                   num: "text-emerald-900",
                 },
                 {
                   card: "border-indigo-200/90 bg-gradient-to-br from-indigo-50/95 via-white/90 to-violet-100/75 hover:border-indigo-400",
                   glow: "bg-indigo-400",
-                  iconBg: "from-indigo-500 via-indigo-600 to-violet-600 shadow-indigo-500/35",
+                  iconBg: "from-indigo-400 via-indigo-500 to-violet-600 shadow-indigo-500/25",
+                  iconColor: "text-indigo-600",
                   label: "text-indigo-800/75",
                   num: "text-indigo-900",
                 },
                 {
                   card: "border-sky-200/90 bg-gradient-to-br from-sky-50/95 via-white/90 to-cyan-100/75 hover:border-sky-400",
                   glow: "bg-sky-400",
-                  iconBg: "from-sky-500 via-cyan-600 to-blue-600 shadow-sky-500/35",
+                  iconBg: "from-sky-400 via-cyan-500 to-blue-600 shadow-sky-500/25",
+                  iconColor: "text-sky-600",
                   label: "text-sky-800/75",
                   num: "text-sky-900",
                 },
                 {
                   card: "border-amber-200/90 bg-gradient-to-br from-amber-50/95 via-white/90 to-orange-100/75 hover:border-amber-400",
                   glow: "bg-amber-400",
-                  iconBg: "from-amber-500 via-orange-500 to-rose-500 shadow-amber-500/35",
+                  iconBg: "from-amber-400 via-orange-500 to-rose-500 shadow-amber-500/25",
+                  iconColor: "text-orange-600",
                   label: "text-amber-800/75",
                   num: "text-amber-950",
                 },
@@ -272,10 +276,11 @@ export function Hero() {
                     className={`pointer-events-none absolute -right-4 -top-4 h-16 w-16 rounded-full ${accent.glow} opacity-20 blur-xl transition group-hover:opacity-35`}
                   />
                   <div
-                    className={`relative grid h-10 w-10 sm:h-12 sm:w-12 shrink-0 rotate-3 place-items-center rounded-2xl bg-gradient-to-br ${accent.iconBg} text-white shadow-lg ring-2 ring-white/90 transition duration-300 group-hover:rotate-0 group-hover:scale-105`}
+                    className={`relative h-11 w-11 sm:h-12 sm:w-12 shrink-0 rounded-full bg-gradient-to-tr ${accent.iconBg} p-[2.5px] shadow-md transition duration-300 group-hover:scale-105`}
                   >
-                    <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/35" />
-                    <item.icon className="h-4 w-4 sm:h-5 sm:w-5 drop-shadow-xs" />
+                    <div className="grid h-full w-full place-items-center rounded-full bg-white/95 backdrop-blur-sm">
+                      <item.icon className={`h-4 w-4 sm:h-5 sm:w-5 ${accent.iconColor}`} />
+                    </div>
                   </div>
                   <div className="relative min-w-0">
                     <p className={`truncate text-[10px] sm:text-[11px] font-bold uppercase tracking-wide ${accent.label}`}>
