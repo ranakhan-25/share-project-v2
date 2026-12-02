@@ -70,6 +70,15 @@ export default function CreateOwnerProjectPage() {
     totalShares: 0,
     bookedShares: 0,
     pricePerShare: 0,
+    approxSizeSqFt: 0,
+    totalApproxCost: 0,
+    landSize: "",
+    proposedFlats: 0,
+    apartmentsPerFloor: 0,
+    landFacing: "",
+    cornerPlot: "",
+    nearbyFacilities: "",
+    handoverDate: "",
     minimumInvestment: 0,
     expectedAnnualReturn: 0,
     startDate: "",
@@ -310,6 +319,26 @@ export default function CreateOwnerProjectPage() {
         t({
           bn: "প্রজেক্টের শুরুর ও সমাপ্তির তারিখ নির্বাচন করুন",
           en: "Please specify start and end dates",
+        })
+      );
+      return;
+    }
+
+    if (
+      !form.landSize.trim() ||
+      form.proposedFlats <= 0 ||
+      form.apartmentsPerFloor <= 0 ||
+      form.approxSizeSqFt <= 0 ||
+      form.totalApproxCost <= 0 ||
+      !form.landFacing.trim() ||
+      !form.cornerPlot.trim() ||
+      !form.nearbyFacilities.trim() ||
+      !form.handoverDate.trim()
+    ) {
+      toast.error(
+        t({
+          bn: "তুলনার জন্য ল্যান্ড শেয়ারের সকল আবশ্যক তথ্য (জমির পরিমাণ, ফ্ল্যাট সংখ্যা, ফ্ল্যাট সাইজ, নির্মাণ ব্যয়, ফেসিং, কর্নার প্লট, আশেপাশের সুবিধা ও হ্যান্ডওভার তারিখ) পূরণ করুন",
+          en: "Please fill in all required land share comparison fields",
         })
       );
       return;
@@ -556,6 +585,15 @@ export default function CreateOwnerProjectPage() {
                     totalShares: 0,
                     bookedShares: 0,
                     pricePerShare: 0,
+                    approxSizeSqFt: 0,
+                    totalApproxCost: 0,
+                    landSize: "",
+                    proposedFlats: 0,
+                    apartmentsPerFloor: 0,
+                    landFacing: "",
+                    cornerPlot: "",
+                    nearbyFacilities: "",
+                    handoverDate: "",
                     minimumInvestment: 0,
                     expectedAnnualReturn: 0,
                     startDate: "",
@@ -1306,6 +1344,150 @@ export default function CreateOwnerProjectPage() {
                 placeholder="50000"
                 value={form.pricePerShare || ""}
                 onChange={(e) => setForm({ ...form, pricePerShare: Number(e.target.value) })}
+                className={inputStyle}
+              />
+            </div>
+
+            {/* Land Size */}
+            <div>
+              <label className={labelStyle}>
+                {t({ bn: "জমির পরিমাণ (Land Size)", en: "Land Size" })} <span className="text-rose-500">*</span>
+              </label>
+              <input
+                required
+                type="text"
+                placeholder="e.g. 10 Katha"
+                value={form.landSize}
+                onChange={(e) => setForm({ ...form, landSize: e.target.value })}
+                className={inputStyle}
+              />
+            </div>
+
+            {/* Proposed No. of Flats */}
+            <div>
+              <label className={labelStyle}>
+                {t({ bn: "প্রস্তাবিত ফ্ল্যাট সংখ্যা (Proposed No. of Flats)", en: "Proposed No. of Flats" })} <span className="text-rose-500">*</span>
+              </label>
+              <input
+                required
+                min={1}
+                type="number"
+                placeholder="e.g. 18"
+                value={form.proposedFlats || ""}
+                onChange={(e) => setForm({ ...form, proposedFlats: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+                className={inputStyle}
+              />
+            </div>
+
+            {/* Apartments per Floor */}
+            <div>
+              <label className={labelStyle}>
+                {t({ bn: "প্রতি ফ্লোরে অ্যাপার্টমেন্ট (Apartments / Floor)", en: "Apartments per Floor" })} <span className="text-rose-500">*</span>
+              </label>
+              <input
+                required
+                min={1}
+                type="number"
+                placeholder="e.g. 2"
+                value={form.apartmentsPerFloor || ""}
+                onChange={(e) => setForm({ ...form, apartmentsPerFloor: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+                className={inputStyle}
+              />
+            </div>
+
+            {/* Flat Size */}
+            <div>
+              <label className={labelStyle}>
+                {t({ bn: "ফ্ল্যাট সাইজ (Flat Size Sq. Ft)", en: "Flat Size (Sq. Ft)" })} <span className="text-rose-500">*</span>
+              </label>
+              <input
+                required
+                min={1}
+                type="number"
+                placeholder="e.g. 2100"
+                value={form.approxSizeSqFt || ""}
+                onChange={(e) => setForm({ ...form, approxSizeSqFt: Number(e.target.value) })}
+                className={inputStyle}
+              />
+            </div>
+
+            {/* Construction Cost */}
+            <div>
+              <label className={labelStyle}>
+                {t({ bn: "নির্মাণ ব্যয় (Construction Cost ৳)", en: "Construction Cost (BDT)" })} <span className="text-rose-500">*</span>
+              </label>
+              <input
+                required
+                min={1}
+                type="number"
+                placeholder="e.g. 8400000"
+                value={form.totalApproxCost || ""}
+                onChange={(e) => setForm({ ...form, totalApproxCost: Number(e.target.value) })}
+                className={inputStyle}
+              />
+            </div>
+
+            {/* Land Facing */}
+            <div>
+              <label className={labelStyle}>
+                {t({ bn: "জমির মুখ (Land Facing)", en: "Land Facing" })} <span className="text-rose-500">*</span>
+              </label>
+              <select
+                required
+                value={form.landFacing}
+                onChange={(e) => setForm({ ...form, landFacing: e.target.value })}
+                className={inputStyle}
+              >
+                <option value="">{t({ bn: "নির্বাচন করুন", en: "Select Facing" })}</option>
+                <option value="North">North (উত্তর)</option>
+                <option value="South">South (দক্ষিণ)</option>
+                <option value="East">East (পূর্ব)</option>
+                <option value="West">West (পশ্চিম)</option>
+              </select>
+            </div>
+
+            {/* Corner Plot */}
+            <div>
+              <label className={labelStyle}>
+                {t({ bn: "কর্নার প্লট (Corner Plot)", en: "Corner Plot" })} <span className="text-rose-500">*</span>
+              </label>
+              <select
+                required
+                value={form.cornerPlot}
+                onChange={(e) => setForm({ ...form, cornerPlot: e.target.value })}
+                className={inputStyle}
+              >
+                <option value="">{t({ bn: "নির্বাচন করুন", en: "Select Yes / No" })}</option>
+                <option value="Yes">Yes (হ্যাঁ)</option>
+                <option value="No">No (না)</option>
+              </select>
+            </div>
+
+            {/* Handover Date */}
+            <div>
+              <label className={labelStyle}>
+                {t({ bn: "হ্যান্ডওভারের তারিখ (Handover Date)", en: "Handover Date" })} <span className="text-rose-500">*</span>
+              </label>
+              <input
+                required
+                type="date"
+                value={form.handoverDate}
+                onChange={(e) => setForm({ ...form, handoverDate: e.target.value })}
+                className={inputStyle}
+              />
+            </div>
+
+            {/* Near By Facilities */}
+            <div className="md:col-span-2">
+              <label className={labelStyle}>
+                {t({ bn: "আশেপাশের সুবিধাসমূহ (Near By Facilities)", en: "Near By Facilities" })} <span className="text-rose-500">*</span>
+              </label>
+              <input
+                required
+                type="text"
+                placeholder={t({ bn: "যেমন: মসজিদ, স্কুল, হাসপাতাল, মেট্রো স্টেশন", en: "e.g. Mosque, School, Hospital, Metro Station" })}
+                value={form.nearbyFacilities}
+                onChange={(e) => setForm({ ...form, nearbyFacilities: e.target.value })}
                 className={inputStyle}
               />
             </div>

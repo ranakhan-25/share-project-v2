@@ -533,6 +533,7 @@ export async function applyDefaultImageToEmptyProjects(defaultImageUrl: string, 
 export async function updateAdminSiteSettings(payload: {
   heroImageUrl?: string;
   heroSliderImages?: string[];
+  partnerLogos?: string[];
   siteLogoUrl?: string;
   contactPhone?: string;
   contactEmail?: string;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ImageTintedCard } from "@/components/ui/ImageTintedCard";
 import {
@@ -63,7 +63,7 @@ function resolveProjectImage(p: any): string {
   ).replace(/\/+$/, "");
   const raw = String(p?.thumbnailUrl || p?.images?.[0]?.url || "").trim();
   if (!raw) return getProjectDefaultImage(p?.category?.name);
-  return raw.startsWith("/") ? `${apiBase}${raw}` : raw;
+  return raw.startsWith("/realbizpro/") ? `${apiBase}${raw}` : raw;
 }
 
 type ProjectItem = ShareApiProject & {
@@ -102,6 +102,8 @@ export default function AllProjectsDashboardPage() {
   const [compareList, setCompareList] = useState<ProjectItem[]>([]);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [compareWarning, setCompareWarning] = useState("");
+  const compareSeqRef = useRef(0);
+  const pendingCompareRef = useRef<Set<string>>(new Set());
 
   // Share modal state
   const [sharingProject, setSharingProject] = useState<ProjectItem | null>(null);
@@ -176,6 +178,8 @@ export default function AllProjectsDashboardPage() {
 
   // Handle Project Compare Select / Deselect (Max 4)
   const handleToggleCompare = async (project: ProjectItem) => {
+    if (pendingCompareRef.current.has(project.uuid)) return;
+
     const isSelected = compareList.some((p) => p.uuid === project.uuid);
     if (!isSelected && compareList.length >= 4) {
       setCompareWarning(
@@ -188,19 +192,23 @@ export default function AllProjectsDashboardPage() {
       return;
     }
 
-    // Optimistic update
+    pendingCompareRef.current.add(project.uuid);
+    const seq = ++compareSeqRef.current;
+
+    // Optimistic functional update so concurrent toggles never clobber each other
     const previous = [...compareList];
-    if (isSelected) {
-      setCompareList(compareList.filter((p) => p.uuid !== project.uuid));
-    } else {
-      setCompareList([...compareList, project]);
-    }
+    setCompareList((prev) => {
+      const exists = prev.some((p) => p.uuid === project.uuid);
+      if (exists) return prev.filter((p) => p.uuid !== project.uuid);
+      if (prev.length >= 4) return prev;
+      return [...prev, project];
+    });
     setCompareWarning("");
 
     // Backend sync
     try {
       const res = await toggleCompareApi(project.uuid);
-      if (Array.isArray(res.list)) {
+      if (seq === compareSeqRef.current && Array.isArray(res.list)) {
         const synced: ProjectItem[] = res.list.map((p: any) => ({
           ...p,
           categoryName: p.category?.name || "General",
@@ -209,27 +217,43 @@ export default function AllProjectsDashboardPage() {
         setCompareList(synced);
       }
     } catch (err: any) {
-      // Rollback on limit error
-      setCompareList(previous);
+      if (seq === compareSeqRef.current) {
+        setCompareList(previous);
+      }
       if (err?.message) {
         setCompareWarning(err.message);
         setTimeout(() => setCompareWarning(""), 3500);
       }
+    } finally {
+      pendingCompareRef.current.delete(project.uuid);
     }
   };
 
   // Remove single project from compare
   const handleRemoveCompare = async (projectUuid: string) => {
-    const remaining = compareList.filter((item) => item.uuid !== projectUuid);
-    setCompareList(remaining);
-    if (remaining.length === 0) setIsCompareOpen(false);
+    const seq = ++compareSeqRef.current;
+    setCompareList((prev) => {
+      const remaining = prev.filter((item) => item.uuid !== projectUuid);
+      if (remaining.length === 0) setIsCompareOpen(false);
+      return remaining;
+    });
     try {
-      await removeCompareApi(projectUuid);
+      const res = await removeCompareApi(projectUuid);
+      if (seq === compareSeqRef.current && Array.isArray((res as any)?.list)) {
+        setCompareList(
+          (res as any).list.map((p: any) => ({
+            ...p,
+            categoryName: p.category?.name || "General",
+            displayImage: resolveProjectImage(p),
+          })),
+        );
+      }
     } catch {}
   };
 
   // Clear all compare
   const handleClearCompare = async () => {
+    compareSeqRef.current += 1;
     setCompareList([]);
     setIsCompareOpen(false);
     try {
@@ -984,7 +1008,7 @@ export default function AllProjectsDashboardPage() {
                       {t({ bn: "প্রজেক্ট তুলনা তালিকা", en: "Project Comparison" })}
                     </p>
                     <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                      {num(compareList.length)}/4
+                      {num(compareList.length)}/{num(4)}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500">
@@ -1003,7 +1027,14 @@ export default function AllProjectsDashboardPage() {
                       key={cp.uuid}
                       className="group relative h-9 w-9 rounded-xl overflow-hidden border border-slate-200"
                     >
-                      <Image src={cp.displayImage || FALLBACK_IMAGE} alt={cp.name} fill className="object-cover" />
+                      <img
+                        src={cp.displayImage || FALLBACK_IMAGE}
+                        alt={cp.name}
+                        onError={(e) => {
+                          e.currentTarget.src = FALLBACK_IMAGE;
+                        }}
+                        className="h-full w-full object-cover"
+                      />
                       <button
                         type="button"
                         onClick={() => handleToggleCompare(cp)}
@@ -1061,7 +1092,7 @@ export default function AllProjectsDashboardPage() {
                     </h3>
                     <p className="text-[11px] text-slate-400">
                       {t({
-                        bn: `নির্বাচিত ${compareList.length}টি প্রজেক্টের বিস্তারিত তুলনা`,
+                        bn: `নির্বাচিত ${num(compareList.length)}টি প্রজেক্টের বিস্তারিত তুলনা`,
                         en: `Detailed comparison of ${compareList.length} selected projects`,
                       })}
                     </p>
@@ -1138,30 +1169,77 @@ export default function AllProjectsDashboardPage() {
                         )}
 
                         {/* Comparison Matrix Table */}
-                        <div className="mt-4 space-y-2.5 border-t border-slate-100 pt-3 text-xs flex-1">
+                        <div className="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs flex-1">
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                            <span className="text-slate-400">{t({ bn: "শেয়ার মূল্য", en: "Share Price" })}</span>
+                            <span className="text-slate-400">{t({ bn: "জমির পরিমাণ (Land Size)", en: "Land Size" })}</span>
+                            <span className="font-semibold text-slate-800">{p.landSize || "—"}</span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "শেয়ার সংখ্যা (মোট / এভেইলেবল)", en: "Land Share Number" })}</span>
+                            <span className="font-semibold text-slate-800">
+                              {num(Number(p.totalShares || 0))}{" "}
+                              <span className="text-emerald-600">
+                                ({t({ bn: "এভেইলেবল", en: "Avail" })}:{" "}
+                                {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))})
+                              </span>
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "প্রতি শেয়ারের মূল্য", en: "Per Land Share Price" })}</span>
                             <span className="font-bold text-slate-900">{taka(Number(p.pricePerShare || 0))}</span>
                           </div>
 
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                            <span className="text-slate-400">{t({ bn: "শেয়ার প্রতি আয়তন", en: "Approx Size / Share" })}</span>
+                            <span className="text-slate-400">{t({ bn: "প্রস্তাবিত ফ্ল্যাট সংখ্যা", en: "Proposed No of Flat" })}</span>
                             <span className="font-semibold text-slate-800">
-                              {p.approxSizeSqFt ? `${num(Number(p.approxSizeSqFt))} sq ft` : "—"}
+                              {p.proposedFlats ? num(Number(p.proposedFlats)) : "—"}
                             </span>
                           </div>
 
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                            <span className="text-slate-400">{t({ bn: "প্রতি স্কয়ার ফিট ব্যয়", en: "Rate / Sq Ft" })}</span>
+                            <span className="text-slate-400">{t({ bn: "প্রতি ফ্লোরে অ্যাপার্টমেন্ট", en: "Apartments / Floor" })}</span>
                             <span className="font-semibold text-slate-800">
-                              {p.perSqFtRate ? taka(Number(p.perSqFtRate)) : "—"}
+                              {p.apartmentsPerFloor ? num(Number(p.apartmentsPerFloor)) : "—"}
                             </span>
                           </div>
 
                           <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                            <span className="text-slate-400">{t({ bn: "শেয়ার প্রতি নির্মাণ ব্যয়", en: "Approx Cost / Share" })}</span>
+                            <span className="text-slate-400">{t({ bn: "ফ্ল্যাট সাইজ", en: "Flat Size" })}</span>
+                            <span className="font-semibold text-slate-800">
+                              {p.approxSizeSqFt ? `${num(Number(p.approxSizeSqFt))} SFT (+/-)` : "—"}
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "নির্মাণ ব্যয়", en: "Construction Cost" })}</span>
                             <span className="font-semibold text-slate-800">
                               {p.totalApproxCost ? taka(Number(p.totalApproxCost)) : "—"}
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "জমির মুখ (Land Facing)", en: "Land Facing" })}</span>
+                            <span className="font-semibold text-slate-800">{p.landFacing || "—"}</span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "কর্নার প্লট", en: "Corner Plot" })}</span>
+                            <span className={`font-bold ${p.cornerPlot === "Yes" ? "text-emerald-600" : "text-slate-700"}`}>
+                              {p.cornerPlot || "—"}
+                            </span>
+                          </div>
+
+                          <div className="flex justify-between items-start gap-2 py-1 border-b border-slate-50">
+                            <span className="text-slate-400 shrink-0">{t({ bn: "আশেপাশের সুবিধা", en: "Near By Facilities" })}</span>
+                            <span className="font-semibold text-slate-800 text-right">{p.nearbyFacilities || "—"}</span>
+                          </div>
+
+                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
+                            <span className="text-slate-400">{t({ bn: "হ্যান্ডওভার তারিখ", en: "Handover Date" })}</span>
+                            <span className="font-semibold text-slate-800">
+                              {p.handoverDate ? String(p.handoverDate).slice(0, 10) : p.endDate ? String(p.endDate).slice(0, 10) : "—"}
                             </span>
                           </div>
 
@@ -1170,17 +1248,6 @@ export default function AllProjectsDashboardPage() {
                             <span className="font-bold text-emerald-600 flex items-center gap-1">
                               <TrendingUp className="h-3 w-3" />
                               {num(Number(p.expectedAnnualReturn || 0))}%
-                            </span>
-                          </div>
-
-                          <div className="flex justify-between items-center py-1 border-b border-slate-50">
-                            <span className="text-slate-400">{t({ bn: "মোট শেয়ার", en: "Total Shares" })}</span>
-                            <span className="font-semibold text-slate-800">
-                              {num(Number(p.totalShares || 0))}{" "}
-                              <span className="text-emerald-600">
-                                ({t({ bn: "এভেইলেবল", en: "Avail" })}:{" "}
-                                {num(Number(p.availableShares ?? Math.max(0, Number(p.totalShares || 0) - Number(p.soldShares ?? p.bookedShares ?? 0))))})
-                              </span>
                             </span>
                           </div>
 

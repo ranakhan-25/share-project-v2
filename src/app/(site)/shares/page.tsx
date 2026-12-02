@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getStoredAccessToken } from "@/lib/admin-auth/adminAuthStorage";
 import { LogoMark } from "@/components/site/Logo";
-import toast from "react-hot-toast";
+import { showAlert } from "@/lib/swal";
 
 export default function SharesPage() {
   const router = useRouter();
@@ -12,8 +12,11 @@ export default function SharesPage() {
   useEffect(() => {
     const token = getStoredAccessToken();
     if (!token) {
-      toast.error("মাই শেয়ার দেখার জন্য আগে লগইন করুন।");
-      router.replace("/login?redirect=/dashboard/shares");
+      void showAlert
+        .warning("লগইন প্রয়োজন", "মাই শেয়ার দেখার জন্য আগে লগইন করুন।")
+        .then(() => {
+          router.replace("/login?redirect=/dashboard/shares");
+        });
     } else {
       router.replace("/dashboard/shares");
     }

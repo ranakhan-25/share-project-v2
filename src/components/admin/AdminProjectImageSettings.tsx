@@ -67,6 +67,10 @@ export function AdminProjectImageSettings() {
   const [heroSliderImages, setHeroSliderImages] = useState<string[]>([]);
   const [savingHeroImage, setSavingHeroImage] = useState(false);
 
+  const [partnerLogos, setPartnerLogos] = useState<string[]>([]);
+  const [partnerLogoInput, setPartnerLogoInput] = useState<string>("");
+  const [savingPartnerLogos, setSavingPartnerLogos] = useState(false);
+
   const [siteLogoInput, setSiteLogoInput] = useState<string>("");
   const [siteLogoPreview, setSiteLogoPreview] = useState<string>("/image/logo.jpeg");
   const [contactPhone, setContactPhone] = useState<string>("01897621295");
@@ -107,6 +111,7 @@ export function AdminProjectImageSettings() {
         setHeroImagePreview(url);
         setHeroImageInput("");
         setHeroSliderImages(Array.isArray(res?.heroSliderImages) ? res.heroSliderImages.slice(0, 5) : [url]);
+        setPartnerLogos(Array.isArray(res?.partnerLogos) ? res.partnerLogos.slice(0, 30) : []);
         const logo = res?.siteLogoUrl || "/image/logo.jpeg";
         setSiteLogoPreview(logo);
         setSiteLogoInput(logo === "/image/logo.jpeg" ? "" : logo);
@@ -145,6 +150,30 @@ export function AdminProjectImageSettings() {
       toast.error(err?.message || "Failed to update hero slider images");
     } finally {
       setSavingHeroImage(false);
+    }
+  }
+
+  async function handleSavePartnerLogos(nextLogos: string[]) {
+    const cleaned = nextLogos.map((s) => s.trim()).filter(Boolean).slice(0, 30);
+    setSavingPartnerLogos(true);
+    try {
+      const res: any = await updateAdminSiteSettings({ partnerLogos: cleaned });
+      const data = res?.data || res || {};
+      const updated = Array.isArray(data.partnerLogos) ? data.partnerLogos : [];
+      setPartnerLogos(updated);
+      setPartnerLogoInput("");
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "পার্টনার নেটওয়ার্ক লোগো আপডেট হয়েছে!",
+          en: "Partner network logos updated!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update partner logos");
+    } finally {
+      setSavingPartnerLogos(false);
     }
   }
 
@@ -479,6 +508,140 @@ export function AdminProjectImageSettings() {
               {t({
                 bn: "সর্বোচ্চ ৫টি হিরো স্লাইডার ইমেজ যুক্ত করা আছে। নতুন ছবি যোগ করতে একটি রিমুভ করুন।",
                 en: "Maximum 5 hero slider images reached. Remove one to add another.",
+              })}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Admin Partner Network Logos Settings */}
+      {isAdminUser() && (
+        <div className="rounded-2xl border border-indigo-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-200">
+                <Layers className="h-3 w-3" />
+                {t({ bn: "অংশীদারী নেটওয়ার্ক লোগো", en: "Partner Network Logos" })}
+              </span>
+              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+                {t({ bn: "পার্টনার লোগো স্লাইডার (সর্বোচ্চ ৩০টি)", en: "Landing Page Partner Logo Marquee (Up to 30)" })}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {t({
+                  bn: "এখানে যোগ করা লোগোগুলো ল্যান্ডিং পেজের 'আমাদের মূল্যবান পার্টনার নেটওয়ার্ক' সেকশনে ইনফিনিট স্লাইড হবে।",
+                  en: "Logos added here slide infinitely in the 'Our Valued Partner Network' section on the landing page.",
+                })}
+              </p>
+            </div>
+            {partnerLogos.length > 0 && (
+              <button
+                type="button"
+                disabled={savingPartnerLogos}
+                onClick={() => void handleSavePartnerLogos([])}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t({ bn: "সব মুছুন", en: "Clear All" })}
+              </button>
+            )}
+          </div>
+
+          {partnerLogos.length > 0 ? (
+            <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+              {partnerLogos.map((logoUrl, idx) => (
+                <div
+                  key={`${idx}-${logoUrl.slice(0, 24)}`}
+                  className="group relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-2.5 shadow-2xs"
+                >
+                  <img
+                    src={logoUrl}
+                    alt={`Partner logo ${idx + 1}`}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                  <span className="absolute left-1.5 top-1.5 rounded bg-slate-900/70 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                    #{idx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={savingPartnerLogos}
+                    onClick={() => {
+                      const next = partnerLogos.filter((_, i) => i !== idx);
+                      void handleSavePartnerLogos(next);
+                    }}
+                    className="absolute right-1.5 top-1.5 rounded-md bg-rose-600 px-1.5 py-0.5 text-[9px] font-bold text-white opacity-90 hover:bg-rose-700"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-6 text-center text-xs text-slate-500">
+              {t({
+                bn: "এখনো কোনো পার্টনার লোগো যোগ করা হয়নি। নিচ থেকে লোগো URL দিন অথবা ছবি আপলোড করুন।",
+                en: "No partner logos added yet. Add a logo URL or upload images below.",
+              })}
+            </div>
+          )}
+
+          {partnerLogos.length < 30 ? (
+            <div className="grid gap-4 sm:grid-cols-2 pt-2">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block">
+                  {t({ bn: `পার্টনার লোগো URL যোগ করুন (${partnerLogos.length}/30)`, en: `Add Partner Logo URL (${partnerLogos.length}/30)` })}
+                </label>
+                <div className="mt-1.5 flex gap-2">
+                  <input
+                    type="text"
+                    value={partnerLogoInput}
+                    onChange={(e) => setPartnerLogoInput(e.target.value)}
+                    placeholder="https://.../partner-logo.png"
+                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-indigo-500 focus:bg-white"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingPartnerLogos || !partnerLogoInput.trim()}
+                    onClick={() => void handleSavePartnerLogos([...partnerLogos, partnerLogoInput.trim()])}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    {savingPartnerLogos ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "যোগ করুন", en: "Add Logo" })}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block">
+                  {t({ bn: `অথবা লোগো ছবি আপলোড করুন (${partnerLogos.length}/30)`, en: `Or Upload Logo Images (${partnerLogos.length}/30)` })}
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  disabled={savingPartnerLogos}
+                  onChange={async (e) => {
+                    const files = Array.from(e.target.files || []);
+                    if (files.length === 0) return;
+                    try {
+                      const remaining = Math.max(0, 30 - partnerLogos.length);
+                      const selected = files.slice(0, remaining);
+                      const uploaded = await Promise.all(selected.map((f) => compressImageFileToDataUrl(f)));
+                      await handleSavePartnerLogos([...partnerLogos, ...uploaded]);
+                    } catch {
+                      toast.error("Could not process logo image");
+                    } finally {
+                      e.target.value = "";
+                    }
+                  }}
+                  className="mt-1.5 block w-full text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                />
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              {t({
+                bn: "সর্বোচ্চ ৩০টি পার্টনার লোগো যুক্ত করা আছে।",
+                en: "Maximum 30 partner logos reached.",
               })}
             </p>
           )}

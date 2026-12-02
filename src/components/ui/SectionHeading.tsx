@@ -10,16 +10,22 @@ export function SectionHeading({
   subtitle,
   align = "center",
   dark = false,
+  singleLine = false,
 }: {
   eyebrow: Bi;
   title: Bi;
   subtitle?: Bi;
   align?: "center" | "left";
   dark?: boolean;
+  singleLine?: boolean;
 }) {
   const { t } = useLang();
   return (
-    <Reveal className={`max-w-3xl ${align === "center" ? "mx-auto text-center" : ""}`}>
+    <Reveal
+      className={`${singleLine ? "max-w-none min-w-0 flex-1" : "max-w-3xl"} ${
+        align === "center" ? "mx-auto text-center" : ""
+      }`}
+    >
       {/* <span
         className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] ${
           dark
@@ -31,9 +37,11 @@ export function SectionHeading({
         {t(eyebrow)}
       </span> */}
       <h2
-        className={`mt-5 text-3xl font-bold leading-[1.2] tracking-tight sm:text-4xl lg:text-[44px] ${
-          dark ? "text-white" : "text-slate-900"
-        }`}
+        className={`mt-5 font-bold leading-[1.2] tracking-tight ${
+          singleLine
+            ? "text-2xl sm:text-3xl lg:text-[36px] xl:text-[40px] lg:whitespace-nowrap"
+            : "text-3xl sm:text-4xl lg:text-[44px]"
+        } ${dark ? "text-white" : "text-slate-900"}`}
       >
         {t(title)}
       </h2>

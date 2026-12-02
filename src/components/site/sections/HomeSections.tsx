@@ -262,6 +262,7 @@ export function FeaturedProjects() {
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <SectionHeading
             align="left"
+            singleLine
             eyebrow={{
               bn: "ফিচার্ড প্রজেক্ট",
               en: "Featured projects",
@@ -272,7 +273,7 @@ export function FeaturedProjects() {
             }}
           />
 
-          <Reveal>
+          <Reveal className="shrink-0">
             <Link
               href="/projects"
               className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"

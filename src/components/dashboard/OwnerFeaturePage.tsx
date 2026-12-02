@@ -1120,7 +1120,7 @@ export function OwnerFeaturePage({ feature = "dashboard", status, projectId }: P
 
     return (
       <div className="min-h-screen bg-[#f8fafc] px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl space-y-6">
+        <div className="mx-auto max-w-[1440px] space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div>
               <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
