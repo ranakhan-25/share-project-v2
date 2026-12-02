@@ -1069,7 +1069,7 @@ export default function ShareProjectAdminDashboardPage() {
 
       {/* Top spacing because Navbar is fixed */}
       <div className="pt-20">
-        <div className="mx-auto flex max-w-7xl min-h-[calc(100vh-5rem)] lg:h-[calc(100vh-5rem)] lg:overflow-hidden px-5 sm:px-8">
+        <div className="mx-auto flex max-w-[1540px] min-h-[calc(100vh-5rem)] lg:h-[calc(100vh-5rem)] lg:overflow-hidden px-3 sm:px-5 lg:px-6">
           {/* Mobile Sidebar Overlay */}
           {isMobileSidebarOpen && (
             <div

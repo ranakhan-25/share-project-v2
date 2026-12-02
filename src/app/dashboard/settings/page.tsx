@@ -4,7 +4,7 @@ import { AdminProjectImageSettings } from "@/components/admin/AdminProjectImageS
 
 export default function DashboardSettingsPage() {
   return (
-    <div className="mx-auto max-w-6xl py-2">
+    <div className="mx-auto max-w-[1440px] py-2">
       <AdminProjectImageSettings />
     </div>
   );
