@@ -11,7 +11,7 @@ export function BestProperties() {
 
   return (
     <section className="bg-white py-5 sm:py-8 text-ink-950">
-      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full px-2 sm:px-3">
         <div
           className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-12"
           style={{ backgroundColor: sectionColors.bestProperties }}

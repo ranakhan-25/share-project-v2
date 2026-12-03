@@ -159,7 +159,7 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
           : "relative bg-white py-5 sm:py-8"
       }
     >
-      <div className={compact ? "" : "mx-auto w-full px-4 sm:px-6 lg:px-8"}>
+      <div className={compact ? "" : "mx-auto w-full px-2 sm:px-3"}>
         <div
           className={
             compact
