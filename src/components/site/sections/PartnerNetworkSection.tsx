@@ -61,7 +61,7 @@ export function PartnerNetworkSection() {
   return (
     <section className="relative bg-white py-14 sm:py-16">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="text-left">
+        <div className="text-center">
           <p className="text-xs font-bold tracking-wide text-[#184b8c]">
             {t({ bn: "অংশীদারী নেটওয়ার্ক", en: "PARTNERSHIP NETWORK" })}
           </p>

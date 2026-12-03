@@ -56,7 +56,7 @@ export function ShareProjectFeatures() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         
         {/* Top Heading */}
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <div className="flex flex-col items-center text-center gap-3">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -79,7 +79,7 @@ export function ShareProjectFeatures() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="max-w-sm text-sm leading-relaxed text-ink-950/60 md:text-left"
+            className="max-w-2xl text-sm leading-relaxed text-ink-950/60 text-center"
           >
             {t({
               bn: "Share Project-এর সাথে আপনি পাচ্ছেন সম্পূর্ণ স্বচ্ছ ও নিরাপদ বিনিয়োগ ব্যবস্থা—যা আপনার আর্থিক ভবিষ্যৎ গড়তে সাহায্য করবে।",

@@ -165,7 +165,7 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
       )}
 
       <div className={compact ? "" : "relative mx-auto max-w-7xl px-5 sm:px-8"}>
-        <div className={`${compact ? "mb-6 flex flex-wrap items-end justify-between gap-4" : "mb-12 text-left"}`}>
+        <div className={`${compact ? "mb-6 flex flex-wrap items-end justify-between gap-4" : "mb-12 text-center"}`}>
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 md:whitespace-nowrap">
             {t({ bn: "আপনার পছন্দের", en: "Choose Your" })}{" "}
             <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">

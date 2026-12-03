@@ -8,7 +8,7 @@ export function BestProperties() {
   const { t, taka } = useLang();
 
   return (
-    <section className="bg-white py-10 text-ink-950 ">
+    <section className="bg-white py-10 text-ink-950">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* Section Heading */}
         <motion.div
@@ -18,7 +18,7 @@ export function BestProperties() {
           transition={{ duration: 0.6 }}
           className="mb-10 sm:mb-14"
         >
-          <h2 className="flex flex-wrap gap-x-3 text-4xl tracking-tight sm:text-5xl lg:text-6xl">
+          <h2 className="flex flex-wrap justify-center text-center gap-x-3 text-4xl tracking-tight sm:text-5xl lg:text-6xl">
             {/* Serif Font for "Best" */}
             <span className="font-serif text-ink-950">
               {t({ bn: "সেরা", en: "Best" })}

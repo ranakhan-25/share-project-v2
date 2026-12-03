@@ -42,9 +42,9 @@ export function BusinessCategoriesSection() {
   return (
     <section className="bg-white py-12">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+        <div className="text-center">
           <SectionHeading
-            align="left"
+            align="center"
             eyebrow={{
               bn: "বিজনেস ক্যাটাগরি",
               en: "Business categories",
@@ -54,15 +54,6 @@ export function BusinessCategoriesSection() {
               en: "Browse by business category",
             }}
           />
-
-          <Link
-            href="/organizations"
-            className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
-          >
-            <Building2 className="h-4 w-4" />
-            {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Link>
         </div>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
@@ -99,6 +90,17 @@ export function BusinessCategoriesSection() {
               </Link>
             );
           })}
+        </div>
+
+        <div className="mt-8 flex justify-center">
+          <Link
+            href="/organizations"
+            className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
+          >
+            <Building2 className="h-4 w-4" />
+            {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
         </div>
       </div>
     </section>

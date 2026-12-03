@@ -36,7 +36,7 @@ export function TopOrganizationsSection() {
   return (
     <section className="py-8 sm:py-12 bg-slate-50/70 border-y border-slate-100">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-8 text-center">
           <div>
             
             <h2 className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">

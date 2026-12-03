@@ -259,9 +259,9 @@ export function FeaturedProjects() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
 
         {/* Section Heading */}
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+        <div className="text-center">
           <SectionHeading
-            align="left"
+            align="center"
             singleLine
             eyebrow={{
               bn: "ফিচার্ড প্রজেক্ট",
@@ -272,20 +272,6 @@ export function FeaturedProjects() {
               en: "Projects with shares available now",
             }}
           />
-
-          <Reveal className="shrink-0">
-            <Link
-              href="/projects"
-              className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
-            >
-              {t({
-                bn: "সব প্রজেক্ট দেখুন",
-                en: "View all projects",
-              })}
-
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Link>
-          </Reveal>
         </div>
 
         {/* Projects Grid — 4 per row on desktop, 8 latest projects total */}
@@ -444,6 +430,19 @@ export function FeaturedProjects() {
             </div>
           )}
         </div>
+
+        <Reveal className="mt-10 flex justify-center">
+          <Link
+            href="/projects"
+            className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
+          >
+            {t({
+              bn: "সব প্রজেক্ট দেখুন",
+              en: "View all projects",
+            })}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </Reveal>
       </div>
 
       {/* Share Project Modal */}
