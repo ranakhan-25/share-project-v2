@@ -28,6 +28,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CountUp } from "@/components/ui/CountUp";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 
 /* ─────────────── 1. How it works ─────────────── */
 export function HowItWorks() {
@@ -129,6 +130,7 @@ type FeaturedProject = {
 
 export function FeaturedProjects() {
   const { t, taka, num } = useLang();
+  const sectionColors = useLandingSectionColors();
 
   const [projects, setProjects] = useState<FeaturedProject[]>([]);
   const [loading, setLoading] = useState(true);
@@ -255,8 +257,12 @@ export function FeaturedProjects() {
   }, []);
 
   return (
-    <section className="bg-slate-50 py-10">
+    <section className="bg-white py-5 sm:py-7">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div
+          className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-10"
+          style={{ backgroundColor: sectionColors.featuredProjects }}
+        >
 
         {/* Section Heading */}
         <div className="text-center">
@@ -443,6 +449,7 @@ export function FeaturedProjects() {
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </Reveal>
+        </div>
       </div>
 
       {/* Share Project Modal */}
@@ -581,6 +588,7 @@ export function BenefitsBento() {
 /* ─────────────── 4. Returns calculator ─────────────── */
 export function ReturnsCalculator() {
   const { t, taka, num } = useLang();
+  const sectionColors = useLandingSectionColors();
   const SHARE_PRICE = 25000;
   const [shares, setShares] = useState(20);
   const [rate, setRate] = useState(12);
@@ -637,10 +645,15 @@ export function ReturnsCalculator() {
   );
 
   return (
-    <section className="relative overflow-hidden bg-white py-10 sm:py-24">
-      <div className="absolute -right-40 top-20 h-96 w-96 rounded-full bg-sky-100 blur-3xl" />
-      <div className="absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-emerald-100 blur-3xl" />
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+    <section className="relative bg-white py-5 sm:py-8">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div
+          className="relative overflow-hidden rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-12"
+          style={{ backgroundColor: sectionColors.returnsCalculator }}
+        >
+          <div className="pointer-events-none absolute -right-40 top-20 h-96 w-96 rounded-full bg-sky-100/70 blur-3xl" />
+          <div className="pointer-events-none absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-emerald-100/70 blur-3xl" />
+          <div className="relative">
         <SectionHeading
           eyebrow={{ bn: "রিটার্ন ক্যালকুলেটর", en: "Returns calculator" }}
           title={{
@@ -751,6 +764,8 @@ export function ReturnsCalculator() {
             </div>
           </div>
         </Reveal>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -759,6 +774,7 @@ export function ReturnsCalculator() {
 /* ─────────────── 5. Testimonials + CTA ─────────────── */
 export function TestimonialsCta() {
   const { t } = useLang();
+  const sectionColors = useLandingSectionColors();
   const items = [
     {
       name: { bn: "রাকিবুল ইসলাম", en: "Rakibul Islam" },
@@ -789,8 +805,12 @@ export function TestimonialsCta() {
     },
   ];
   return (
-    <section className="bg-slate-50 py-10 sm:py-20">
+    <section className="bg-white py-5 sm:py-8">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div
+          className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-12"
+          style={{ backgroundColor: sectionColors.testimonials }}
+        >
         <SectionHeading
           eyebrow={{ bn: "শেয়ারহোল্ডারদের কথা", en: "Shareholder stories" }}
           title={{
@@ -865,6 +885,7 @@ export function TestimonialsCta() {
             </div>
           </div>
         </Reveal>
+        </div>
       </div>
     </section>
   );

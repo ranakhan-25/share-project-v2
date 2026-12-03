@@ -8,9 +8,11 @@ import {
   getPublicTopOrganizations,
   type TopOrganizationSummary,
 } from "@/lib/share-project-api";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 
 export function TopOrganizationsSection() {
   const { t, num } = useLang();
+  const sectionColors = useLandingSectionColors();
   const [orgs, setOrgs] = useState<TopOrganizationSummary[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,8 +36,12 @@ export function TopOrganizationsSection() {
   if (!loading && orgs.length === 0) return null;
 
   return (
-    <section className="py-8 sm:py-12 bg-slate-50/70 border-y border-slate-100">
+    <section className="bg-white py-5 sm:py-7">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div
+          className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-10"
+          style={{ backgroundColor: sectionColors.topOrganizations }}
+        >
         <div className="mb-8 text-center">
           <div>
             
@@ -112,6 +118,7 @@ export function TopOrganizationsSection() {
             ))}
           </div>
         )}
+        </div>
       </div>
     </section>
   );

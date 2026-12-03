@@ -14,6 +14,7 @@ import {
   Building2,
   CheckCircle2,
   Search,
+  Palette,
 } from "lucide-react";
 import {
   BASE_GLOBAL_DEFAULT_IMAGE,
@@ -38,11 +39,13 @@ import {
 import {
   applyOwnerDefaultImageToEmptyApi,
   clearSiteSettingsClientCache,
+  DEFAULT_LANDING_SECTION_COLORS,
   getOwnerProjects,
   getPublicSiteSettings,
   HERO_IMAGE_CHANGED_EVENT,
   SITE_SETTINGS_CHANGED_EVENT,
   updateOwnerProjectThumbnailApi,
+  type LandingSectionColorKey,
 } from "@/lib/share-project-api";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { useLang } from "@/lib/i18n";
@@ -78,6 +81,11 @@ export function AdminProjectImageSettings() {
   const [contactAddress, setContactAddress] = useState<string>("গুলশান-২, ঢাকা ১২১২, বাংলাদেশ");
   const [contactAddressEn, setContactAddressEn] = useState<string>("Gulshan-2, Dhaka 1212, Bangladesh");
   const [savingBranding, setSavingBranding] = useState(false);
+
+  const [landingColors, setLandingColors] = useState<Record<LandingSectionColorKey, string>>({
+    ...DEFAULT_LANDING_SECTION_COLORS,
+  });
+  const [savingLandingColors, setSavingLandingColors] = useState(false);
 
   const isAdminUser = () => {
     const u = getStoredUser() as any;
@@ -119,9 +127,35 @@ export function AdminProjectImageSettings() {
         if (res?.contactEmail) setContactEmail(res.contactEmail);
         if (res?.contactAddress) setContactAddress(res.contactAddress);
         if (res?.contactAddressEn) setContactAddressEn(res.contactAddressEn);
+        if (res?.landingSectionColors) {
+          setLandingColors({
+            ...DEFAULT_LANDING_SECTION_COLORS,
+            ...res.landingSectionColors,
+          });
+        }
       });
     }
   }, []);
+
+  async function handleSaveLandingColors(nextColors?: Record<LandingSectionColorKey, string>) {
+    const payload = nextColors || landingColors;
+    setSavingLandingColors(true);
+    try {
+      await updateAdminSiteSettings({ landingSectionColors: payload });
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "ল্যান্ডিং পেজের সেকশন কালার সেভ হয়েছে!",
+          en: "Landing section colors saved!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to save landing section colors");
+    } finally {
+      setSavingLandingColors(false);
+    }
+  }
 
   async function handleSaveHeroSlider(nextSlides: string[]) {
     const cleaned = nextSlides.map((s) => s.trim()).filter(Boolean).slice(0, 5);
@@ -781,6 +815,122 @@ export function AdminProjectImageSettings() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {isAdminUser() && (
+        <div className="rounded-3xl border border-emerald-200/80 bg-white p-6 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                <Palette className="h-3.5 w-3.5" />
+                {t({ bn: "ল্যান্ডিং পেজ থিম", en: "Landing Page Theme" })}
+              </div>
+              <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+                {t({
+                  bn: "ল্যান্ডিং পেজের সেকশন ব্যাকগ্রাউন্ড কালার",
+                  en: "Landing Page Section Background Colors",
+                })}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {t({
+                  bn: "প্রতিটি সেকশনের কন্টেনারের ভেতরের হালকা ব্যাকগ্রাউন্ড কালার এখান থেকে ডায়নামিকভাবে পরিবর্তন করুন।",
+                  en: "Dynamically customize the light background color inside each landing page section container.",
+                })}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={savingLandingColors}
+                onClick={() => {
+                  const reset = { ...DEFAULT_LANDING_SECTION_COLORS };
+                  setLandingColors(reset);
+                  void handleSaveLandingColors(reset);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t({ bn: "ডিফল্ট রিসেট", en: "Reset Defaults" })}
+              </button>
+              <button
+                type="button"
+                disabled={savingLandingColors}
+                onClick={() => void handleSaveLandingColors()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <Check className="h-3.5 w-3.5" />
+                {savingLandingColors
+                  ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." })
+                  : t({ bn: "কালার সেভ করুন", en: "Save Colors" })}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {(
+              [
+                { key: "statsStrip", bn: "পরিসংখ্যান (Stats Strip)", en: "Stats Strip" },
+                { key: "businessCategories", bn: "বিজনেস ক্যাটাগরি", en: "Business Categories" },
+                { key: "featuredProjects", bn: "ফিচার্ড প্রজেক্ট", en: "Featured Projects" },
+                { key: "topOrganizations", bn: "টপ অর্গানাইজেশনস", en: "Top Organizations" },
+                { key: "partnerNetwork", bn: "পার্টনার নেটওয়ার্ক", en: "Partner Network" },
+                { key: "packages", bn: "প্রিমিয়াম প্যাকেজ", en: "Premium Packages" },
+                { key: "features", bn: "শেয়ার বিনিয়োগ ফিচারসমূহ", en: "Share Investing Features" },
+                { key: "architectureServices", bn: "আর্কিটেকচার ও নির্মাণ সেবা", en: "Architecture Services" },
+                { key: "bestProperties", bn: "সেরা প্রপার্টিসমূহ", en: "Best Properties" },
+                { key: "businessFeature", bn: "এজেন্সিগুলোর জন্য ব্যবসা", en: "For Agencies (Business)" },
+                { key: "returnsCalculator", bn: "রিটার্ন ক্যালকুলেটর", en: "Returns Calculator" },
+                { key: "testimonials", bn: "শেয়ারহোল্ডারদের কথা", en: "Testimonials & CTA" },
+              ] as Array<{ key: LandingSectionColorKey; bn: string; en: string }>
+            ).map((sec) => {
+              const value = landingColors[sec.key] || DEFAULT_LANDING_SECTION_COLORS[sec.key];
+              const presets = ["#f8fafc", "#f0fdf4", "#f0f9ff", "#f7fee7", "#fffbeb", "#fdf2f8", "#f5f3ff", "#ffffff"];
+              return (
+                <div
+                  key={sec.key}
+                  className="rounded-2xl border border-slate-200 p-3.5 transition"
+                  style={{ backgroundColor: value }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-800">{t({ bn: sec.bn, en: sec.en })}</span>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="color"
+                        value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : "#f8fafc"}
+                        onChange={(e) =>
+                          setLandingColors((prev) => ({ ...prev, [sec.key]: e.target.value }))
+                        }
+                        className="h-7 w-8 cursor-pointer rounded-md border border-slate-300 bg-white p-0.5"
+                      />
+                      <input
+                        type="text"
+                        value={value}
+                        onChange={(e) =>
+                          setLandingColors((prev) => ({ ...prev, [sec.key]: e.target.value }))
+                        }
+                        className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-mono text-slate-700 outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    {presets.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        title={hex}
+                        onClick={() => setLandingColors((prev) => ({ ...prev, [sec.key]: hex }))}
+                        className={`h-5 w-5 rounded-full border transition hover:scale-110 ${
+                          value.toLowerCase() === hex ? "border-emerald-600 ring-2 ring-emerald-400/50" : "border-slate-300"
+                        }`}
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

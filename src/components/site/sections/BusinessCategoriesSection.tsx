@@ -7,9 +7,11 @@ import { useLang } from "@/lib/i18n";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import { getPublicCategories } from "@/lib/share-project-api";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 
 export function BusinessCategoriesSection() {
   const { t, num } = useLang();
+  const sectionColors = useLandingSectionColors();
   const [categories, setCategories] = useState<
     Array<{ id: number; name: string; code: string; coverImageUrl?: string | null; defaultImageUrl?: string | null }>
   >([]);
@@ -40,8 +42,12 @@ export function BusinessCategoriesSection() {
   if (categories.length === 0) return null;
 
   return (
-    <section className="bg-white py-12">
+    <section className="bg-white py-5 sm:py-7">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div
+          className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-10"
+          style={{ backgroundColor: sectionColors.businessCategories }}
+        >
         <div className="text-center">
           <SectionHeading
             align="center"
@@ -101,6 +107,7 @@ export function BusinessCategoriesSection() {
             {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
+        </div>
         </div>
       </div>
     </section>

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
 import { Gem, User, ArrowRight, PieChart, FileCheck, TrendingUp, ShieldCheck } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 
 // ডেমো ডাটা - শেয়ার প্রজেক্টের জন্য আপডেট করা হয়েছে
 const FEATURES_DAILY = [
@@ -47,13 +48,18 @@ const FEATURES_SMART = [
 
 export function ShareProjectFeatures() {
   const { t } = useLang();
+  const sectionColors = useLandingSectionColors();
   const [activeTab, setActiveTab] = useState<"daily" | "smart">("daily");
 
   const activeFeatures = activeTab === "daily" ? FEATURES_DAILY : FEATURES_SMART;
 
   return (
-    <section className="relative overflow-hidden bg-white text-ink-950 pt-10">
+    <section className="relative overflow-hidden bg-white text-ink-950 py-5 sm:py-8">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div
+          className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-10"
+          style={{ backgroundColor: sectionColors.features }}
+        >
         
         {/* Top Heading */}
         <div className="flex flex-col items-center text-center gap-3">
@@ -203,6 +209,7 @@ export function ShareProjectFeatures() {
             </div>
 
           </div>
+        </div>
         </div>
       </div>
     </section>

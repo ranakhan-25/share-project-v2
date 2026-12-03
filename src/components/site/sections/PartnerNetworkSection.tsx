@@ -6,6 +6,7 @@ import {
   getPublicSiteSettings,
   SITE_SETTINGS_CHANGED_EVENT,
 } from "@/lib/share-project-api";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 
 function buildMarqueeTrack(items: string[]): string[] {
   if (items.length === 0) return [];
@@ -18,6 +19,7 @@ function buildMarqueeTrack(items: string[]): string[] {
 
 export function PartnerNetworkSection() {
   const { t } = useLang();
+  const sectionColors = useLandingSectionColors();
   const [logos, setLogos] = useState<string[]>([]);
 
   useEffect(() => {
@@ -59,8 +61,12 @@ export function PartnerNetworkSection() {
   if (logos.length === 0) return null;
 
   return (
-    <section className="relative bg-white py-14 sm:py-16">
+    <section className="relative bg-white py-5 sm:py-8">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div
+          className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-10"
+          style={{ backgroundColor: sectionColors.partnerNetwork }}
+        >
         <div className="text-center">
           <p className="text-xs font-bold tracking-wide text-[#184b8c]">
             {t({ bn: "অংশীদারী নেটওয়ার্ক", en: "PARTNERSHIP NETWORK" })}
@@ -81,8 +87,14 @@ export function PartnerNetworkSection() {
 
         <div className="relative mt-9 space-y-5 overflow-hidden">
           {/* Soft Left & Right Edge Fades */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-20 bg-gradient-to-r from-white to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-20 bg-gradient-to-l from-white to-transparent" />
+          <div
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-20"
+            style={{ background: `linear-gradient(to right, ${sectionColors.partnerNetwork}, transparent)` }}
+          />
+          <div
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-20"
+            style={{ background: `linear-gradient(to left, ${sectionColors.partnerNetwork}, transparent)` }}
+          />
 
           {/* Row 1 — Infinite Slide Left */}
           <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
@@ -117,6 +129,7 @@ export function PartnerNetworkSection() {
               ))}
             </div>
           )}
+        </div>
         </div>
       </div>
     </section>

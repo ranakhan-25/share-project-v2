@@ -539,6 +539,7 @@ export async function updateAdminSiteSettings(payload: {
   contactEmail?: string;
   contactAddress?: string;
   contactAddressEn?: string;
+  landingSectionColors?: Record<string, string>;
 }) {
   return request(`/share-project/admin/site-settings`, {
     method: "PATCH",

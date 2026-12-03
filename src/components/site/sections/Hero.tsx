@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Building2, ChevronDown, ChevronLeft, ChevronRight, Landmark, LayoutGrid, MapPin, PieChart, Rocket, Search, Tag } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { CountUp } from "@/components/ui/CountUp";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 import {
   getPublicCategories,
   getPublicSiteSettings,
@@ -364,7 +365,8 @@ export function Hero() {
 }
 
 export function StatsStrip() {
-  const { t, num } = useLang();
+  const { t } = useLang();
+  const sectionColors = useLandingSectionColors();
   const items = [
     { to: 12480, suffix: "+", label: { bn: "সক্রিয় শেয়ারহোল্ডার", en: "Active shareholders" } },
     { to: 48, suffix: "+", label: { bn: "চলমান প্রজেক্ট", en: "Live projects" } },
@@ -374,7 +376,10 @@ export function StatsStrip() {
   return (
     <section className="relative z-10 bg-white pt-4 pb-6">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 border-b border-slate-200">
+        <div
+          className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-2xl border border-slate-200/80"
+          style={{ backgroundColor: sectionColors.statsStrip }}
+        >
           {items.map((it, i) => (
             <motion.div
               key={i}
@@ -382,7 +387,7 @@ export function StatsStrip() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
-              className={`bg-white px-3 py-5 text-center transition-colors hover:bg-emerald-50/40 border-slate-200 ${
+              className={`bg-transparent px-3 py-5 text-center transition-colors hover:bg-white/60 border-slate-200 ${
                 i % 2 === 0 ? "border-r" : "lg:border-r"
               } ${i === items.length - 1 ? "lg:border-r-0" : ""} ${
                 i >= 2 ? "border-t lg:border-t-0" : ""

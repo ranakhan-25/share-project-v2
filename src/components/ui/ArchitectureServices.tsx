@@ -4,6 +4,7 @@ import { motion, type Variants } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { useLang } from "@/lib/i18n";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 
 const experiences = [
   {
@@ -110,10 +111,15 @@ const item: Variants = {
 
 export default function ArchitectureServices() {
   const { t } = useLang();
+  const sectionColors = useLandingSectionColors();
 
   return (
-    <section className="bg-white py-10 text-ink-950 md:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="bg-white py-5 sm:py-8 text-ink-950">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div
+          className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-12"
+          style={{ backgroundColor: sectionColors.architectureServices }}
+        >
         {/* Experience Stats */}
         <motion.div
           variants={container}
@@ -209,6 +215,7 @@ export default function ArchitectureServices() {
               </motion.a>
             ))}
           </motion.div>
+        </div>
         </div>
       </div>
     </section>

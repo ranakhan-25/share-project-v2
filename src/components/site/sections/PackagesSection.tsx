@@ -23,9 +23,11 @@ import {
   purchasePublicPackage,
   type SharePackageRecord,
 } from "@/lib/share-project-api";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 
 export function PackagesSection({ compact = false }: { compact?: boolean }) {
   const { t, taka, num } = useLang();
+  const sectionColors = useLandingSectionColors();
   const [packages, setPackages] = useState<SharePackageRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeSub, setActiveSub] = useState<any>(null);
@@ -154,17 +156,25 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
       className={
         compact
           ? "py-6"
-          : "relative overflow-hidden py-10 sm:py-16 bg-gradient-to-b from-slate-50 via-white to-emerald-50/30 border-y border-slate-100"
+          : "relative bg-white py-5 sm:py-8"
       }
     >
-      {!compact && (
-        <>
-          <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl" />
-          <div className="pointer-events-none absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
-        </>
-      )}
-
-      <div className={compact ? "" : "relative mx-auto max-w-7xl px-5 sm:px-8"}>
+      <div className={compact ? "" : "mx-auto max-w-7xl px-5 sm:px-8"}>
+        <div
+          className={
+            compact
+              ? ""
+              : "relative overflow-hidden rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-12"
+          }
+          style={compact ? undefined : { backgroundColor: sectionColors.packages }}
+        >
+          {!compact && (
+            <>
+              <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl" />
+              <div className="pointer-events-none absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
+            </>
+          )}
+          <div className="relative">
         <div className={`${compact ? "mb-6 flex flex-wrap items-end justify-between gap-4" : "mb-12 text-center"}`}>
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 md:whitespace-nowrap">
             {t({ bn: "আপনার পছন্দের", en: "Choose Your" })}{" "}
@@ -341,6 +351,8 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
               </div>
             );
           })}
+        </div>
+          </div>
         </div>
       </div>
 
