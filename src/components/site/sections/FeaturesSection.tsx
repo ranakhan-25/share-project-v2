@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "motion/react";
 import { Gem, User, ArrowRight, PieChart, FileCheck, TrendingUp, ShieldCheck } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 
 // ডেমো ডাটা - শেয়ার প্রজেক্টের জন্য আপডেট করা হয়েছে
 const FEATURES_DAILY = [
@@ -47,16 +48,20 @@ const FEATURES_SMART = [
 
 export function ShareProjectFeatures() {
   const { t } = useLang();
+  const sectionColors = useLandingSectionColors();
   const [activeTab, setActiveTab] = useState<"daily" | "smart">("daily");
 
   const activeFeatures = activeTab === "daily" ? FEATURES_DAILY : FEATURES_SMART;
 
   return (
-    <section className="relative overflow-hidden bg-white text-ink-950 pt-10">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section
+      className="relative w-full overflow-hidden py-10 sm:py-14 text-ink-950"
+      style={{ backgroundColor: sectionColors.features }}
+    >
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         
         {/* Top Heading */}
-        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <div className="flex flex-col items-center text-center gap-3">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -79,7 +84,7 @@ export function ShareProjectFeatures() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="max-w-sm text-sm leading-relaxed text-ink-950/60 md:text-left"
+            className="max-w-2xl text-sm leading-relaxed text-ink-950/60 text-center"
           >
             {t({
               bn: "Share Project-এর সাথে আপনি পাচ্ছেন সম্পূর্ণ স্বচ্ছ ও নিরাপদ বিনিয়োগ ব্যবস্থা—যা আপনার আর্থিক ভবিষ্যৎ গড়তে সাহায্য করবে।",

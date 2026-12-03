@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Building2, ChevronDown, ChevronLeft, ChevronRight, Landmark, LayoutGrid, MapPin, PieChart, Rocket, Search, Tag } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { CountUp } from "@/components/ui/CountUp";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 import {
   getPublicCategories,
   getPublicSiteSettings,
@@ -167,9 +168,9 @@ export function Hero() {
   ];
 
   return (
-    <section className="relative isolate mt-[68px] flex min-h-[calc(100svh-68px)] sm:h-[calc(100vh-68px)] w-full flex-col justify-end overflow-hidden pt-4 pb-5 sm:pt-8 sm:pb-8 text-slate-900">
+    <section className="relative isolate mt-[68px] flex min-h-[520px] sm:h-[580px] lg:h-[520px] flex-col justify-end overflow-hidden pt-4 pb-5 sm:pt-8 sm:pb-8 text-slate-900">
       {/* 4-Second Right-to-Left Auto-Sliding Background Images (Up to 5 from Admin) */}
-      <div className="absolute inset-0 -z-20 bg-slate-100">
+      <div className="absolute inset-0 -z-20 bg-slate-100 ">
         <AnimatePresence mode="sync" custom={slideDirection} initial={false}>
           <motion.img
             key={`${slideIndex}-${slides[slideIndex]}`}
@@ -211,7 +212,7 @@ export function Hero() {
         <ChevronRight className="h-5 w-5" />
       </button>
 
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
+      <div className="mx-auto w-full px-2 sm:px-3">
         <div className="rounded-3xl border border-blue-200/45 bg-blue-500/15 p-4 sm:p-6 backdrop-blur-[2px] shadow-2xl shadow-slate-900/10">
           {/* Top Eyebrow + Headline */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -364,7 +365,8 @@ export function Hero() {
 }
 
 export function StatsStrip() {
-  const { t, num } = useLang();
+  const { t } = useLang();
+  const sectionColors = useLandingSectionColors();
   const items = [
     { to: 12480, suffix: "+", label: { bn: "সক্রিয় শেয়ারহোল্ডার", en: "Active shareholders" } },
     { to: 48, suffix: "+", label: { bn: "চলমান প্রজেক্ট", en: "Live projects" } },
@@ -372,9 +374,12 @@ export function StatsStrip() {
     { to: 99, suffix: "%", label: { bn: "সময়োচিত রিপোর্ট", en: "On-time reporting" } },
   ];
   return (
-    <section className="relative z-10 bg-white pt-4 pb-6">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 border-b border-slate-200">
+    <section
+      className="relative z-10 w-full border-y border-slate-200/80 py-6 sm:py-8 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.05)]"
+      style={{ backgroundColor: sectionColors.statsStrip }}
+    >
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {items.map((it, i) => (
             <motion.div
               key={i}
@@ -382,11 +387,7 @@ export function StatsStrip() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
-              className={`bg-white px-3 py-5 text-center transition-colors hover:bg-emerald-50/40 border-slate-200 ${
-                i % 2 === 0 ? "border-r" : "lg:border-r"
-              } ${i === items.length - 1 ? "lg:border-r-0" : ""} ${
-                i >= 2 ? "border-t lg:border-t-0" : ""
-              }`}
+              className="rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-5 text-center shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
             >
               <div className="text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">
                 <CountUp to={it.to} suffix={it.suffix} />

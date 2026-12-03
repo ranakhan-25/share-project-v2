@@ -4,9 +4,11 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import { Check, ArrowRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 
 export function BusinessFeature() {
   const { t } = useLang();
+  const sectionColors = useLandingSectionColors();
 
   const features = [
     {
@@ -28,9 +30,11 @@ export function BusinessFeature() {
   ];
 
   return (
-    <section className="bg-[#F4F5F4] py-10 sm:py-20 px-5">
-      {/* 🎯 max-w-7xl এবং px-5 sm:px-8 আপনার অন্যান্য সেকশনের সাথে মিল রাখা হয়েছে */}
-      <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2">
+    <section
+      className="w-full py-10 sm:py-20"
+      style={{ backgroundColor: sectionColors.businessFeature }}
+    >
+      <div className="mx-auto grid w-full items-center gap-14 px-4 sm:px-6 lg:px-8 lg:grid-cols-2">
         {/* Left Content */}
         <motion.div
           initial={{ opacity: 0, x: -30 }}

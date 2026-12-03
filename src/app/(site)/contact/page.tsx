@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Contact | যোগাযোগ" };
 
 export default function ContactPage() {
   return (
-    <>
+    <div className="">
       <PageHero
         variant="contact"
         eyebrow={{ bn: "যোগাযোগ", en: "Contact" }}
@@ -16,6 +16,6 @@ export default function ContactPage() {
       />
       <ContactBlock />
       <ContactFaq />
-    </>
+    </div>
   );
 }

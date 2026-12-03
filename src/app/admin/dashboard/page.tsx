@@ -1079,7 +1079,7 @@ export default function ShareProjectAdminDashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 antialiased">
+    <div className="max-w-7xl mx-auto min-h-screen bg-slate-50 text-slate-800 antialiased">
       {/* 1. Share Project Main Site Navbar (as requested: "share project er main navbar ti all dashboard etakbe") */}
       <Navbar />
 

@@ -113,7 +113,7 @@ export default function ArchitectureServices() {
 
   return (
     <section className="bg-white py-10 text-ink-950 md:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         {/* Experience Stats */}
         <motion.div
           variants={container}

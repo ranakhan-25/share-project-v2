@@ -18,14 +18,14 @@ import ArchitectureServices from "@/components/ui/ArchitectureServices";
 
 export default function HomePage() {
   return (
-    <>
+    <div className="max-w-7xl mx-auto">
       <Hero />
       <StatsStrip />
       <BusinessCategoriesSection />
       <FeaturedProjects />
       <TopOrganizationsSection />
       <PartnerNetworkSection />
-      <PackagesSection />
+      <PackagesSection placement="landing" />
       <ShareProjectFeatures />
       <ArchitectureServices />
       <BestProperties />
@@ -33,6 +33,6 @@ export default function HomePage() {
       <BenefitsBento />
       <ReturnsCalculator />
       <TestimonialsCta />
-    </>
+    </div>
   );
 }

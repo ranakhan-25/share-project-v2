@@ -19,16 +19,26 @@ import { useLang } from "@/lib/i18n";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import {
   getPublicPackages,
+  getPublicSiteSettings,
   getUserActivePackage,
   purchasePublicPackage,
+  SITE_SETTINGS_CHANGED_EVENT,
+  type PricingDisplayMode,
   type SharePackageRecord,
 } from "@/lib/share-project-api";
 
-export function PackagesSection({ compact = false }: { compact?: boolean }) {
+export function PackagesSection({
+  compact = false,
+  placement = "other",
+}: {
+  compact?: boolean;
+  placement?: "landing" | "pricing" | "other";
+}) {
   const { t, taka, num } = useLang();
   const [packages, setPackages] = useState<SharePackageRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeSub, setActiveSub] = useState<any>(null);
+  const [displayMode, setDisplayMode] = useState<PricingDisplayMode>("both");
 
   const [selectedPkg, setSelectedPkg] = useState<SharePackageRecord | null>(null);
   const [buyerName, setBuyerName] = useState("");
@@ -148,6 +158,34 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
         ? "max-w-4xl mx-auto grid-cols-1 md:grid-cols-2"
         : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
 
+  useEffect(() => {
+    if (compact || placement === "other") return;
+    let active = true;
+    const loadDisplay = (force = false) => {
+      void getPublicSiteSettings(force).then((res) => {
+        if (active && res?.pricingDisplayMode) {
+          setDisplayMode(res.pricingDisplayMode);
+        }
+      });
+    };
+    loadDisplay(false);
+    const onChanged = () => loadDisplay(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, [compact, placement]);
+
+  if (!compact) {
+    if (placement === "landing" && displayMode !== "both" && displayMode !== "landing") {
+      return null;
+    }
+    if (placement === "pricing" && displayMode !== "both" && displayMode !== "pricing") {
+      return null;
+    }
+  }
+
   return (
     <section
       id="packages"
@@ -164,8 +202,8 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
         </>
       )}
 
-      <div className={compact ? "" : "relative mx-auto max-w-7xl px-5 sm:px-8"}>
-        <div className={`${compact ? "mb-6 flex flex-wrap items-end justify-between gap-4" : "mb-12 text-left"}`}>
+      <div className={compact ? "" : "relative mx-auto w-full px-4 sm:px-6 lg:px-8"}>
+        <div className={`${compact ? "mb-6 flex flex-wrap items-end justify-between gap-4" : "mb-12 text-center"}`}>
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 md:whitespace-nowrap">
             {t({ bn: "আপনার পছন্দের", en: "Choose Your" })}{" "}
             <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">

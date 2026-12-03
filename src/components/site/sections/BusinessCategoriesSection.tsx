@@ -7,9 +7,11 @@ import { useLang } from "@/lib/i18n";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import { getPublicCategories } from "@/lib/share-project-api";
+import { useLandingSectionColors } from "@/lib/use-landing-colors";
 
 export function BusinessCategoriesSection() {
   const { t, num } = useLang();
+  const sectionColors = useLandingSectionColors();
   const [categories, setCategories] = useState<
     Array<{ id: number; name: string; code: string; coverImageUrl?: string | null; defaultImageUrl?: string | null }>
   >([]);
@@ -40,11 +42,14 @@ export function BusinessCategoriesSection() {
   if (categories.length === 0) return null;
 
   return (
-    <section className="bg-white py-12">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+    <section
+      className="w-full py-10 sm:py-12"
+      style={{ backgroundColor: sectionColors.businessCategories }}
+    >
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
           <SectionHeading
-            align="left"
+            align="center"
             eyebrow={{
               bn: "বিজনেস ক্যাটাগরি",
               en: "Business categories",
@@ -54,15 +59,6 @@ export function BusinessCategoriesSection() {
               en: "Browse by business category",
             }}
           />
-
-          <Link
-            href="/organizations"
-            className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
-          >
-            <Building2 className="h-4 w-4" />
-            {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Link>
         </div>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
@@ -99,6 +95,17 @@ export function BusinessCategoriesSection() {
               </Link>
             );
           })}
+        </div>
+
+        <div className="mt-8 flex justify-center">
+          <Link
+            href="/organizations"
+            className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
+          >
+            <Building2 className="h-4 w-4" />
+            {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
         </div>
       </div>
     </section>

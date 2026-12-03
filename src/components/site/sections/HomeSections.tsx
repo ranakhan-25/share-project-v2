@@ -69,7 +69,7 @@ export function HowItWorks() {
   return (
     <section className="relative overflow-hidden bg-white py-10 sm:py-24">
       <div className="bg-grid-light absolute inset-0" />
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="relative mx-auto w-full px-2 sm:px-3">
         <SectionHeading
           eyebrow={{ bn: "কীভাবে কাজ করে", en: "How it works" }}
           title={{
@@ -256,12 +256,12 @@ export function FeaturedProjects() {
 
   return (
     <section className="bg-slate-50 py-10">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
 
         {/* Section Heading */}
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+        <div className="text-center">
           <SectionHeading
-            align="left"
+            align="center"
             singleLine
             eyebrow={{
               bn: "ফিচার্ড প্রজেক্ট",
@@ -272,20 +272,6 @@ export function FeaturedProjects() {
               en: "Projects with shares available now",
             }}
           />
-
-          <Reveal className="shrink-0">
-            <Link
-              href="/projects"
-              className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
-            >
-              {t({
-                bn: "সব প্রজেক্ট দেখুন",
-                en: "View all projects",
-              })}
-
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Link>
-          </Reveal>
         </div>
 
         {/* Projects Grid — 4 per row on desktop, 8 latest projects total */}
@@ -444,6 +430,19 @@ export function FeaturedProjects() {
             </div>
           )}
         </div>
+
+        <Reveal className="mt-10 flex justify-center">
+          <Link
+            href="/projects"
+            className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
+          >
+            {t({
+              bn: "সব প্রজেক্ট দেখুন",
+              en: "View all projects",
+            })}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </Reveal>
       </div>
 
       {/* Share Project Modal */}
@@ -462,7 +461,7 @@ export function BenefitsBento() {
   return (
     <section className="relative overflow-hidden bg-ink-950 py-10 sm:py-20 text-white ">
       <div className="absolute left-1/2 top-0 h-96 w-[56rem] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[110px]" />
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="relative mx-auto w-full px-2 sm:px-3">
         <SectionHeading
           dark
           eyebrow={{ bn: "কেন Share Project", en: "Why Share Project" }}
@@ -641,7 +640,7 @@ export function ReturnsCalculator() {
     <section className="relative overflow-hidden bg-white py-10 sm:py-24">
       <div className="absolute -right-40 top-20 h-96 w-96 rounded-full bg-sky-100 blur-3xl" />
       <div className="absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-emerald-100 blur-3xl" />
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="relative mx-auto w-full px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow={{ bn: "রিটার্ন ক্যালকুলেটর", en: "Returns calculator" }}
           title={{
@@ -791,7 +790,7 @@ export function TestimonialsCta() {
   ];
   return (
     <section className="bg-slate-50 py-10 sm:py-20">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow={{ bn: "শেয়ারহোল্ডারদের কথা", en: "Shareholder stories" }}
           title={{

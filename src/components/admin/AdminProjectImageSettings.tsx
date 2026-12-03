@@ -14,6 +14,7 @@ import {
   Building2,
   CheckCircle2,
   Search,
+  Palette,
 } from "lucide-react";
 import {
   BASE_GLOBAL_DEFAULT_IMAGE,
@@ -38,11 +39,14 @@ import {
 import {
   applyOwnerDefaultImageToEmptyApi,
   clearSiteSettingsClientCache,
+  DEFAULT_LANDING_SECTION_COLORS,
   getOwnerProjects,
   getPublicSiteSettings,
   HERO_IMAGE_CHANGED_EVENT,
   SITE_SETTINGS_CHANGED_EVENT,
   updateOwnerProjectThumbnailApi,
+  type LandingSectionColorKey,
+  type PricingDisplayMode,
 } from "@/lib/share-project-api";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { useLang } from "@/lib/i18n";
@@ -78,6 +82,18 @@ export function AdminProjectImageSettings() {
   const [contactAddress, setContactAddress] = useState<string>("গুলশান-২, ঢাকা ১২১২, বাংলাদেশ");
   const [contactAddressEn, setContactAddressEn] = useState<string>("Gulshan-2, Dhaka 1212, Bangladesh");
   const [savingBranding, setSavingBranding] = useState(false);
+
+  const [landingColors, setLandingColors] = useState<Record<LandingSectionColorKey, string>>({
+    ...DEFAULT_LANDING_SECTION_COLORS,
+  });
+  const [savingLandingColors, setSavingLandingColors] = useState(false);
+
+  const [pricingDisplayMode, setPricingDisplayMode] = useState<PricingDisplayMode>("both");
+  const [savingPricingDisplay, setSavingPricingDisplay] = useState(false);
+
+  const [projectsBannerInput, setProjectsBannerInput] = useState<string>("");
+  const [projectsBannerPreview, setProjectsBannerPreview] = useState<string>("/image/images1.jpg");
+  const [savingProjectsBanner, setSavingProjectsBanner] = useState(false);
 
   const isAdminUser = () => {
     const u = getStoredUser() as any;
@@ -119,9 +135,85 @@ export function AdminProjectImageSettings() {
         if (res?.contactEmail) setContactEmail(res.contactEmail);
         if (res?.contactAddress) setContactAddress(res.contactAddress);
         if (res?.contactAddressEn) setContactAddressEn(res.contactAddressEn);
+        if (res?.landingSectionColors) {
+          setLandingColors({
+            ...DEFAULT_LANDING_SECTION_COLORS,
+            ...res.landingSectionColors,
+          });
+        }
+        if (res?.pricingDisplayMode) {
+          setPricingDisplayMode(res.pricingDisplayMode);
+        }
+        const pBanner = res?.projectsBannerImageUrl || "/image/images1.jpg";
+        setProjectsBannerPreview(pBanner);
+        setProjectsBannerInput(pBanner === "/image/images1.jpg" ? "" : pBanner);
       });
     }
   }, []);
+
+  async function handleSaveProjectsBanner(overrideUrl?: string) {
+    const val = overrideUrl !== undefined ? overrideUrl : projectsBannerInput.trim();
+    setSavingProjectsBanner(true);
+    try {
+      const res: any = await updateAdminSiteSettings({ projectsBannerImageUrl: val });
+      const data = res?.data || res || {};
+      const updatedUrl = data?.projectsBannerImageUrl || "/image/images1.jpg";
+      setProjectsBannerPreview(updatedUrl);
+      setProjectsBannerInput(updatedUrl === "/image/images1.jpg" ? "" : updatedUrl);
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "প্রজেক্ট পেজের ব্যানার ছবি আপডেট হয়েছে!",
+          en: "Projects page banner image updated!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update projects banner image");
+    } finally {
+      setSavingProjectsBanner(false);
+    }
+  }
+
+  async function handleSavePricingDisplayMode(modeToSave?: PricingDisplayMode) {
+    const mode = modeToSave || pricingDisplayMode;
+    setSavingPricingDisplay(true);
+    try {
+      await updateAdminSiteSettings({ pricingDisplayMode: mode });
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "প্রাইসিং সেকশন প্রদর্শন সেটিংস সেভ হয়েছে!",
+          en: "Pricing display settings saved!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to save pricing display mode");
+    } finally {
+      setSavingPricingDisplay(false);
+    }
+  }
+
+  async function handleSaveLandingColors(nextColors?: Record<LandingSectionColorKey, string>) {
+    const payload = nextColors || landingColors;
+    setSavingLandingColors(true);
+    try {
+      await updateAdminSiteSettings({ landingSectionColors: payload });
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "ল্যান্ডিং পেজের সেকশন কালার সেভ হয়েছে!",
+          en: "Landing section colors saved!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to save landing section colors");
+    } finally {
+      setSavingLandingColors(false);
+    }
+  }
 
   async function handleSaveHeroSlider(nextSlides: string[]) {
     const cleaned = nextSlides.map((s) => s.trim()).filter(Boolean).slice(0, 5);
@@ -778,6 +870,340 @@ export function AdminProjectImageSettings() {
                   {savingBranding
                     ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." })
                     : t({ bn: "লোগো ও কন্টাক্ট তথ্য সেভ করুন", en: "Save Logo & Contact Info" })}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isAdminUser() && (
+        <div className="rounded-3xl border border-emerald-200/80 bg-white p-6 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                <Palette className="h-3.5 w-3.5" />
+                {t({ bn: "ল্যান্ডিং পেজ থিম", en: "Landing Page Theme" })}
+              </div>
+              <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+                {t({
+                  bn: "ল্যান্ডিং পেজের সেকশন ব্যাকগ্রাউন্ড কালার",
+                  en: "Landing Page Section Background Colors",
+                })}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {t({
+                  bn: "প্রতিটি সেকশনের কন্টেনারের ভেতরের হালকা ব্যাকগ্রাউন্ড কালার এখান থেকে ডায়নামিকভাবে পরিবর্তন করুন।",
+                  en: "Dynamically customize the light background color inside each landing page section container.",
+                })}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={savingLandingColors}
+                onClick={() => {
+                  const reset = { ...DEFAULT_LANDING_SECTION_COLORS };
+                  setLandingColors(reset);
+                  void handleSaveLandingColors(reset);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t({ bn: "ডিফল্ট রিসেট", en: "Reset Defaults" })}
+              </button>
+              <button
+                type="button"
+                disabled={savingLandingColors}
+                onClick={() => void handleSaveLandingColors()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <Check className="h-3.5 w-3.5" />
+                {savingLandingColors
+                  ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." })
+                  : t({ bn: "কালার সেভ করুন", en: "Save Colors" })}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {(
+              [
+                { key: "statsStrip", bn: "পরিসংখ্যান (Stats Strip)", en: "Stats Strip" },
+                { key: "businessCategories", bn: "বিজনেস ক্যাটাগরি", en: "Business Categories" },
+                { key: "topOrganizations", bn: "টপ অর্গানাইজেশনস", en: "Top Organizations" },
+                { key: "features", bn: "শেয়ার বিনিয়োগ ফিচারসমূহ", en: "Share Investing Features" },
+                { key: "businessFeature", bn: "এজেন্সিগুলোর জন্য ব্যবসা", en: "For Agencies (Business)" },
+              ] as Array<{ key: LandingSectionColorKey; bn: string; en: string }>
+            ).map((sec) => {
+              const value = landingColors[sec.key] || DEFAULT_LANDING_SECTION_COLORS[sec.key];
+              const presets = ["#f8fafc", "#f0fdf4", "#f0f9ff", "#f7fee7", "#fffbeb", "#fdf2f8", "#f5f3ff", "#ffffff"];
+              return (
+                <div
+                  key={sec.key}
+                  className="rounded-2xl border border-slate-200 p-3.5 transition"
+                  style={{ backgroundColor: value }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-800">{t({ bn: sec.bn, en: sec.en })}</span>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="color"
+                        value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : "#f8fafc"}
+                        onChange={(e) =>
+                          setLandingColors((prev) => ({ ...prev, [sec.key]: e.target.value }))
+                        }
+                        className="h-7 w-8 cursor-pointer rounded-md border border-slate-300 bg-white p-0.5"
+                      />
+                      <input
+                        type="text"
+                        value={value}
+                        onChange={(e) =>
+                          setLandingColors((prev) => ({ ...prev, [sec.key]: e.target.value }))
+                        }
+                        className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-mono text-slate-700 outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                    {presets.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        title={hex}
+                        onClick={() => setLandingColors((prev) => ({ ...prev, [sec.key]: hex }))}
+                        className={`h-5 w-5 rounded-full border transition hover:scale-110 ${
+                          value.toLowerCase() === hex ? "border-emerald-600 ring-2 ring-emerald-400/50" : "border-slate-300"
+                        }`}
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {isAdminUser() && (
+        <div className="rounded-3xl border border-indigo-200/80 bg-white p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
+                <Layers className="h-3.5 w-3.5" />
+                {t({ bn: "প্রাইসিং দৃশ্যমানতা", en: "Pricing Visibility" })}
+              </div>
+              <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+                {t({
+                  bn: "প্রাইসিং সেকশন কোথায় দেখাবে তা নির্বাচন করুন",
+                  en: "Control Where Pricing Section Appears",
+                })}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {t({
+                  bn: "সিলেক্ট অপশন থেকে ঠিক করুন প্রাইসিং প্ল্যান সেকশনটি ল্যান্ডিং পেজ, প্রাইসিং পেজ, নাকি উভয় জায়গায় দেখাবে অথবা বন্ধ থাকবে।",
+                  en: "Use the select dropdown to decide whether the pricing section appears on the landing page, pricing page, both, or nowhere.",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingPricingDisplay}
+              onClick={() => void handleSavePricingDisplayMode()}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              <Check className="h-3.5 w-3.5" />
+              {savingPricingDisplay
+                ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." })
+                : t({ bn: "ডিসপ্লে সেটিংস সেভ করুন", en: "Save Display Setting" })}
+            </button>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 md:items-center">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                {t({ bn: "প্রদর্শন অবস্থান সিলেক্ট করুন", en: "Select Display Location" })}
+              </label>
+              <select
+                value={pricingDisplayMode}
+                onChange={(e) => setPricingDisplayMode(e.target.value as PricingDisplayMode)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              >
+                <option value="both">
+                  {t({
+                    bn: "ল্যান্ডিং পেজ ও প্রাইসিং পেজ (দুই জায়গায়ই দেখাবে)",
+                    en: "Both Landing Page & Pricing Page",
+                  })}
+                </option>
+                <option value="landing">
+                  {t({
+                    bn: "শুধুমাত্র ল্যান্ডিং পেজে দেখাবে",
+                    en: "Landing Page Only",
+                  })}
+                </option>
+                <option value="pricing">
+                  {t({
+                    bn: "শুধুমাত্র প্রাইসিং পেজে দেখাবে",
+                    en: "Pricing Page Only",
+                  })}
+                </option>
+                <option value="none">
+                  {t({
+                    bn: "কোনো জায়গায় দেখাবে না (বন্ধ থাকবে)",
+                    en: "Nowhere (Hidden Everywhere)",
+                  })}
+                </option>
+              </select>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-2.5">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                {t({ bn: "বর্তমানে সিলেক্ট করা অবস্থা", en: "Currently Selected Status" })}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                    pricingDisplayMode === "both" || pricingDisplayMode === "landing"
+                      ? "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300"
+                      : "bg-slate-200/80 text-slate-600"
+                  }`}
+                >
+                  {pricingDisplayMode === "both" || pricingDisplayMode === "landing" ? "✓" : "✕"}{" "}
+                  {t({ bn: "ল্যান্ডিং পেজ (/):", en: "Landing Page (/):" })}{" "}
+                  {pricingDisplayMode === "both" || pricingDisplayMode === "landing"
+                    ? t({ bn: "দেখাবে", en: "Visible" })
+                    : t({ bn: "লুকানো", en: "Hidden" })}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                    pricingDisplayMode === "both" || pricingDisplayMode === "pricing"
+                      ? "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300"
+                      : "bg-slate-200/80 text-slate-600"
+                  }`}
+                >
+                  {pricingDisplayMode === "both" || pricingDisplayMode === "pricing" ? "✓" : "✕"}{" "}
+                  {t({ bn: "প্রাইসিং পেজ (/pricing):", en: "Pricing Page (/pricing):" })}{" "}
+                  {pricingDisplayMode === "both" || pricingDisplayMode === "pricing"
+                    ? t({ bn: "দেখাবে", en: "Visible" })
+                    : t({ bn: "লুকানো", en: "Hidden" })}
+                </span>
+              </div>
+              <p className="text-xs text-slate-600">
+                {pricingDisplayMode === "both" &&
+                  t({
+                    bn: "হোম পেজ এবং প্রাইসিং পেজ—দুই জায়গাতেই প্যাকেজ কার্ডগুলো প্রদর্শিত হবে।",
+                    en: "Pricing packages will be shown on both Home and Pricing pages.",
+                  })}
+                {pricingDisplayMode === "landing" &&
+                  t({
+                    bn: "প্যাকেজ কার্ডগুলো শুধুমাত্র হোম/ল্যান্ডিং পেজে দেখাবে, প্রাইসিং পেজে দেখাবে না।",
+                    en: "Pricing packages will only be shown on the Landing page, hidden on /pricing.",
+                  })}
+                {pricingDisplayMode === "pricing" &&
+                  t({
+                    bn: "প্যাকেজ কার্ডগুলো শুধুমাত্র /pricing পেজে দেখাবে, ল্যান্ডিং পেজে দেখাবে না।",
+                    en: "Pricing packages will only be shown on /pricing, hidden on the Landing page.",
+                  })}
+                {pricingDisplayMode === "none" &&
+                  t({
+                    bn: "ল্যান্ডিং পেজ এবং প্রাইসিং পেজ—কোনো জায়গাতেই প্রাইসিং সেকশন দেখাবে না।",
+                    en: "Pricing section is hidden on both Landing and Pricing pages.",
+                  })}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isAdminUser() && (
+        <div className="rounded-3xl border border-teal-200/80 bg-white p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 ring-1 ring-teal-200">
+                <ImageIcon className="h-3.5 w-3.5" />
+                {t({ bn: "প্রজেক্ট পেজ ব্যানার", en: "Projects Page Banner" })}
+              </div>
+              <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+                {t({
+                  bn: "সব প্রজেক্ট পেজের ব্যানার ছবি পরিবর্তন করুন",
+                  en: "Projects Page Banner Right-Side Image",
+                })}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {t({
+                  bn: "প্রজেক্ট পেজের (/projects) ব্যানারের ডান পাশের ছবিটি এখান থেকে আপলোড বা URL দিয়ে পরিবর্তন করুন।",
+                  en: "Upload or paste an image URL for the right-side banner image on the /projects page.",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingProjectsBanner}
+              onClick={() => void handleSaveProjectsBanner("")}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t({ bn: "ডিফল্ট রিসেট", en: "Reset Default" })}
+            </button>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-[240px_1fr] items-center">
+            <div className="relative h-40 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={projectsBannerPreview}
+                alt="Projects Banner Preview"
+                onError={(e) => {
+                  if (!e.currentTarget.src.endsWith("/image/images1.jpg")) {
+                    e.currentTarget.src = "/image/images1.jpg";
+                  }
+                }}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <input
+                  type="url"
+                  value={projectsBannerInput}
+                  onChange={(e) => setProjectsBannerInput(e.target.value)}
+                  placeholder="https://... or upload image"
+                  className="flex-1 min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-teal-500"
+                />
+                <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0">
+                  <Upload className="h-3.5 w-3.5 text-teal-600" />
+                  {t({ bn: "ছবি আপলোড", en: "Upload" })}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={savingProjectsBanner}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const compressed = await compressImageFileToDataUrl(file);
+                        setProjectsBannerInput(compressed);
+                        setProjectsBannerPreview(compressed);
+                        await handleSaveProjectsBanner(compressed);
+                      } catch {
+                        toast.error("Failed to process image");
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
+                <button
+                  type="button"
+                  disabled={savingProjectsBanner}
+                  onClick={() => void handleSaveProjectsBanner()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 disabled:opacity-50 shrink-0"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  {savingProjectsBanner
+                    ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." })
+                    : t({ bn: "সেভ করুন", en: "Save" })}
                 </button>
               </div>
             </div>

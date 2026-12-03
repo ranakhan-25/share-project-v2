@@ -668,6 +668,37 @@ export interface UserNotificationItem {
 export const SITE_SETTINGS_CHANGED_EVENT = "share-project:site-settings-changed";
 export const HERO_IMAGE_CHANGED_EVENT = SITE_SETTINGS_CHANGED_EVENT;
 
+export type LandingSectionColorKey =
+  | "statsStrip"
+  | "businessCategories"
+  | "featuredProjects"
+  | "topOrganizations"
+  | "partnerNetwork"
+  | "packages"
+  | "features"
+  | "architectureServices"
+  | "bestProperties"
+  | "businessFeature"
+  | "returnsCalculator"
+  | "testimonials";
+
+export const DEFAULT_LANDING_SECTION_COLORS: Record<LandingSectionColorKey, string> = {
+  statsStrip: "#f8fafc",
+  businessCategories: "#f0fdf4",
+  featuredProjects: "#f8fafc",
+  topOrganizations: "#f0f9ff",
+  partnerNetwork: "#fafaf9",
+  packages: "#f0fdf4",
+  features: "#f7fee7",
+  architectureServices: "#f8fafc",
+  bestProperties: "#fffbeb",
+  businessFeature: "#f4f5f4",
+  returnsCalculator: "#f0fdfa",
+  testimonials: "#f8fafc",
+};
+
+export type PricingDisplayMode = "both" | "landing" | "pricing" | "none";
+
 export type PublicSiteSettings = {
   heroImageUrl: string;
   heroSliderImages: string[];
@@ -677,6 +708,9 @@ export type PublicSiteSettings = {
   contactEmail: string;
   contactAddress: string;
   contactAddressEn: string;
+  landingSectionColors: Record<LandingSectionColorKey, string>;
+  pricingDisplayMode: PricingDisplayMode;
+  projectsBannerImageUrl: string;
   updatedAt?: string;
 };
 
@@ -689,6 +723,9 @@ const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   contactEmail: "malikana@gmail.com",
   contactAddress: "গুলশান-২, ঢাকা ১২১২, বাংলাদেশ",
   contactAddressEn: "Gulshan-2, Dhaka 1212, Bangladesh",
+  landingSectionColors: { ...DEFAULT_LANDING_SECTION_COLORS },
+  pricingDisplayMode: "both",
+  projectsBannerImageUrl: "/image/images1.jpg",
 };
 
 let siteSettingsCacheData: { data: PublicSiteSettings; expiry: number } | null = null;
@@ -718,6 +755,16 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
         ? data.partnerLogos.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
         : [];
       const fallbackHero = resolveBackendAssetUrl(data?.heroImageUrl) || DEFAULT_SITE_SETTINGS.heroImageUrl;
+      const mergedColors: Record<LandingSectionColorKey, string> = {
+        ...DEFAULT_LANDING_SECTION_COLORS,
+        ...(data?.landingSectionColors && typeof data.landingSectionColors === "object"
+          ? Object.fromEntries(
+              Object.entries(data.landingSectionColors).filter(
+                ([k, v]) => k in DEFAULT_LANDING_SECTION_COLORS && typeof v === "string" && v.trim().length > 0,
+              ),
+            )
+          : {}),
+      };
       const merged: PublicSiteSettings = {
         heroImageUrl: resolvedSlides[0] || fallbackHero,
         heroSliderImages: resolvedSlides.length > 0 ? resolvedSlides : [fallbackHero],
@@ -727,6 +774,12 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
         contactEmail: data?.contactEmail || DEFAULT_SITE_SETTINGS.contactEmail,
         contactAddress: data?.contactAddress || DEFAULT_SITE_SETTINGS.contactAddress,
         contactAddressEn: data?.contactAddressEn || DEFAULT_SITE_SETTINGS.contactAddressEn,
+        landingSectionColors: mergedColors,
+        pricingDisplayMode: (["both", "landing", "pricing", "none"].includes(String(data?.pricingDisplayMode || ""))
+          ? data?.pricingDisplayMode
+          : "both") as PricingDisplayMode,
+        projectsBannerImageUrl:
+          resolveBackendAssetUrl(data?.projectsBannerImageUrl) || DEFAULT_SITE_SETTINGS.projectsBannerImageUrl,
         updatedAt: data?.updatedAt,
       };
       siteSettingsCacheData = { data: merged, expiry: Date.now() + 30_000 };

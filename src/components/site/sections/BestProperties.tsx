@@ -8,8 +8,8 @@ export function BestProperties() {
   const { t, taka } = useLang();
 
   return (
-    <section className="bg-white py-10 text-ink-950 ">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+    <section className="bg-white py-10 text-ink-950">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -18,14 +18,12 @@ export function BestProperties() {
           transition={{ duration: 0.6 }}
           className="mb-10 sm:mb-14"
         >
-          <h2 className="flex flex-wrap gap-x-3 text-4xl tracking-tight sm:text-5xl lg:text-6xl">
-            {/* Serif Font for "Best" */}
-            <span className="font-serif text-ink-950">
+          <h2 className="flex flex-wrap justify-center text-center gap-x-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+            <span>
               {t({ bn: "সেরা", en: "Best" })}
             </span>
-            {/* Italic Serif Font for "properties" */}
-            <span className="font-serif italic text-emerald-600">
-              {t({ bn: "প্রপার্টিসমূহ", en: "properties" })}
+            <span className="text-emerald-600">
+              {t({ bn: "প্রপার্টিসমূহ", en: "Properties" })}
             </span>
           </h2>
         </motion.div>
