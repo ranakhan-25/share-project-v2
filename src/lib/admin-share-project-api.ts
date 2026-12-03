@@ -541,6 +541,7 @@ export async function updateAdminSiteSettings(payload: {
   contactAddressEn?: string;
   landingSectionColors?: Record<string, string>;
   pricingDisplayMode?: "both" | "landing" | "pricing" | "none";
+  projectsBannerImageUrl?: string;
 }) {
   return request(`/share-project/admin/site-settings`, {
     method: "PATCH",

@@ -24,7 +24,11 @@ import { useLang } from "@/lib/i18n";
 import { PageHero } from "@/components/site/sections/PageHero";
 import { ImageTintedCard } from "@/components/ui/ImageTintedCard";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
-import { getPublicCategories } from "@/lib/share-project-api";
+import {
+  getPublicCategories,
+  getPublicSiteSettings,
+  SITE_SETTINGS_CHANGED_EVENT,
+} from "@/lib/share-project-api";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import type { OwnerProject } from "@/lib/owner-projects";
 import type { InvestorProject } from "@/data/investorProjects";
@@ -60,6 +64,7 @@ export default function ProjectsPage() {
   const [categoryMetaList, setCategoryMetaList] = useState<
     Array<{ id: number; name: string; code: string; coverImageUrl?: string | null; defaultImageUrl?: string | null }>
   >([]);
+  const [projectsBannerImage, setProjectsBannerImage] = useState<string>("/image/images1.jpg");
   const pageSize = 12;
 
   useEffect(() => {
@@ -77,6 +82,22 @@ export default function ProjectsPage() {
     void getPublicCategories()
       .then((rows) => setCategoryMetaList(Array.isArray(rows) ? rows : []))
       .catch(() => setCategoryMetaList([]));
+
+    let active = true;
+    const loadBanner = (force = false) => {
+      void getPublicSiteSettings(force).then((res) => {
+        if (active && res?.projectsBannerImageUrl) {
+          setProjectsBannerImage(res.projectsBannerImageUrl);
+        }
+      });
+    };
+    loadBanner(false);
+    const onSettingsChanged = () => loadBanner(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onSettingsChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onSettingsChanged);
+    };
   }, []);
 
   useEffect(() => {
@@ -354,13 +375,16 @@ export default function ProjectsPage() {
             {/* Right Side: Banner Image */}
             <div className="lg:col-span-6">
               <div className="relative h-[340px] sm:h-[420px] lg:h-[460px] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100 shadow-lg">
-                <Image
-                  src="/image/images1.jpg"
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={projectsBannerImage}
                   alt={t({ bn: "বাণিজ্যিক প্রজেক্ট ব্যানার", en: "Commercial Projects Banner" })}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
+                  onError={(e) => {
+                    if (!e.currentTarget.src.endsWith("/image/images1.jpg")) {
+                      e.currentTarget.src = "/image/images1.jpg";
+                    }
+                  }}
+                  className="h-full w-full object-cover"
                 />
 
                 {/* Subtle bottom summary overlay */}

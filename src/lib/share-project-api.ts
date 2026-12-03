@@ -710,6 +710,7 @@ export type PublicSiteSettings = {
   contactAddressEn: string;
   landingSectionColors: Record<LandingSectionColorKey, string>;
   pricingDisplayMode: PricingDisplayMode;
+  projectsBannerImageUrl: string;
   updatedAt?: string;
 };
 
@@ -724,6 +725,7 @@ const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   contactAddressEn: "Gulshan-2, Dhaka 1212, Bangladesh",
   landingSectionColors: { ...DEFAULT_LANDING_SECTION_COLORS },
   pricingDisplayMode: "both",
+  projectsBannerImageUrl: "/image/images1.jpg",
 };
 
 let siteSettingsCacheData: { data: PublicSiteSettings; expiry: number } | null = null;
@@ -776,6 +778,8 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
         pricingDisplayMode: (["both", "landing", "pricing", "none"].includes(String(data?.pricingDisplayMode || ""))
           ? data?.pricingDisplayMode
           : "both") as PricingDisplayMode,
+        projectsBannerImageUrl:
+          resolveBackendAssetUrl(data?.projectsBannerImageUrl) || DEFAULT_SITE_SETTINGS.projectsBannerImageUrl,
         updatedAt: data?.updatedAt,
       };
       siteSettingsCacheData = { data: merged, expiry: Date.now() + 30_000 };

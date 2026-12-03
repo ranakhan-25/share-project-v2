@@ -91,6 +91,10 @@ export function AdminProjectImageSettings() {
   const [pricingDisplayMode, setPricingDisplayMode] = useState<PricingDisplayMode>("both");
   const [savingPricingDisplay, setSavingPricingDisplay] = useState(false);
 
+  const [projectsBannerInput, setProjectsBannerInput] = useState<string>("");
+  const [projectsBannerPreview, setProjectsBannerPreview] = useState<string>("/image/images1.jpg");
+  const [savingProjectsBanner, setSavingProjectsBanner] = useState(false);
+
   const isAdminUser = () => {
     const u = getStoredUser() as any;
     const role = String(u?.role || "").toLowerCase();
@@ -140,9 +144,36 @@ export function AdminProjectImageSettings() {
         if (res?.pricingDisplayMode) {
           setPricingDisplayMode(res.pricingDisplayMode);
         }
+        const pBanner = res?.projectsBannerImageUrl || "/image/images1.jpg";
+        setProjectsBannerPreview(pBanner);
+        setProjectsBannerInput(pBanner === "/image/images1.jpg" ? "" : pBanner);
       });
     }
   }, []);
+
+  async function handleSaveProjectsBanner(overrideUrl?: string) {
+    const val = overrideUrl !== undefined ? overrideUrl : projectsBannerInput.trim();
+    setSavingProjectsBanner(true);
+    try {
+      const res: any = await updateAdminSiteSettings({ projectsBannerImageUrl: val });
+      const data = res?.data || res || {};
+      const updatedUrl = data?.projectsBannerImageUrl || "/image/images1.jpg";
+      setProjectsBannerPreview(updatedUrl);
+      setProjectsBannerInput(updatedUrl === "/image/images1.jpg" ? "" : updatedUrl);
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "প্রজেক্ট পেজের ব্যানার ছবি আপডেট হয়েছে!",
+          en: "Projects page banner image updated!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update projects banner image");
+    } finally {
+      setSavingProjectsBanner(false);
+    }
+  }
 
   async function handleSavePricingDisplayMode(modeToSave?: PricingDisplayMode) {
     const mode = modeToSave || pricingDisplayMode;
@@ -1080,6 +1111,101 @@ export function AdminProjectImageSettings() {
                     en: "Pricing section is hidden on both Landing and Pricing pages.",
                   })}
               </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isAdminUser() && (
+        <div className="rounded-3xl border border-teal-200/80 bg-white p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 ring-1 ring-teal-200">
+                <ImageIcon className="h-3.5 w-3.5" />
+                {t({ bn: "প্রজেক্ট পেজ ব্যানার", en: "Projects Page Banner" })}
+              </div>
+              <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+                {t({
+                  bn: "সব প্রজেক্ট পেজের ব্যানার ছবি পরিবর্তন করুন",
+                  en: "Projects Page Banner Right-Side Image",
+                })}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {t({
+                  bn: "প্রজেক্ট পেজের (/projects) ব্যানারের ডান পাশের ছবিটি এখান থেকে আপলোড বা URL দিয়ে পরিবর্তন করুন।",
+                  en: "Upload or paste an image URL for the right-side banner image on the /projects page.",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingProjectsBanner}
+              onClick={() => void handleSaveProjectsBanner("")}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t({ bn: "ডিফল্ট রিসেট", en: "Reset Default" })}
+            </button>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-[240px_1fr] items-center">
+            <div className="relative h-40 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={projectsBannerPreview}
+                alt="Projects Banner Preview"
+                onError={(e) => {
+                  if (!e.currentTarget.src.endsWith("/image/images1.jpg")) {
+                    e.currentTarget.src = "/image/images1.jpg";
+                  }
+                }}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <input
+                  type="url"
+                  value={projectsBannerInput}
+                  onChange={(e) => setProjectsBannerInput(e.target.value)}
+                  placeholder="https://... or upload image"
+                  className="flex-1 min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-teal-500"
+                />
+                <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0">
+                  <Upload className="h-3.5 w-3.5 text-teal-600" />
+                  {t({ bn: "ছবি আপলোড", en: "Upload" })}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={savingProjectsBanner}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const compressed = await compressImageFileToDataUrl(file);
+                        setProjectsBannerInput(compressed);
+                        setProjectsBannerPreview(compressed);
+                        await handleSaveProjectsBanner(compressed);
+                      } catch {
+                        toast.error("Failed to process image");
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
+                <button
+                  type="button"
+                  disabled={savingProjectsBanner}
+                  onClick={() => void handleSaveProjectsBanner()}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 disabled:opacity-50 shrink-0"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  {savingProjectsBanner
+                    ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." })
+                    : t({ bn: "সেভ করুন", en: "Save" })}
+                </button>
+              </div>
             </div>
           </div>
         </div>
