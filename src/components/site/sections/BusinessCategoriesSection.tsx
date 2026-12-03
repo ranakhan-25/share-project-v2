@@ -42,12 +42,11 @@ export function BusinessCategoriesSection() {
   if (categories.length === 0) return null;
 
   return (
-    <section className="bg-white py-5 sm:py-7">
-      <div className="mx-auto w-full px-2 sm:px-3">
-        <div
-          className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-10"
-          style={{ backgroundColor: sectionColors.businessCategories }}
-        >
+    <section
+      className="w-full py-10 sm:py-12"
+      style={{ backgroundColor: sectionColors.businessCategories }}
+    >
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <SectionHeading
             align="center"
@@ -107,7 +106,6 @@ export function BusinessCategoriesSection() {
             {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
-        </div>
         </div>
       </div>
     </section>

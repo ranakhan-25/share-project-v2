@@ -18,7 +18,7 @@ import ArchitectureServices from "@/components/ui/ArchitectureServices";
 
 export default function HomePage() {
   return (
-    <>
+    <div className="max-w-7xl mx-auto">
       <Hero />
       <StatsStrip />
       <BusinessCategoriesSection />
@@ -33,6 +33,6 @@ export default function HomePage() {
       <BenefitsBento />
       <ReturnsCalculator />
       <TestimonialsCta />
-    </>
+    </div>
   );
 }

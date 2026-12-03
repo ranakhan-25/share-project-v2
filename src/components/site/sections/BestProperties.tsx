@@ -3,19 +3,13 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { useLang } from "@/lib/i18n";
-import { useLandingSectionColors } from "@/lib/use-landing-colors";
 
 export function BestProperties() {
   const { t, taka } = useLang();
-  const sectionColors = useLandingSectionColors();
 
   return (
-    <section className="bg-white py-5 sm:py-8 text-ink-950">
-      <div className="mx-auto w-full px-2 sm:px-3">
-        <div
-          className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-12"
-          style={{ backgroundColor: sectionColors.bestProperties }}
-        >
+    <section className="bg-white py-10 text-ink-950">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -111,7 +105,6 @@ export function BestProperties() {
               </div>
             </div>
           </motion.div>
-        </div>
         </div>
       </div>
     </section>

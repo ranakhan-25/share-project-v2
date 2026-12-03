@@ -873,16 +873,9 @@ export function AdminProjectImageSettings() {
               [
                 { key: "statsStrip", bn: "পরিসংখ্যান (Stats Strip)", en: "Stats Strip" },
                 { key: "businessCategories", bn: "বিজনেস ক্যাটাগরি", en: "Business Categories" },
-                { key: "featuredProjects", bn: "ফিচার্ড প্রজেক্ট", en: "Featured Projects" },
                 { key: "topOrganizations", bn: "টপ অর্গানাইজেশনস", en: "Top Organizations" },
-                { key: "partnerNetwork", bn: "পার্টনার নেটওয়ার্ক", en: "Partner Network" },
-                { key: "packages", bn: "প্রিমিয়াম প্যাকেজ", en: "Premium Packages" },
                 { key: "features", bn: "শেয়ার বিনিয়োগ ফিচারসমূহ", en: "Share Investing Features" },
-                { key: "architectureServices", bn: "আর্কিটেকচার ও নির্মাণ সেবা", en: "Architecture Services" },
-                { key: "bestProperties", bn: "সেরা প্রপার্টিসমূহ", en: "Best Properties" },
                 { key: "businessFeature", bn: "এজেন্সিগুলোর জন্য ব্যবসা", en: "For Agencies (Business)" },
-                { key: "returnsCalculator", bn: "রিটার্ন ক্যালকুলেটর", en: "Returns Calculator" },
-                { key: "testimonials", bn: "শেয়ারহোল্ডারদের কথা", en: "Testimonials & CTA" },
               ] as Array<{ key: LandingSectionColorKey; bn: string; en: string }>
             ).map((sec) => {
               const value = landingColors[sec.key] || DEFAULT_LANDING_SECTION_COLORS[sec.key];

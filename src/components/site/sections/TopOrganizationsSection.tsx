@@ -36,12 +36,11 @@ export function TopOrganizationsSection() {
   if (!loading && orgs.length === 0) return null;
 
   return (
-    <section className="bg-white py-5 sm:py-7">
-      <div className="mx-auto w-full px-2 sm:px-3">
-        <div
-          className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-10"
-          style={{ backgroundColor: sectionColors.topOrganizations }}
-        >
+    <section
+      className="w-full border-y border-slate-100 py-8 sm:py-12"
+      style={{ backgroundColor: sectionColors.topOrganizations }}
+    >
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="mb-8 text-center">
           <div>
             
@@ -118,7 +117,6 @@ export function TopOrganizationsSection() {
             ))}
           </div>
         )}
-        </div>
       </div>
     </section>
   );

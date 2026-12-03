@@ -374,12 +374,12 @@ export function StatsStrip() {
     { to: 99, suffix: "%", label: { bn: "সময়োচিত রিপোর্ট", en: "On-time reporting" } },
   ];
   return (
-    <section className="relative z-10 bg-white pt-4 pb-6">
-      <div className="mx-auto w-full px-2 sm:px-3">
-        <div
-          className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-2xl border border-slate-200/80"
-          style={{ backgroundColor: sectionColors.statsStrip }}
-        >
+    <section
+      className="relative z-10 w-full pt-4 pb-6"
+      style={{ backgroundColor: sectionColors.statsStrip }}
+    >
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 border-b border-slate-200/80">
           {items.map((it, i) => (
             <motion.div
               key={i}

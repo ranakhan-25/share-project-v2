@@ -54,12 +54,11 @@ export function ShareProjectFeatures() {
   const activeFeatures = activeTab === "daily" ? FEATURES_DAILY : FEATURES_SMART;
 
   return (
-    <section className="relative overflow-hidden bg-white text-ink-950 py-5 sm:py-8">
-      <div className="mx-auto w-full px-2 sm:px-3">
-        <div
-          className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-10"
-          style={{ backgroundColor: sectionColors.features }}
-        >
+    <section
+      className="relative w-full overflow-hidden py-10 sm:py-14 text-ink-950"
+      style={{ backgroundColor: sectionColors.features }}
+    >
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         
         {/* Top Heading */}
         <div className="flex flex-col items-center text-center gap-3">
@@ -209,7 +208,6 @@ export function ShareProjectFeatures() {
             </div>
 
           </div>
-        </div>
         </div>
       </div>
     </section>
