@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "About | আমাদের সম্
 
 export default function AboutPage() {
   return (
-    <>
+    <div className="max-w-7xl mx-auto">
       <PageHero
         variant="about"
         eyebrow={{ bn: " আমাদের সম্পর্কে ", en: "About" }}

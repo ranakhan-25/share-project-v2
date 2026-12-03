@@ -17,7 +17,7 @@ export default function PricingPage() {
           en: "Choose the right plan for your needs and unlock favorites, project comparison, and viewer analytics.",
         }}
       />
-      <PackagesSection />
+      <PackagesSection placement="pricing" />
     </>
   );
 }

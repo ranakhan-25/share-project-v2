@@ -697,6 +697,8 @@ export const DEFAULT_LANDING_SECTION_COLORS: Record<LandingSectionColorKey, stri
   testimonials: "#f8fafc",
 };
 
+export type PricingDisplayMode = "both" | "landing" | "pricing" | "none";
+
 export type PublicSiteSettings = {
   heroImageUrl: string;
   heroSliderImages: string[];
@@ -707,6 +709,7 @@ export type PublicSiteSettings = {
   contactAddress: string;
   contactAddressEn: string;
   landingSectionColors: Record<LandingSectionColorKey, string>;
+  pricingDisplayMode: PricingDisplayMode;
   updatedAt?: string;
 };
 
@@ -720,6 +723,7 @@ const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   contactAddress: "গুলশান-২, ঢাকা ১২১২, বাংলাদেশ",
   contactAddressEn: "Gulshan-2, Dhaka 1212, Bangladesh",
   landingSectionColors: { ...DEFAULT_LANDING_SECTION_COLORS },
+  pricingDisplayMode: "both",
 };
 
 let siteSettingsCacheData: { data: PublicSiteSettings; expiry: number } | null = null;
@@ -769,6 +773,9 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
         contactAddress: data?.contactAddress || DEFAULT_SITE_SETTINGS.contactAddress,
         contactAddressEn: data?.contactAddressEn || DEFAULT_SITE_SETTINGS.contactAddressEn,
         landingSectionColors: mergedColors,
+        pricingDisplayMode: (["both", "landing", "pricing", "none"].includes(String(data?.pricingDisplayMode || ""))
+          ? data?.pricingDisplayMode
+          : "both") as PricingDisplayMode,
         updatedAt: data?.updatedAt,
       };
       siteSettingsCacheData = { data: merged, expiry: Date.now() + 30_000 };

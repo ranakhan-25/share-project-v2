@@ -25,7 +25,7 @@ export default function HomePage() {
       <FeaturedProjects />
       <TopOrganizationsSection />
       <PartnerNetworkSection />
-      <PackagesSection />
+      <PackagesSection placement="landing" />
       <ShareProjectFeatures />
       <ArchitectureServices />
       <BestProperties />

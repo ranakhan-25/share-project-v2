@@ -19,16 +19,26 @@ import { useLang } from "@/lib/i18n";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import {
   getPublicPackages,
+  getPublicSiteSettings,
   getUserActivePackage,
   purchasePublicPackage,
+  SITE_SETTINGS_CHANGED_EVENT,
+  type PricingDisplayMode,
   type SharePackageRecord,
 } from "@/lib/share-project-api";
 
-export function PackagesSection({ compact = false }: { compact?: boolean }) {
+export function PackagesSection({
+  compact = false,
+  placement = "other",
+}: {
+  compact?: boolean;
+  placement?: "landing" | "pricing" | "other";
+}) {
   const { t, taka, num } = useLang();
   const [packages, setPackages] = useState<SharePackageRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeSub, setActiveSub] = useState<any>(null);
+  const [displayMode, setDisplayMode] = useState<PricingDisplayMode>("both");
 
   const [selectedPkg, setSelectedPkg] = useState<SharePackageRecord | null>(null);
   const [buyerName, setBuyerName] = useState("");
@@ -147,6 +157,34 @@ export function PackagesSection({ compact = false }: { compact?: boolean }) {
       : packages.length === 2
         ? "max-w-4xl mx-auto grid-cols-1 md:grid-cols-2"
         : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+
+  useEffect(() => {
+    if (compact || placement === "other") return;
+    let active = true;
+    const loadDisplay = (force = false) => {
+      void getPublicSiteSettings(force).then((res) => {
+        if (active && res?.pricingDisplayMode) {
+          setDisplayMode(res.pricingDisplayMode);
+        }
+      });
+    };
+    loadDisplay(false);
+    const onChanged = () => loadDisplay(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, [compact, placement]);
+
+  if (!compact) {
+    if (placement === "landing" && displayMode !== "both" && displayMode !== "landing") {
+      return null;
+    }
+    if (placement === "pricing" && displayMode !== "both" && displayMode !== "pricing") {
+      return null;
+    }
+  }
 
   return (
     <section

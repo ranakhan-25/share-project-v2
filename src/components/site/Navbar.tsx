@@ -156,7 +156,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+      className={`max-w-7xl mx-auto fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
         scrolled
           ? "border-b border-black/8 bg-white/90 py-2.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.12)] backdrop-blur-xl"
           : "border-b border-black/6 bg-white/95 py-3 backdrop-blur-xl"

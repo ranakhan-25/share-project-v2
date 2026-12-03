@@ -46,6 +46,7 @@ import {
   SITE_SETTINGS_CHANGED_EVENT,
   updateOwnerProjectThumbnailApi,
   type LandingSectionColorKey,
+  type PricingDisplayMode,
 } from "@/lib/share-project-api";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { useLang } from "@/lib/i18n";
@@ -86,6 +87,9 @@ export function AdminProjectImageSettings() {
     ...DEFAULT_LANDING_SECTION_COLORS,
   });
   const [savingLandingColors, setSavingLandingColors] = useState(false);
+
+  const [pricingDisplayMode, setPricingDisplayMode] = useState<PricingDisplayMode>("both");
+  const [savingPricingDisplay, setSavingPricingDisplay] = useState(false);
 
   const isAdminUser = () => {
     const u = getStoredUser() as any;
@@ -133,9 +137,32 @@ export function AdminProjectImageSettings() {
             ...res.landingSectionColors,
           });
         }
+        if (res?.pricingDisplayMode) {
+          setPricingDisplayMode(res.pricingDisplayMode);
+        }
       });
     }
   }, []);
+
+  async function handleSavePricingDisplayMode(modeToSave?: PricingDisplayMode) {
+    const mode = modeToSave || pricingDisplayMode;
+    setSavingPricingDisplay(true);
+    try {
+      await updateAdminSiteSettings({ pricingDisplayMode: mode });
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "প্রাইসিং সেকশন প্রদর্শন সেটিংস সেভ হয়েছে!",
+          en: "Pricing display settings saved!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to save pricing display mode");
+    } finally {
+      setSavingPricingDisplay(false);
+    }
+  }
 
   async function handleSaveLandingColors(nextColors?: Record<LandingSectionColorKey, string>) {
     const payload = nextColors || landingColors;
@@ -924,6 +951,136 @@ export function AdminProjectImageSettings() {
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {isAdminUser() && (
+        <div className="rounded-3xl border border-indigo-200/80 bg-white p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
+                <Layers className="h-3.5 w-3.5" />
+                {t({ bn: "প্রাইসিং দৃশ্যমানতা", en: "Pricing Visibility" })}
+              </div>
+              <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+                {t({
+                  bn: "প্রাইসিং সেকশন কোথায় দেখাবে তা নির্বাচন করুন",
+                  en: "Control Where Pricing Section Appears",
+                })}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {t({
+                  bn: "সিলেক্ট অপশন থেকে ঠিক করুন প্রাইসিং প্ল্যান সেকশনটি ল্যান্ডিং পেজ, প্রাইসিং পেজ, নাকি উভয় জায়গায় দেখাবে অথবা বন্ধ থাকবে।",
+                  en: "Use the select dropdown to decide whether the pricing section appears on the landing page, pricing page, both, or nowhere.",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingPricingDisplay}
+              onClick={() => void handleSavePricingDisplayMode()}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              <Check className="h-3.5 w-3.5" />
+              {savingPricingDisplay
+                ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." })
+                : t({ bn: "ডিসপ্লে সেটিংস সেভ করুন", en: "Save Display Setting" })}
+            </button>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 md:items-center">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                {t({ bn: "প্রদর্শন অবস্থান সিলেক্ট করুন", en: "Select Display Location" })}
+              </label>
+              <select
+                value={pricingDisplayMode}
+                onChange={(e) => setPricingDisplayMode(e.target.value as PricingDisplayMode)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              >
+                <option value="both">
+                  {t({
+                    bn: "ল্যান্ডিং পেজ ও প্রাইসিং পেজ (দুই জায়গায়ই দেখাবে)",
+                    en: "Both Landing Page & Pricing Page",
+                  })}
+                </option>
+                <option value="landing">
+                  {t({
+                    bn: "শুধুমাত্র ল্যান্ডিং পেজে দেখাবে",
+                    en: "Landing Page Only",
+                  })}
+                </option>
+                <option value="pricing">
+                  {t({
+                    bn: "শুধুমাত্র প্রাইসিং পেজে দেখাবে",
+                    en: "Pricing Page Only",
+                  })}
+                </option>
+                <option value="none">
+                  {t({
+                    bn: "কোনো জায়গায় দেখাবে না (বন্ধ থাকবে)",
+                    en: "Nowhere (Hidden Everywhere)",
+                  })}
+                </option>
+              </select>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-2.5">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                {t({ bn: "বর্তমানে সিলেক্ট করা অবস্থা", en: "Currently Selected Status" })}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                    pricingDisplayMode === "both" || pricingDisplayMode === "landing"
+                      ? "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300"
+                      : "bg-slate-200/80 text-slate-600"
+                  }`}
+                >
+                  {pricingDisplayMode === "both" || pricingDisplayMode === "landing" ? "✓" : "✕"}{" "}
+                  {t({ bn: "ল্যান্ডিং পেজ (/):", en: "Landing Page (/):" })}{" "}
+                  {pricingDisplayMode === "both" || pricingDisplayMode === "landing"
+                    ? t({ bn: "দেখাবে", en: "Visible" })
+                    : t({ bn: "লুকানো", en: "Hidden" })}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                    pricingDisplayMode === "both" || pricingDisplayMode === "pricing"
+                      ? "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300"
+                      : "bg-slate-200/80 text-slate-600"
+                  }`}
+                >
+                  {pricingDisplayMode === "both" || pricingDisplayMode === "pricing" ? "✓" : "✕"}{" "}
+                  {t({ bn: "প্রাইসিং পেজ (/pricing):", en: "Pricing Page (/pricing):" })}{" "}
+                  {pricingDisplayMode === "both" || pricingDisplayMode === "pricing"
+                    ? t({ bn: "দেখাবে", en: "Visible" })
+                    : t({ bn: "লুকানো", en: "Hidden" })}
+                </span>
+              </div>
+              <p className="text-xs text-slate-600">
+                {pricingDisplayMode === "both" &&
+                  t({
+                    bn: "হোম পেজ এবং প্রাইসিং পেজ—দুই জায়গাতেই প্যাকেজ কার্ডগুলো প্রদর্শিত হবে।",
+                    en: "Pricing packages will be shown on both Home and Pricing pages.",
+                  })}
+                {pricingDisplayMode === "landing" &&
+                  t({
+                    bn: "প্যাকেজ কার্ডগুলো শুধুমাত্র হোম/ল্যান্ডিং পেজে দেখাবে, প্রাইসিং পেজে দেখাবে না।",
+                    en: "Pricing packages will only be shown on the Landing page, hidden on /pricing.",
+                  })}
+                {pricingDisplayMode === "pricing" &&
+                  t({
+                    bn: "প্যাকেজ কার্ডগুলো শুধুমাত্র /pricing পেজে দেখাবে, ল্যান্ডিং পেজে দেখাবে না।",
+                    en: "Pricing packages will only be shown on /pricing, hidden on the Landing page.",
+                  })}
+                {pricingDisplayMode === "none" &&
+                  t({
+                    bn: "ল্যান্ডিং পেজ এবং প্রাইসিং পেজ—কোনো জায়গাতেই প্রাইসিং সেকশন দেখাবে না।",
+                    en: "Pricing section is hidden on both Landing and Pricing pages.",
+                  })}
+              </p>
+            </div>
           </div>
         </div>
       )}
