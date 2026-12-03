@@ -162,7 +162,7 @@ export function Navbar() {
           : "border-b border-black/6 bg-white/95 py-3 backdrop-blur-xl"
       }`}
     >
-      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:px-8">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-5 sm:px-10 lg:px-14">
         <Logo />
 
         {/* desktop menu */}
