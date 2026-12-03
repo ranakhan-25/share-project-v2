@@ -70,7 +70,7 @@ export function HowItWorks() {
   return (
     <section className="relative overflow-hidden bg-white py-10 sm:py-24">
       <div className="bg-grid-light absolute inset-0" />
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="relative mx-auto w-full px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow={{ bn: "কীভাবে কাজ করে", en: "How it works" }}
           title={{
@@ -258,7 +258,7 @@ export function FeaturedProjects() {
 
   return (
     <section className="bg-white py-5 sm:py-7">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div
           className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-10"
           style={{ backgroundColor: sectionColors.featuredProjects }}
@@ -468,7 +468,7 @@ export function BenefitsBento() {
   return (
     <section className="relative overflow-hidden bg-ink-950 py-10 sm:py-20 text-white ">
       <div className="absolute left-1/2 top-0 h-96 w-[56rem] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[110px]" />
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="relative mx-auto w-full px-4 sm:px-6 lg:px-8">
         <SectionHeading
           dark
           eyebrow={{ bn: "কেন Share Project", en: "Why Share Project" }}
@@ -646,7 +646,7 @@ export function ReturnsCalculator() {
 
   return (
     <section className="relative bg-white py-5 sm:py-8">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div
           className="relative overflow-hidden rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-12"
           style={{ backgroundColor: sectionColors.returnsCalculator }}
@@ -806,7 +806,7 @@ export function TestimonialsCta() {
   ];
   return (
     <section className="bg-white py-5 sm:py-8">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div
           className="rounded-3xl border border-slate-100 px-5 py-8 sm:px-8 sm:py-12"
           style={{ backgroundColor: sectionColors.testimonials }}

@@ -31,7 +31,7 @@ export function BusinessFeature() {
 
   return (
     <section className="bg-white py-5 sm:py-8">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         {/* 🎯 max-w-7xl এবং px-5 sm:px-8 আপনার অন্যান্য সেকশনের সাথে মিল রাখা হয়েছে */}
         <div
           className="grid items-center gap-14 rounded-3xl border border-slate-100 px-5 py-8 sm:px-10 sm:py-14 lg:grid-cols-2"

@@ -212,7 +212,7 @@ export function Hero() {
         <ChevronRight className="h-5 w-5" />
       </button>
 
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-blue-200/45 bg-blue-500/15 p-4 sm:p-6 backdrop-blur-[2px] shadow-2xl shadow-slate-900/10">
           {/* Top Eyebrow + Headline */}
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -375,7 +375,7 @@ export function StatsStrip() {
   ];
   return (
     <section className="relative z-10 bg-white pt-4 pb-6">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div
           className="grid grid-cols-2 lg:grid-cols-4 overflow-hidden rounded-2xl border border-slate-200/80"
           style={{ backgroundColor: sectionColors.statsStrip }}
