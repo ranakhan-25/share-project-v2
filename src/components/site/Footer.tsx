@@ -13,6 +13,11 @@ export function Footer() {
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
   const [siteSettings, setSiteSettings] = useState<PublicSiteSettings | null>(null);
+  const primaryLinks = NAV_LINKS.slice(0, 4);
+  const companyLinks = [
+    ...NAV_LINKS.slice(4),
+    { href: "/login", label: { bn: "লগইন", en: "Login" } },
+  ];
 
   useEffect(() => {
     let active = true;
@@ -33,11 +38,11 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-slate-200 bg-slate-50 text-slate-900">
       <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[60rem] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl" />
-      <div className="relative mx-auto w-full px-4 pb-8 pt-20 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+      <div className="relative mx-auto w-full px-4 pb-6 pt-12 sm:px-6 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-4">
             <Logo />
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-slate-600">
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
               {t({
                 bn: "প্রজেক্টের শেয়ার কেনা, ট্র্যাক করা এবং বাড়ানোর জন্য একটি স্বচ্ছ ও নিরাপদ প্ল্যাটফর্ম। আপনার প্রতিটি শেয়ার, প্রতিটি কিস্তি — সবকিছু এক জায়গায়।",
                 en: "A transparent and secure platform to buy, track and grow project shares. Every share, every instalment — in one place.",
@@ -49,7 +54,7 @@ export function Footer() {
                 e.preventDefault();
                 if (email.trim()) setDone(true);
               }}
-              className="mt-7 flex max-w-md items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 shadow-sm focus-within:border-emerald-400"
+              className="mt-4 flex max-w-md items-center gap-2 rounded-full border border-slate-200 bg-white p-1.5 shadow-sm focus-within:border-emerald-400"
             >
               <input
                 type="email"
@@ -72,31 +77,40 @@ export function Footer() {
             </form>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 lg:col-span-8">
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                 {t({ bn: "মেনু", en: "Menu" })}
               </h4>
-              <ul className="mt-5 space-y-3 text-sm">
-                {NAV_LINKS.map((l) => (
+              <ul className="mt-3 space-y-2 text-sm">
+                {primaryLinks.map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} className="text-slate-600 transition hover:text-emerald-700">
                       {t(l.label)}
                     </Link>
                   </li>
                 ))}
-                <li>
-                  <Link href="/login" className="text-slate-600 transition hover:text-emerald-700">
-                    {t({ bn: "লগইন", en: "Login" })}
-                  </Link>
-                </li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+                {t({ bn: "কোম্পানি", en: "Company" })}
+              </h4>
+              <ul className="mt-3 space-y-2 text-sm">
+                {companyLinks.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="text-slate-600 transition hover:text-emerald-700">
+                      {t(l.label)}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                 {t({ bn: "প্ল্যাটফর্ম", en: "Platform" })}
               </h4>
-              <ul className="mt-5 space-y-3 text-sm text-slate-600">
+              <ul className="mt-3 space-y-2 text-sm text-slate-600">
                 <li>{t({ bn: "শেয়ার অ্যাসাইনমেন্ট", en: "Share assignment" })}</li>
                 <li>{t({ bn: "কালেকশন রিপোর্ট", en: "Collection reports" })}</li>
                 <li>{t({ bn: "পেনাল্টি ও পয়েন্ট", en: "Penalty & points" })}</li>
@@ -107,7 +121,7 @@ export function Footer() {
               <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
                 {t({ bn: "যোগাযোগ", en: "Contact" })}
               </h4>
-              <ul className="mt-5 space-y-3.5 text-sm text-slate-600">
+              <ul className="mt-3 space-y-2.5 text-sm text-slate-600">
                 <li className="flex items-start gap-2.5">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
                   {t({
@@ -128,7 +142,26 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-center justify-between gap-5 border-t border-slate-200 pt-7 text-xs text-slate-500 sm:flex-row">
+        {siteSettings?.partnerLogos && siteSettings.partnerLogos.length > 0 && (
+          <div className="mt-8 flex justify-center">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {siteSettings.partnerLogos.slice(0, 6).map((logo, index) => (
+                <div
+                  key={`${logo}-${index}`}
+                  className="flex h-12 w-24 items-center justify-center p-2"
+                >
+                  <img
+                    src={logo}
+                    alt={`Brand partner ${index + 1}`}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="mt-8 flex flex-col items-center justify-between gap-5 border-t border-slate-200 pt-5 text-xs text-slate-500 sm:flex-row">
           <p>
             © {new Date().getFullYear()} {t({ bn: "মালিকানা।", en: "Malikana." })}{" "}
             {t({ bn: "সর্বস্বত্ব সংরক্ষিত।", en: "All rights reserved." })}

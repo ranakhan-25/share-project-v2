@@ -123,7 +123,7 @@ export function ShareProjectFeatures() {
             className="relative flex min-h-[400px] flex-col justify-end overflow-hidden rounded-lg bg-slate-200 p-8 shadow-sm"
           >
             <Image
-              src="/image/images6.jpg" // আপনার ইমেজের পাথ দিন
+              src="/image/agro1.jpg" // আপনার ইমেজের পাথ দিন
               alt="People investing"
               fill
               className="object-cover"

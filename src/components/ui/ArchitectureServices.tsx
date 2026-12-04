@@ -11,7 +11,7 @@ const experiences = [
       bn: "আর্কিটেকচার এক্সপেরিয়েন্স",
       en: "ARCHITECTURE EXPERIENCE",
     },
-    years: {
+    highlight: {
       bn: "২০+ বছর",
       en: "20+ Year",
     },
@@ -25,7 +25,7 @@ const experiences = [
       bn: "প্রজেক্ট ম্যানেজিং এক্সপেরিয়েন্স",
       en: "PROJECT MANAGING EXPERIENCE",
     },
-    years: {
+    highlight: {
       bn: "২৫+ বছর",
       en: "25+ Year",
     },
@@ -39,13 +39,27 @@ const experiences = [
       bn: "কনস্ট্রাকশন এক্সপেরিয়েন্স",
       en: "CONSTRUCTION EXPERIENCE",
     },
-    years: {
+    highlight: {
       bn: "১৫+ বছর",
       en: "15+ Year",
     },
     desc: {
       bn: "সেরা ফলাফল ও মানসম্পন্ন নির্মাণ সমাধান তৈরি করা",
       en: "Membangun berbagai solusi konstruksi dengan hasil yang memuaskan dan terbaik",
+    },
+  },
+  {
+    title: {
+      bn: "সমন্বিত সেবা",
+      en: "INTEGRATED SERVICES",
+    },
+    highlight: {
+      bn: "একসাথে",
+      en: "All in one place",
+    },
+    desc: {
+      bn: "আর্কিটেকচার, পরিকল্পনা ও নির্মাণ সেবা সমন্বিতভাবে পান।",
+      en: "Get architecture, planning, and construction services in one place.",
     },
   },
 ];
@@ -120,7 +134,7 @@ export default function ArchitectureServices() {
           initial="hidden"
           whileInView="show"
           viewport={{ margin: "-80px" }}
-          className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-8"
+          className="mb-5 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-8"
         >
           {experiences.map((exp) => (
             <motion.div
@@ -131,77 +145,14 @@ export default function ArchitectureServices() {
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-950/50">
                 {t(exp.title)}
               </p>
-              <h3 className="text-3xl font-light tracking-tight text-ink-950 md:text-4xl">
-                {t(exp.years)}
+              <h3 className="text-2xl font-light tracking-tight text-ink-950 sm:text-3xl md:text-4xl">
+                {t(exp.highlight)}
               </h3>
             </motion.div>
           ))}
         </motion.div>
 
-        {/* Main Content — Equal 50/50 width */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10 items-stretch">
-          {/* Left Image -> Right Side on Desktop */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-            className="relative overflow-hidden rounded-lg shadow-lg shadow-black/5 lg:order-2"
-          >
-            <div className="relative h-[300px] sm:h-[360px] lg:h-full lg:min-h-[360px] w-full">
-              <Image
-                src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=2000&auto=format&fit=crop"
-                alt="Building planning and design"
-                fill
-                className="object-cover transition-transform duration-700 hover:scale-105"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                priority
-              />
-              {/* Overlay card */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 pt-14">
-                <h4 className="text-lg font-medium text-white">
-                  {t({
-                    bn: "বিল্ডিং প্ল্যানিং ও ডিজাইন",
-                    en: "Building planning and design",
-                  })}
-                </h4>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right Services List -> Left Side on Desktop */}
-          <motion.div
-            variants={container}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ margin: "-60px" }}
-            className="flex flex-col justify-center lg:order-1"
-          >
-            {services.map((service) => (
-              <motion.a
-                key={service.id}
-                variants={item}
-                href="#"
-                className="group flex items-center justify-between border-b border-black/10 py-3.5 transition-colors hover:border-black/30"
-              >
-                <div className="flex items-start gap-5">
-                  <span className="mt-0.5 text-sm font-medium text-ink-950/40 transition-colors group-hover:text-ink-950">
-                    {service.id}
-                  </span>
-                  <span className="text-base font-medium text-ink-950/80 transition-colors group-hover:text-ink-950 md:text-lg">
-                    {t(service.title)}
-                  </span>
-                </div>
-
-                <div className="ml-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 transition-all duration-300 group-hover:border-ink-950 group-hover:bg-ink-950">
-                  <ArrowUpRight
-                    size={16}
-                    className="text-ink-950/50 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
-                  />
-                </div>
-              </motion.a>
-            ))}
-          </motion.div>
-        </div>
+       
       </div>
     </section>
   );

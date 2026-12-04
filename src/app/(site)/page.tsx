@@ -1,6 +1,10 @@
 import { BestProperties } from "@/components/site/sections/BestProperties";
 import { BusinessFeature } from "@/components/site/sections/BusinessFeature";
 import { ShareProjectFeatures } from "@/components/site/sections/FeaturesSection";
+import { InvestorBenefitsSection } from "@/components/site/sections/InvestorBenefitsSection";
+import { RentalIncomeSection } from "@/components/site/sections/RentalIncomeSection";
+import { PartnerAudienceSection } from "@/components/site/sections/PartnerAudienceSection";
+import { BuyerAudienceSection } from "@/components/site/sections/BuyerAudienceSection";
 import { TopOrganizationsSection } from "@/components/site/sections/TopOrganizationsSection";
 import { PackagesSection } from "@/components/site/sections/PackagesSection";
 import { PartnerNetworkSection } from "@/components/site/sections/PartnerNetworkSection";
@@ -21,17 +25,25 @@ export default function HomePage() {
     <div className="max-w-7xl mx-auto">
       <Hero />
       <StatsStrip />
+      {/* <PartnerNetworkSection /> */}
       <BusinessCategoriesSection />
       <FeaturedProjects />
+      <InvestorBenefitsSection />
       <TopOrganizationsSection />
-      <PartnerNetworkSection />
+      <ArchitectureServices />
+      <PartnerAudienceSection />
+      <BuyerAudienceSection />
+      
+      
+      <RentalIncomeSection />
+      
       <PackagesSection placement="landing" />
       <ShareProjectFeatures />
-      <ArchitectureServices />
-      <BestProperties />
+      
+      
       <BusinessFeature />
-      <BenefitsBento />
-      <ReturnsCalculator />
+      {/* <BenefitsBento /> */}
+      {/* <ReturnsCalculator /> */}
       <TestimonialsCta />
     </div>
   );
