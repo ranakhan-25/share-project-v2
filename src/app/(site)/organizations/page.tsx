@@ -13,7 +13,6 @@ import {
   Loader2,
   RotateCcw,
   Search,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
@@ -105,7 +104,7 @@ function TopCarouselOrgCard({
         background: `linear-gradient(135deg, rgba(${r},${g},${b},0.13) 0%, rgba(255,255,255,0.96) 72%)`,
         borderColor: `rgba(${r},${g},${b},0.28)`,
       }}
-      className="group relative flex w-[220px] sm:w-auto sm:min-w-[250px] sm:flex-1 shrink-0 snap-start flex-col justify-between rounded-2xl border p-3.5 sm:p-4 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+      className="group relative flex w-[220px] sm:w-auto sm:min-w-[250px] sm:flex-1 shrink-0 snap-start flex-col justify-between rounded-lg border p-3.5 sm:p-4 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-2">
         <img
@@ -114,7 +113,7 @@ function TopCarouselOrgCard({
           onError={(e) => {
             e.currentTarget.src = "/image/logo.jpeg";
           }}
-          className="h-11 w-11 rounded-xl border border-white bg-white object-cover shadow-2xs"
+          className="h-11 w-11 rounded-lg border border-white bg-white object-cover shadow-2xs"
         />
         <ArrowUpRight className="h-4 w-4 text-slate-500 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-slate-900" />
       </div>
@@ -150,7 +149,7 @@ function OrgDirectoryCard({
         background: `linear-gradient(125deg, rgba(${r},${g},${b},0.12) 0%, rgba(255,255,255,0.97) 58%, rgba(${r},${g},${b},0.05) 100%)`,
         borderColor: `rgba(${r},${g},${b},0.28)`,
       }}
-      className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 rounded-2xl border p-4 sm:p-5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+      className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 rounded-lg border p-4 sm:p-5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
     >
       <div className="flex min-w-0 items-start gap-3 sm:gap-4">
         <img
@@ -159,7 +158,7 @@ function OrgDirectoryCard({
           onError={(e) => {
             e.currentTarget.src = "/image/logo.jpeg";
           }}
-          className="h-12 w-12 sm:h-14 sm:w-14 shrink-0 rounded-xl border-2 border-white bg-white object-cover shadow-xs"
+          className="h-12 w-12 sm:h-14 sm:w-14 shrink-0 rounded-lg border-2 border-white bg-white object-cover shadow-xs"
         />
         <div className="min-w-0 flex-1">
           <h3 className="break-words text-sm sm:text-base font-extrabold text-slate-900">
@@ -330,13 +329,13 @@ export default function OrganizationsDirectoryPage() {
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-gradient-to-br from-emerald-50/50 via-sky-50/40 to-indigo-50/50 pt-22 sm:pt-24 pb-16 sm:pb-20 text-slate-900">
-      <div className="mx-auto max-w-6xl px-4 sm:px-8">
+      <div className="mx-auto w-full max-w-full px-4 sm:px-8">
         {/* Top 10 Organizations Carousel */}
         <section className="min-w-0">
           <div className="flex items-center justify-between gap-3">
             <h1 className="flex items-center gap-2 text-base sm:text-xl font-extrabold tracking-tight text-slate-900">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs">
-                <Sparkles className="h-4 w-4" />
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs">
+                <Building2 className="h-4 w-4" />
               </span>
               <span>
                 {t({
@@ -350,7 +349,7 @@ export default function OrganizationsDirectoryPage() {
           {loading ? (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+                <div key={i} className="h-28 animate-pulse rounded-lg border border-slate-200 bg-white" />
               ))}
             </div>
           ) : topTenOrgs.length > 0 ? (
@@ -399,7 +398,7 @@ export default function OrganizationsDirectoryPage() {
         </section>
 
         {/* Count + Sort Header */}
-        <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-white/85 px-4 sm:px-5 py-3.5 shadow-2xs backdrop-blur-sm">
+        <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-indigo-100 bg-white/85 px-4 sm:px-5 py-3.5 shadow-2xs backdrop-blur-sm">
           <p className="text-sm sm:text-base font-extrabold text-slate-900">
             <span className="text-emerald-600">{num(filteredOrgs.length)}</span>{" "}
             {t({
@@ -415,7 +414,7 @@ export default function OrganizationsDirectoryPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-indigo-400"
+              className="rounded-lg border border-indigo-200 bg-indigo-50/40 px-3 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-indigo-400"
             >
               <option value="projects">{t({ bn: "সর্বাধিক প্রজেক্ট", en: "Most Projects" })}</option>
               <option value="followers">{t({ bn: "সর্বাধিক ফলোয়ার", en: "Most Followers" })}</option>
@@ -427,7 +426,7 @@ export default function OrganizationsDirectoryPage() {
         {/* Left Filter Sidebar + Right Organization Cards */}
         <div className="mt-5 grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-[270px_1fr]">
           {/* All Filters Sidebar (Colorized, Single Unified Search) */}
-          <aside className="h-fit min-w-0 overflow-hidden rounded-2xl border border-indigo-200/70 bg-gradient-to-b from-white via-indigo-50/25 to-emerald-50/25 shadow-xs">
+          <aside className="h-fit min-w-0 overflow-hidden rounded-lg border border-indigo-200/70 bg-gradient-to-b from-white via-indigo-50/25 to-emerald-50/25 shadow-xs">
             <div className="flex items-center justify-between bg-gradient-to-r from-indigo-600 to-sky-600 px-4 py-3 text-white">
               <span className="text-sm font-extrabold">
                 {t({ bn: "সব ফিল্টার", en: "All Filters" })}
@@ -478,7 +477,7 @@ export default function OrganizationsDirectoryPage() {
                         bn: "নাম, লোকেশন বা ইন্ডাস্ট্রি লিখুন...",
                         en: "Name, location, or industry...",
                       })}
-                      className="w-full rounded-xl border border-indigo-200/80 bg-white py-2 pl-8 pr-3 text-xs text-slate-800 outline-none focus:border-indigo-500"
+                      className="w-full rounded-lg border border-indigo-200/80 bg-white py-2 pl-8 pr-3 text-xs text-slate-800 outline-none focus:border-indigo-500"
                     />
                   </div>
                 )}
@@ -560,11 +559,11 @@ export default function OrganizationsDirectoryPage() {
           {/* Right Organizations List + Static Pagination */}
           <div className="min-w-0 space-y-4">
             {loading ? (
-              <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white py-16">
+              <div className="flex items-center justify-center rounded-lg border border-slate-200 bg-white py-16">
                 <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
               </div>
             ) : paginatedOrgs.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
+              <div className="rounded-lg border border-dashed border-slate-300 bg-white p-12 text-center">
                 <Building2 className="mx-auto h-9 w-9 text-slate-300" />
                 <p className="mt-3 text-sm font-bold text-slate-700">
                   {t({ bn: "কোনো অর্গানাইজেশন পাওয়া যায়নি", en: "No organizations match your filters" })}
@@ -573,7 +572,7 @@ export default function OrganizationsDirectoryPage() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="mt-3 rounded-xl bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
+                    className="mt-3 rounded-lg bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
                   >
                     {t({ bn: "সব ফিল্টার রিসেট করুন", en: "Reset all filters" })}
                   </button>
@@ -588,7 +587,7 @@ export default function OrganizationsDirectoryPage() {
             )}
 
             {/* Always-Visible Static Pagination Bar with Select Number Option */}
-            <div className="flex flex-col sm:flex-row flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-white/90 px-4 py-3 shadow-2xs">
+            <div className="flex flex-col sm:flex-row flex-wrap items-center justify-between gap-3 rounded-lg border border-indigo-100 bg-white/90 px-4 py-3 shadow-2xs">
               <div className="flex w-full sm:w-auto items-center justify-between sm:justify-start gap-2 text-xs text-slate-600">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold">
@@ -598,7 +597,7 @@ export default function OrganizationsDirectoryPage() {
                     value={pageSize}
                     onChange={(e) => setPageSize(Number(e.target.value))}
                     aria-label="Items per page"
-                    className="rounded-xl border border-indigo-200 bg-indigo-50/50 px-2.5 py-1 text-xs font-bold text-indigo-900 outline-none focus:border-indigo-400"
+                    className="rounded-lg border border-indigo-200 bg-indigo-50/50 px-2.5 py-1 text-xs font-bold text-indigo-900 outline-none focus:border-indigo-400"
                   >
                     {[5, 10, 20, 50].map((size) => (
                       <option key={size} value={size}>
@@ -619,7 +618,7 @@ export default function OrganizationsDirectoryPage() {
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="grid h-8 w-8 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+                  className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
                   aria-label="Previous page"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -630,7 +629,7 @@ export default function OrganizationsDirectoryPage() {
                     key={page}
                     type="button"
                     onClick={() => setCurrentPage(page)}
-                    className={`h-8 min-w-[32px] rounded-xl px-2 text-xs font-bold transition ${
+                    className={`h-8 min-w-[32px] rounded-lg px-2 text-xs font-bold transition ${
                       page === safePage
                         ? "bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-xs"
                         : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
@@ -644,7 +643,7 @@ export default function OrganizationsDirectoryPage() {
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="grid h-8 w-8 place-items-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
+                  className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"
                   aria-label="Next page"
                 >
                   <ChevronRight className="h-4 w-4" />

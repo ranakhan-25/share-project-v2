@@ -54,8 +54,8 @@ export function AboutStory() {
             </h2>
             <p className="mt-6 text-lg leading-relaxed text-slate-600">
               {t({
-                bn: "আমরা দেখেছি, ভালো প্রজেক্টে বিনিয়োগের সুযোগ অনেকের নাগালের বাইরে ছিল — জটিল প্রক্রিয়া আর অস্পষ্ট হিসাবের কারণে। Share Project তৈরি হয়েছে সেই দূরত্ব ঘোচাতে।",
-                en: "We saw that investing in good projects was out of reach for many — because of complex processes and unclear accounting. Share Project was built to close that gap.",
+                bn: "আমরা দেখেছি, ভালো প্রজেক্টে বিনিয়োগের সুযোগ অনেকের নাগালের বাইরে ছিল — জটিল প্রক্রিয়া আর অস্পষ্ট হিসাবের কারণে। মালিকানা তৈরি হয়েছে সেই দূরত্ব ঘোচাতে।",
+                en: "We saw that investing in good projects was out of reach for many — because of complex processes and unclear accounting. Malikana was built to close that gap.",
               })}
             </p>
             <p className="mt-4 text-lg leading-relaxed text-slate-600">
@@ -119,24 +119,23 @@ export function AboutTimeline() {
     { year: 2026, icon: Handshake, title: { bn: "১২ হাজার+ শেয়ারহোল্ডার", en: "12,000+ shareholders" }, text: { bn: "দেশজুড়ে ৪৮টির বেশি প্রজেক্টে আমাদের সঙ্গী ১২ হাজারেরও বেশি মানুষ।", en: "Over 12,000 people are partnering with us across 48+ projects nationwide." } },
   ];
   return (
-    <section className="relative overflow-hidden bg-ink-950 py-10 sm:py-14 text-white">
-      <div className="bg-grid absolute inset-0 opacity-60" />
+    <section className="relative overflow-hidden bg-sky-50 py-10 text-slate-900 sm:py-14">
       <div className="relative mx-auto max-w-4xl px-5 sm:px-8">
-        <SectionHeading dark eyebrow={{ bn: "যাত্রাপথ", en: "Our journey" }} title={{ bn: "বছর বছর এগিয়ে চলা", en: "Growing, year after year" }} />
+        <SectionHeading eyebrow={{ bn: "যাত্রাপথ", en: "Our journey" }} title={{ bn: "বছর বছর এগিয়ে চলা", en: "Growing, year after year" }} />
         <div ref={ref} className="relative mt-8 sm:mt-10">
-          <div className="absolute bottom-0 left-5 top-0 w-px bg-white/10 sm:left-1/2" />
+          <div className="absolute bottom-0 left-5 top-0 w-px bg-slate-300 sm:left-1/2" />
           <motion.div style={{ scaleY, transformOrigin: "top" }} className="absolute bottom-0 left-5 top-0 w-px bg-gradient-to-b from-emerald-300 to-sky-400 sm:left-1/2" />
           <div className="space-y-6 sm:space-y-8">
             {events.map((e, i) => (
               <Reveal key={i} x={i % 2 ? 40 : -40} y={0}>
                 <div className={`relative flex items-start gap-6 pl-14 sm:pl-0 ${i % 2 ? "sm:flex-row-reverse" : ""}`}>
-                  <span className="absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full bg-ink-950 ring-2 ring-emerald-300 sm:left-1/2 sm:-translate-x-1/2">
-                    <e.icon className="h-4 w-4 text-emerald-300" />
+                  <span className="absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full bg-white ring-2 ring-emerald-500 sm:left-1/2 sm:-translate-x-1/2">
+                    <e.icon className="h-4 w-4 text-emerald-600" />
                   </span>
-                  <div className="glass w-full rounded-3xl p-6 sm:w-[calc(50%-40px)]">
-                    <p className="text-sm font-bold text-emerald-300">{num(e.year, { useGrouping: false })}</p>
-                    <h3 className="mt-1 text-xl font-bold">{t(e.title)}</h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-white/60">{t(e.text)}</p>
+                  <div className="w-full rounded-2xl border border-sky-100 bg-white p-6 shadow-sm sm:w-[calc(50%-40px)]">
+                    <p className="text-sm font-bold text-emerald-700">{num(e.year, { useGrouping: false })}</p>
+                    <h3 className="mt-1 text-xl font-bold text-slate-900">{t(e.title)}</h3>
+                    <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{t(e.text)}</p>
                   </div>
                 </div>
               </Reveal>

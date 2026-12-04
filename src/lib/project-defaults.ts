@@ -55,22 +55,10 @@ export const PRESET_DEFAULT_IMAGES = [
     category: "renewable energy",
   },
   {
-    id: "smart-tech-hub",
-    title: { bn: "হাইটেক টেকনোলজি হাব", en: "Hi-Tech Innovation Hub" },
-    url: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=85",
-    category: "technology",
-  },
-  {
     id: "modern-residence",
     title: { bn: "প্রিমিয়াম আবাসিক প্রজেক্ট", en: "Premium Residential Plaza" },
     url: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=85",
     category: "residential",
-  },
-  {
-    id: "metro-transport",
-    title: { bn: "পরিবহন ও লজিস্টিকস হাব", en: "Transport & Logistics Terminal" },
-    url: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=85",
-    category: "transport",
   },
 ];
 

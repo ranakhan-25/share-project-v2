@@ -126,7 +126,7 @@ export default function ArchitectureServices() {
   const { t } = useLang();
 
   return (
-    <section className="bg-white py-4 text-ink-950 md:py-5">
+    <section className="bg-white py-4 text-ink-950 md:py-10">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         {/* Experience Stats */}
         <motion.div

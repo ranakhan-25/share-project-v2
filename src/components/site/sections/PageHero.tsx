@@ -102,6 +102,7 @@ export function PageHero({
   subtitle: Bi;
 }) {
   const { t } = useLang();
+  const centered = variant === "about" || variant === "contact";
   return (
     // 🎯 সেকশন ব্যাকগ্রাউন্ড ও টেক্সট কালার আপডেট করা হয়েছে
     <section className="relative isolate overflow-hidden bg-white pb-8 pt-24 text-ink-950 sm:pb-10 sm:pt-28">
@@ -120,7 +121,7 @@ export function PageHero({
         <motion.nav
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-1.5 text-sm text-ink-950/50"
+          className={`flex items-center gap-1.5 text-sm text-ink-950/50 ${centered ? "justify-center" : ""}`}
         >
           <Link href="/" className="transition hover:text-ink-950">
             {t({ bn: "হোম", en: "Home" })}
@@ -128,30 +129,35 @@ export function PageHero({
           <ChevronRight className="h-3.5 w-3.5" />
           <span className="font-medium text-emerald-600">{t(eyebrow)}</span>
         </motion.nav>
-        <div className="flex justify-between items-center">
+        <div className={`flex items-center ${centered ? "justify-center" : "justify-between"}`}>
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-6xl"
+            className={`mt-6 max-w-3xl text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-6xl ${centered ? "mx-auto text-center" : ""}`}
           >
-            {t(title)} <span className="text-gradient">{t(highlight)}</span>
+            {t(title)}{" "}
+            <span className={variant === "about" ? "text-emerald-600" : "text-gradient"}>
+              {t(highlight)}
+            </span>
           </motion.h1>
-          <div className="mt-5 mr-10">
-            <Link
-              href="/projects/create"
-              className="inline-flex rounded-2xl bg-ink-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-600"
-            >
-              {t({ bn: "ক্রিয়েট প্রজেক্ট", en: "Create project" })}
-            </Link>
-          </div>
+          {variant === "features" && (
+            <div className="mt-5 mr-10">
+              <Link
+                href="/projects/create"
+                className="inline-flex rounded-2xl bg-ink-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-600"
+              >
+                {t({ bn: "ক্রিয়েট প্রজেক্ট", en: "Create project" })}
+              </Link>
+            </div>
+          )}
         </div>
 
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-950/60"
+          className={`mt-6 max-w-2xl text-lg leading-relaxed text-ink-950/60 ${centered ? "mx-auto text-center" : ""}`}
         >
           {t(subtitle)}
         </motion.p>

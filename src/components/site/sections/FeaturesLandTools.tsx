@@ -338,21 +338,13 @@ export function FeaturesLandTools() {
       <section id="useful-links" className="border-t border-slate-200/80 py-14">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-10">
           {/* Header */}
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-                {t({
-                  bn: "জমির মাপ ক্যালকুলেটর ও প্রয়োজনীয় লিংকসমূহ",
-                  en: "Bangladesh Land Area Calculator & Useful Links",
-                })}
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                {t({
-                  bn: "শতাংশ, কাঠা, বিঘা, একর, কানি, গন্ডা ও বর্গফুট সহজে হিসাব করুন এবং সরকারি ভূমি সেবা পোর্টালে প্রবেশ করুন।",
-                  en: "Convert Decimal, Katha, Bigha, Acre, Kani, Gonda & Sq.Ft instantly and access official land portals.",
-                })}
-              </p>
-            </div>
+          <div className="text-center">
+            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              {t({
+                bn: "জমির মাপ ক্যালকুলেটর ও প্রয়োজনীয় লিংকসমূহ",
+                en: "Bangladesh Land Area Calculator & Useful Links",
+              })}
+            </h2>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
@@ -536,27 +528,19 @@ export function FeaturesLandTools() {
       {/* ══════════════ SECTION 2: BANGLADESH MOUZA MAP & KHATIAN EXPLORER ══════════════ */}
       <section id="mouza-maps" className="border-t border-slate-200/80 bg-white py-14">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-                {t({
-                  bn: "এলাকা ও খতিয়ান অনুযায়ী মৌজা ম্যাপ খুঁজুন",
-                  en: "Search Mouza Maps & Khatian Records",
-                })}
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                {t({
-                  bn: "বিভাগ, জেলা, উপজেলা, খতিয়ান নং এবং ফাইল টাইপ (ইমেজ বা PDF) দিয়ে ফিল্টার করে মৌজা ম্যাপ দেখুন ও ডাউনলোড করুন।",
-                  en: "Filter by division, district, upazila, Khatian no., and file type (Image or PDF) to view or download Mouza maps.",
-                })}
-              </p>
-            </div>
+          <div className="relative flex flex-col items-center gap-4 sm:min-h-9 sm:flex-row sm:justify-center">
+            <h2 className="text-center text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              {t({
+                bn: "এলাকা ও খতিয়ান অনুযায়ী মৌজা ম্যাপ খুঁজুন",
+                en: "Search Mouza Maps & Khatian Records",
+              })}
+            </h2>
 
             {hasMouzaFilter && (
               <button
                 type="button"
                 onClick={resetMouzaFilters}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 sm:absolute sm:right-0"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 {t({ bn: "ফিল্টার রিসেট", en: "Reset Filters" })}
