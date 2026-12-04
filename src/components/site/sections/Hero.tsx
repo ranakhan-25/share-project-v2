@@ -154,7 +154,7 @@ export function Hero() {
   ];
 
   return (
-    <section className="relative isolate mt-[68px] flex min-h-[540px] sm:h-[600px] lg:h-[640px] flex-col justify-center overflow-hidden py-5 sm:py-8 text-slate-900">
+    <section className="relative isolate mt-[68px] flex min-h-[420px] sm:min-h-[460px] lg:h-[480px] flex-col justify-end overflow-hidden pt-6 pb-4 sm:pt-10 sm:pb-5 text-slate-900">
       {/* 4-Second Right-to-Left Auto-Sliding Background Images (Up to 5 from Admin) */}
       <div className="absolute inset-0 -z-20 bg-slate-100 ">
         <AnimatePresence mode="sync" custom={slideDirection} initial={false}>
@@ -184,7 +184,7 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-0 -z-10 bg-slate-900/25 backdrop-blur-[3px]" />
 
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <div className="py-4 sm:py-6">
+        <div className="pt-2 pb-1">
           {/* Top Eyebrow + Headline */}
           <div className="flex flex-wrap items-center justify-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1 text-[11px] font-bold tracking-wide text-emerald-800 shadow-2xs">
@@ -198,7 +198,7 @@ export function Hero() {
           </h1>
 
           {/* 4 Clickable Unique Tinted Stat Cards (2x2 on mobile, 4-col on desktop) */}
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {statItems.map((item, idx) => {
               const accents = [
                 {
@@ -267,7 +267,7 @@ export function Hero() {
           {/* Search & Filter Bar */}
           <form
             onSubmit={handleSearch}
-            className="mt-4 w-full"
+            className="mt-5 w-full"
           >
             <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-[1.5fr_1fr_auto]">
               {/* Keyword Search */}
@@ -314,7 +314,7 @@ export function Hero() {
           </form>
 
           {/* Division / Location-Wise Glass Chips */}
-          <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             {DIVISIONS.map((div) => (
               <Link
                 key={div}
@@ -332,7 +332,7 @@ export function Hero() {
 
           {/* Bottom Slider Dot Indicators */}
           {slides.length > 0 && (
-            <div className="mt-6 flex items-center justify-center gap-2">
+            <div className="mt-5 flex items-center justify-center gap-2">
               {slides.map((_, idx) => {
                 const isActive = idx === slideIndex;
                 return (
