@@ -112,7 +112,7 @@ export default function ArchitectureServices() {
   const { t } = useLang();
 
   return (
-    <section className="bg-white py-10 text-ink-950 md:py-20">
+    <section className="bg-white py-6 text-ink-950 md:py-10">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         {/* Experience Stats */}
         <motion.div
@@ -120,7 +120,7 @@ export default function ArchitectureServices() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-80px" }}
-          className="mb-16 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8"
+          className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8"
         >
           {experiences.map((exp) => (
             <motion.div
@@ -128,50 +128,43 @@ export default function ArchitectureServices() {
               variants={item}
               className="text-left"
             >
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-950/50">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-950/50">
                 {t(exp.title)}
               </p>
-              <h3 className="mb-3 text-4xl font-light tracking-tight text-ink-950 md:text-5xl">
+              <h3 className="text-3xl font-light tracking-tight text-ink-950 md:text-4xl">
                 {t(exp.years)}
               </h3>
-              <p className="mx-auto max-w-xs text-sm leading-relaxed text-ink-950/60 md:mx-0">
-                {t(exp.desc)}
-              </p>
             </motion.div>
           ))}
         </motion.div>
 
-        {/* Main Content */}
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
+        {/* Main Content — Equal 50/50 width */}
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10 items-stretch">
           {/* Left Image */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, ease: "easeOut" }}
-            className="relative overflow-hidden rounded-lg lg:col-span-5 shadow-lg shadow-black/5"
+            className="relative overflow-hidden rounded-lg shadow-lg shadow-black/5"
           >
-            <div className="relative aspect-[4/5] w-full">
+            <div className="relative h-[300px] sm:h-[360px] lg:h-full lg:min-h-[360px] w-full">
               <Image
                 src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=2000&auto=format&fit=crop"
                 alt="Building planning and design"
                 fill
                 className="object-cover transition-transform duration-700 hover:scale-105"
-                sizes="(max-width: 1024px) 100vw, 42vw"
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 priority
               />
               {/* Overlay card */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6 pt-20">
-                <h4 className="mb-1 text-lg font-medium text-white">
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 pt-14">
+                <h4 className="text-lg font-medium text-white">
                   {t({
                     bn: "বিল্ডিং প্ল্যানিং ও ডিজাইন",
                     en: "Building planning and design",
                   })}
                 </h4>
-                <p className="text-sm text-white/80">
-                  PTE Design & Build Co. Associates Independent Design & Build
-                  60+ Years
-                </p>
               </div>
             </div>
           </motion.div>
@@ -182,14 +175,14 @@ export default function ArchitectureServices() {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-60px" }}
-            className="flex flex-col justify-center lg:col-span-7"
+            className="flex flex-col justify-center"
           >
             {services.map((service) => (
               <motion.a
                 key={service.id}
                 variants={item}
                 href="#"
-                className="group flex items-center justify-between border-b border-black/10 py-5 transition-colors hover:border-black/30"
+                className="group flex items-center justify-between border-b border-black/10 py-3.5 transition-colors hover:border-black/30"
               >
                 <div className="flex items-start gap-5">
                   <span className="mt-0.5 text-sm font-medium text-ink-950/40 transition-colors group-hover:text-ink-950">
