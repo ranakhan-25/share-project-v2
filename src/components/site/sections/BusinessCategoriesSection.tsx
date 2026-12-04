@@ -41,7 +41,7 @@ export function BusinessCategoriesSection() {
 
   return (
     <section
-      className="w-full py-6 sm:py-8"
+      className="w-full pt-4 pb-3 sm:pt-4 sm:pb-4"
       style={{ backgroundColor: sectionColors.businessCategories }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
@@ -59,7 +59,7 @@ export function BusinessCategoriesSection() {
           />
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-3.5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {categories.map((cat) => {
             const count = projects.filter(
               (p) => String(p.category?.name || p.category || "").toLowerCase() === cat.name.toLowerCase(),
@@ -95,7 +95,7 @@ export function BusinessCategoriesSection() {
           })}
         </div>
 
-        <div className="mt-6 flex justify-center">
+        <div className="mt-4 flex justify-center">
           <Link
             href="/organizations"
             className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
