@@ -306,8 +306,8 @@ export default function ProjectsPage() {
 
   return (
     <div className="flex flex-col">
-      {/* ───────────────── HERO BANNER (Below Projects on Mobile, Top on Desktop) ───────────────── */}
-      <section className="order-2 md:order-1 relative isolate overflow-hidden bg-gradient-to-br from-white via-slate-50/60 to-emerald-50/40 pt-12 pb-14 md:pt-28 lg:pt-32 lg:pb-16 border-b border-slate-200/80">
+      {/* ───────────────── HERO BANNER (Below Projects Section) ───────────────── */}
+      <section className="order-2 relative isolate overflow-hidden bg-gradient-to-br from-white via-slate-50/60 to-emerald-50/40 py-10 lg:py-14 border-t border-slate-200/80">
         <div className="bg-grid absolute inset-0 -z-10 opacity-[0.1]" />
         <div className="pointer-events-none absolute -top-24 -left-24 -z-10 h-96 w-96 rounded-full bg-emerald-400/10 blur-[120px]" />
         <div className="pointer-events-none absolute -bottom-24 right-0 -z-10 h-96 w-96 rounded-full bg-sky-400/10 blur-[120px]" />
@@ -378,17 +378,6 @@ export default function ProjectsPage() {
                   );
                 })}
               </div>
-
-              {/* Submit Project CTA below Left Content */}
-              <div className="mt-7 flex flex-wrap items-center gap-4">
-                <Link
-                  href="/projects/create"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-emerald-600 hover:scale-[1.01] active:scale-95"
-                >
-                  <PlusCircle className="h-4 w-4" />
-                  {t({ bn: "সাবমিট প্রজেক্ট", en: "Submit a Project" })}
-                </Link>
-              </div>
             </div>
 
             {/* Right Side: Banner Image */}
@@ -436,7 +425,7 @@ export default function ProjectsPage() {
           </div>
         </div>
       </section>
-      <section className="order-1 md:order-2 bg-slate-50 pt-24 md:pt-7 pb-16">
+      <section className="order-1 bg-slate-50 pt-24 sm:pt-28 pb-12">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           {/* Header Title & Showing Count above Search */}
           <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
@@ -527,6 +516,14 @@ export default function ProjectsPage() {
                 </select>
                 <ChevronRight className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rotate-90 text-slate-400" />
               </div>
+
+              <Link
+                href="/projects/create"
+                className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs sm:text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-600 shrink-0"
+              >
+                <PlusCircle className="h-4 w-4" />
+                {t({ bn: "সাবমিট প্রজেক্ট", en: "Submit a Project" })}
+              </Link>
             </div>
           </div>
 

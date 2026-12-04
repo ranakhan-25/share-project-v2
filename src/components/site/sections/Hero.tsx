@@ -410,7 +410,7 @@ export function StatsStrip() {
   ];
   return (
     <section
-      className="relative z-10 w-full border-y border-slate-200/80 py-6 sm:py-8 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.05)]"
+      className="relative z-10 w-full border-y border-slate-200/80 py-8 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.05)] sm:py-12"
       style={{ backgroundColor: sectionColors.statsStrip }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
@@ -421,12 +421,12 @@ export function StatsStrip() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.08 }}
-              className="rounded-lg border border-slate-200/80 bg-white/95 px-4 py-5 text-center shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+              className="rounded-lg border border-slate-200/80 bg-white/95 px-5 py-7 text-center shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md sm:px-6 sm:py-8"
             >
-              <div className="text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">
+              <div className="text-2xl font-extrabold tracking-tight text-ink-950 sm:text-4xl">
                 {it.value}
               </div>
-              <p className="mt-1 text-xs sm:text-sm font-medium text-slate-500">{t(it.label)}</p>
+              <p className="mt-2 text-sm font-medium text-slate-500 sm:text-base">{t(it.label)}</p>
             </motion.div>
           ))}
         </div>
