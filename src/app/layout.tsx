@@ -39,9 +39,10 @@ const pinyon = Pinyon_Script({
 
 export const metadata: Metadata = {
   title: {
-    default: "Share Project — শেয়ারে গড়ুন ভবিষ্যৎ",
-    template: "%s | Share Project",
+    default: "# মালিকানা",
+    template: "%s | # মালিকানা",
   },
+  icons: { icon: "/favicon.svg" },
   description:
     "Share Project — a transparent platform to own, track and grow project shares. স্বচ্ছভাবে প্রজেক্ট শেয়ার কিনুন, ট্র্যাক করুন ও বাড়ান।",
 };
