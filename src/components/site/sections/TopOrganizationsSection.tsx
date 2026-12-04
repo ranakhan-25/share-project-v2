@@ -37,30 +37,21 @@ export function TopOrganizationsSection() {
 
   return (
     <section
-      className="w-full border-y border-slate-100 py-8 sm:py-12"
+      className="w-full border-y border-slate-100 py-3 sm:py-4"
       style={{ backgroundColor: sectionColors.topOrganizations }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 text-center">
-          <div>
-            
-            <h2 className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              {t({ bn: "টপ ", en: "Top " })}
-              <span className="text-emerald-600">{t({ bn: "অর্গানাইজেশনস", en: "Organizations" })}</span>
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              {t({
-                bn: "সবচেয়ে বেশি প্রজেক্ট পাবলিশ করা অর্গানাইজেশনগুলোর চ্যানেল দেখুন এবং ফলো করে নতুন প্রজেক্টের নোটিফিকেশন পান।",
-                en: "Explore top organizations ranked by published projects. Follow channels to get notified on new launches.",
-              })}
-            </p>
-          </div>
+        <div className="mb-3.5 text-center">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            {t({ bn: "টপ ", en: "Top " })}
+            <span className="text-emerald-600">{t({ bn: "অর্গানাইজেশনস", en: "Organizations" })}</span>
+          </h2>
         </div>
 
         {loading ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-56 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+              <div key={i} className="h-56 animate-pulse rounded-lg border border-slate-200 bg-white" />
             ))}
           </div>
         ) : (
@@ -69,7 +60,7 @@ export function TopOrganizationsSection() {
               <Link
                 key={org.ownerId}
                 href={`/organizations/${org.ownerId}`}
-                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+                className="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
               >
                 <div
                   className="relative h-24 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-800 bg-cover bg-center"

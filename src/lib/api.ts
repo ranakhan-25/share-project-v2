@@ -34,7 +34,11 @@ async function request(method: string, path: string, body?: unknown, config?: Ap
     }
   }
 
-  let url = normalizedPath.startsWith("http") ? normalizedPath : `${BASE_URL}${normalizedPath}`;
+  let url = normalizedPath.startsWith("http")
+    ? normalizedPath
+    : typeof window !== "undefined"
+      ? `/api/backend/${normalizedPath.replace(/^\/realbizpro\/api\/v1\/?/, "")}`
+      : `${BASE_URL}${normalizedPath}`;
 
   if (config?.params) {
     const searchParams = new URLSearchParams();
@@ -49,7 +53,12 @@ async function request(method: string, path: string, body?: unknown, config?: Ap
     }
   }
 
-  const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  let res: Response;
+  try {
+    res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  } catch {
+    throw makeError("Server is currently unreachable", { data: null, status: 0 });
+  }
   let data: unknown = null;
   try {
     data = await res.json();

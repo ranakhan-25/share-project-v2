@@ -89,8 +89,6 @@ export function PackagesSection({
     };
   }, []);
 
-  if (!loading && packages.length === 0) return null;
-
   const handleOpenPurchase = (pkg: SharePackageRecord) => {
     const user = getStoredUser() as any;
     if (user) {
@@ -176,6 +174,8 @@ export function PackagesSection({
       window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
     };
   }, [compact, placement]);
+
+  if (!loading && packages.length === 0) return null;
 
   if (!compact) {
     if (placement === "landing" && displayMode !== "both" && displayMode !== "landing") {
@@ -267,7 +267,7 @@ export function PackagesSection({
             return (
               <div
                 key={pkg.uuid}
-                className={`group relative flex flex-col justify-between overflow-hidden rounded-[28px] p-7 transition duration-300 hover:-translate-y-1 ${theme.card}`}
+                className={`group relative flex flex-col justify-between overflow-hidden rounded-lg p-7 transition duration-300 hover:-translate-y-1 ${theme.card}`}
               >
                 <div className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${theme.topBar}`} />
 
@@ -303,7 +303,7 @@ export function PackagesSection({
                   <h3 className="mt-4 text-xl font-extrabold text-slate-900">{pkg.name}</h3>
                   {pkg.description && <p className="mt-1 text-xs leading-relaxed text-slate-500">{pkg.description}</p>}
 
-                  <div className={`mt-5 rounded-2xl p-4 border ${theme.priceBox}`}>
+                  <div className={`mt-5 rounded-lg p-4 border ${theme.priceBox}`}>
                     <p className={`text-3xl sm:text-4xl font-extrabold tracking-tight ${theme.priceText}`}>
                       {isFree ? t({ bn: "ফ্রি", en: "Free" }) : taka(pkg.price)}
                       <span className="text-xs font-semibold text-slate-500">
@@ -363,7 +363,7 @@ export function PackagesSection({
                 <button
                   type="button"
                   onClick={() => handleOpenPurchase(pkg)}
-                  className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-xs font-bold transition shadow-md ${
+                  className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3.5 text-xs font-bold transition shadow-md ${
                     isCurrentActive
                       ? "bg-emerald-600 text-white hover:bg-emerald-700"
                       : theme.cta

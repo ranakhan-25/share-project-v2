@@ -44,7 +44,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Backend request failed";
-    console.error(`Backend proxy request failed: ${targetUrl.toString()}`, error);
+    console.warn(`Backend proxy unavailable: ${targetUrl.toString()} (${message})`);
     return NextResponse.json(
       { success: false, message: `Backend unavailable at ${targetUrl.origin}: ${message}` },
       { status: 502 },

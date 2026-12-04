@@ -19,11 +19,9 @@ export function BusinessCategoriesSection() {
 
   useEffect(() => {
     let active = true;
-    const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5002").replace(/\/+$/, "");
-
     void Promise.all([
       getPublicCategories().catch(() => []),
-      fetch(`${apiBase}/realbizpro/api/v1/share-project/public/projects?page=1&limit=100`)
+      fetch(`/api/backend/share-project/public/projects?page=1&limit=100`)
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
     ]).then(([catRows, projPayload]) => {
@@ -43,7 +41,7 @@ export function BusinessCategoriesSection() {
 
   return (
     <section
-      className="w-full py-10 sm:py-12"
+      className="w-full pt-4 pb-3 sm:pt-4 sm:pb-4"
       style={{ backgroundColor: sectionColors.businessCategories }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
@@ -61,7 +59,7 @@ export function BusinessCategoriesSection() {
           />
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-3.5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {categories.map((cat) => {
             const count = projects.filter(
               (p) => String(p.category?.name || p.category || "").toLowerCase() === cat.name.toLowerCase(),
@@ -71,7 +69,7 @@ export function BusinessCategoriesSection() {
               <Link
                 key={cat.id || cat.name}
                 href={`/projects/category/${encodeURIComponent(cat.name)}`}
-                className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
+                className="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
               >
                 <div className="relative h-28 w-full overflow-hidden bg-slate-100">
                   <img
@@ -83,7 +81,7 @@ export function BusinessCategoriesSection() {
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                   <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                    {num(count)}
+                    {t({ bn: "মোট প্রজেক্ট:", en: "Total Projects:" })} {num(count)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between px-4 py-3.5">
@@ -97,7 +95,7 @@ export function BusinessCategoriesSection() {
           })}
         </div>
 
-        <div className="mt-8 flex justify-center">
+        <div className="mt-4 flex justify-center">
           <Link
             href="/organizations"
             className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"

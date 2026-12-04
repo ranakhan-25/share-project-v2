@@ -30,6 +30,7 @@ import {
   SITE_SETTINGS_CHANGED_EVENT,
 } from "@/lib/share-project-api";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
+import { ProjectCardImageSlider } from "@/components/ui/ProjectCardImageSlider";
 import type { OwnerProject } from "@/lib/owner-projects";
 import type { InvestorProject } from "@/data/investorProjects";
 
@@ -128,7 +129,7 @@ export default function ProjectsPage() {
     }
 
     fetch(
-      `${API_BASE}/realbizpro/api/v1/share-project/public/projects?page=${fetchPage}&limit=${fetchLimit}`,
+      `/api/backend/share-project/public/projects?page=${fetchPage}&limit=${fetchLimit}`,
     )
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: unknown) => {
@@ -163,6 +164,20 @@ export default function ProjectsPage() {
               (project.category as { name?: string } | undefined)?.name || "",
             ),
             thumbnail: thumb,
+            gallery: (() => {
+              const list: string[] = [];
+              if (thumb) list.push(thumb);
+              if (Array.isArray(project.images)) {
+                for (const im of project.images as any[]) {
+                  const raw = typeof im === "string" ? im : im?.url || "";
+                  if (typeof raw === "string" && raw.trim()) {
+                    const resolved = raw.trim().startsWith("/") ? `${API_BASE}${raw.trim()}` : raw.trim();
+                    if (!list.includes(resolved)) list.push(resolved);
+                  }
+                }
+              }
+              return list;
+            })(),
             pricePerShare: Number(project.pricePerShare || 0),
             totalShares: Number(project.totalShares || 0),
             bookedShares: Number(project.bookedShares || 0),
@@ -235,6 +250,10 @@ export default function ProjectsPage() {
         image:
           project.thumbnail ||
           getProjectDefaultImage(project.category, idx),
+        images:
+          Array.isArray(project.gallery) && project.gallery.length > 0
+            ? project.gallery
+            : [project.thumbnail || getProjectDefaultImage(project.category, idx)],
         pricePerShare: project.pricePerShare,
         totalShares: project.totalShares,
         soldShares: Number((project as any).soldShares ?? (project as any).bookedShares ?? 0),
@@ -602,18 +621,15 @@ export default function ProjectsPage() {
                     seed={project.id || idx}
                     className="overflow-hidden rounded-lg border shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
                   >
-                    <div className="relative h-40 bg-slate-100">
-                      <Image
-                        src={resolvedImage}
-                        alt={t(project.name)}
-                        fill
-                        sizes="(max-width:768px) 100vw, (max-width:1024px) 50vw, 25vw"
-                        className="object-cover"
-                        onError={() =>
-                          setFailedImages((prev) =>
-                            prev[project.id] ? prev : { ...prev, [project.id]: true },
-                          )
+                    <div className="relative h-36 overflow-hidden bg-slate-100">
+                      <ProjectCardImageSlider
+                        images={
+                          Array.isArray((project as any).images) && (project as any).images.length > 0
+                            ? ((project as any).images as string[])
+                            : [resolvedImage]
                         }
+                        alt={t(project.name)}
+                        fallback={getProjectDefaultImage(project.category.en, idx)}
                       />
                       <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                         {t(project.category)}

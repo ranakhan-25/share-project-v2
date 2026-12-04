@@ -59,27 +59,18 @@ export function PartnerNetworkSection() {
   if (logos.length === 0) return null;
 
   return (
-    <section className="relative bg-white py-14 sm:py-16">
+    <section className="relative bg-white py-3 sm:py-4">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <p className="text-xs font-bold tracking-wide text-[#184b8c]">
-            {t({ bn: "অংশীদারী নেটওয়ার্ক", en: "PARTNERSHIP NETWORK" })}
-          </p>
-          <h2 className="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             {t({ bn: "আমাদের মূল্যবান ", en: "Our Valued " })}
             <span className="text-emerald-600">
               {t({ bn: "পার্টনার নেটওয়ার্ক", en: "Partner Network" })}
             </span>
           </h2>
-          <p className="mt-2.5 text-sm sm:text-base font-semibold text-emerald-700">
-            {t({
-              bn: "মালিকানা সদস্যগণ নিম্নলিখিত সংস্থাসমূহ থেকে বিশেষ সুবিধা লাভ করবেন:",
-              en: "Members enjoy exclusive benefits from the following partner organizations:",
-            })}
-          </p>
         </div>
 
-        <div className="relative mt-9 space-y-5 overflow-hidden">
+        <div className="relative mt-3.5 space-y-3 overflow-hidden">
           {/* Soft Left & Right Edge Fades */}
           <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-20 bg-gradient-to-r from-white to-transparent" />
           <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-20 bg-gradient-to-l from-white to-transparent" />
@@ -89,7 +80,7 @@ export function PartnerNetworkSection() {
             {row1.map((logoUrl, idx) => (
               <div
                 key={`r1-${idx}`}
-                className="mx-2.5 flex h-24 w-44 sm:h-28 sm:w-56 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 bg-white px-6 py-4 shadow-[0_2px_14px_-4px_rgba(15,23,42,0.06)] transition hover:border-emerald-300 hover:shadow-md"
+                className="mx-3 sm:mx-5 flex h-16 w-32 sm:h-20 sm:w-40 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white p-3 opacity-85 shadow-sm transition hover:scale-105 hover:opacity-100"
               >
                 <img
                   src={logoUrl}
@@ -106,7 +97,7 @@ export function PartnerNetworkSection() {
               {row2.map((logoUrl, idx) => (
                 <div
                   key={`r2-${idx}`}
-                  className="mx-2.5 flex h-24 w-44 sm:h-28 sm:w-56 shrink-0 items-center justify-center rounded-2xl border border-slate-200/80 bg-white px-6 py-4 shadow-[0_2px_14px_-4px_rgba(15,23,42,0.06)] transition hover:border-emerald-300 hover:shadow-md"
+                  className="mx-3 sm:mx-5 flex h-16 w-32 sm:h-20 sm:w-40 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white p-3 opacity-85 shadow-sm transition hover:scale-105 hover:opacity-100"
                 >
                   <img
                     src={logoUrl}
