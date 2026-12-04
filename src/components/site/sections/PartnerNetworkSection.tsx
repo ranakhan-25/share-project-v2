@@ -59,13 +59,10 @@ export function PartnerNetworkSection() {
   if (logos.length === 0) return null;
 
   return (
-    <section className="relative bg-white py-6 sm:py-8">
+    <section className="relative bg-white py-3 sm:py-4">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <p className="text-xs font-bold tracking-wide text-[#184b8c]">
-            {t({ bn: "অংশীদারী নেটওয়ার্ক", en: "PARTNERSHIP NETWORK" })}
-          </p>
-          <h2 className="mt-1 text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             {t({ bn: "আমাদের মূল্যবান ", en: "Our Valued " })}
             <span className="text-emerald-600">
               {t({ bn: "পার্টনার নেটওয়ার্ক", en: "Partner Network" })}
@@ -73,7 +70,7 @@ export function PartnerNetworkSection() {
           </h2>
         </div>
 
-        <div className="relative mt-5 space-y-4 overflow-hidden">
+        <div className="relative mt-3.5 space-y-3 overflow-hidden">
           {/* Soft Left & Right Edge Fades */}
           <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-20 bg-gradient-to-r from-white to-transparent" />
           <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-20 bg-gradient-to-l from-white to-transparent" />
