@@ -55,13 +55,13 @@ export function ShareProjectFeatures() {
 
   return (
     <section
-      className="relative w-full overflow-hidden py-10 sm:py-14 text-ink-950"
+      className="relative w-full overflow-hidden py-6 sm:py-8 text-ink-950"
       style={{ backgroundColor: sectionColors.features }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         
         {/* Top Heading */}
-        <div className="flex flex-col items-center text-center gap-3">
+        <div className="flex flex-col items-center text-center">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -79,18 +79,6 @@ export function ShareProjectFeatures() {
               })}
             </span>
           </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="max-w-2xl text-sm leading-relaxed text-ink-950/60 text-center"
-          >
-            {t({
-              bn: "Share Project-এর সাথে আপনি পাচ্ছেন সম্পূর্ণ স্বচ্ছ ও নিরাপদ বিনিয়োগ ব্যবস্থা—যা আপনার আর্থিক ভবিষ্যৎ গড়তে সাহায্য করবে।",
-              en: "With Share Project, you get a fully transparent and secure investment system — built to help shape your financial future.",
-            })}
-          </motion.p>
         </div>
 
         {/* Toggle Switch */}
@@ -99,7 +87,7 @@ export function ShareProjectFeatures() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 }}
-          className="mt-12 flex justify-center"
+          className="mt-5 flex justify-center"
         >
           <div className="inline-flex items-center rounded-full bg-black/[0.04] p-1.5 ring-1 ring-black/10">
             <button
@@ -128,7 +116,7 @@ export function ShareProjectFeatures() {
         </motion.div>
 
         {/* Main Content Grid */}
-        <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr]">
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr]">
           
           {/* Left Side: Image Card */}
           <motion.div
