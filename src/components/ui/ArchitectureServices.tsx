@@ -140,13 +140,13 @@ export default function ArchitectureServices() {
 
         {/* Main Content — Equal 50/50 width */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10 items-stretch">
-          {/* Left Image */}
+          {/* Left Image -> Right Side on Desktop */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
+            initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, ease: "easeOut" }}
-            className="relative overflow-hidden rounded-lg shadow-lg shadow-black/5"
+            className="relative overflow-hidden rounded-lg shadow-lg shadow-black/5 lg:order-2"
           >
             <div className="relative h-[300px] sm:h-[360px] lg:h-full lg:min-h-[360px] w-full">
               <Image
@@ -169,13 +169,13 @@ export default function ArchitectureServices() {
             </div>
           </motion.div>
 
-          {/* Right Services List */}
+          {/* Right Services List -> Left Side on Desktop */}
           <motion.div
             variants={container}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-60px" }}
-            className="flex flex-col justify-center"
+            className="flex flex-col justify-center lg:order-1"
           >
             {services.map((service) => (
               <motion.a
