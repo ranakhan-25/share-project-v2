@@ -266,7 +266,7 @@ export function FeaturedProjects() {
   }, []);
 
   return (
-    <section className="bg-slate-50 py-10">
+    <section className="bg-slate-50 py-6">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
 
         {/* Section Heading */}
@@ -286,7 +286,7 @@ export function FeaturedProjects() {
         </div>
 
         {/* Projects Grid — 4 per row on desktop, 8 latest projects total */}
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
           {/* Loading Skeleton */}
           {loading &&
@@ -438,7 +438,7 @@ export function FeaturedProjects() {
           )}
         </div>
 
-        <Reveal className="mt-10 flex justify-center">
+        <Reveal className="mt-6 flex justify-center">
           <Link
             href="/projects"
             className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
