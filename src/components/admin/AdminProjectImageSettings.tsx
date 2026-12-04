@@ -933,6 +933,7 @@ export function AdminProjectImageSettings() {
                 { key: "businessCategories", bn: "বিজনেস ক্যাটাগরি", en: "Business Categories" },
                 { key: "topOrganizations", bn: "টপ অর্গানাইজেশনস", en: "Top Organizations" },
                 { key: "features", bn: "শেয়ার বিনিয়োগ ফিচারসমূহ", en: "Share Investing Features" },
+                { key: "bestProperties", bn: "সেরা প্রপার্টিসমূহ", en: "Best Properties" },
                 { key: "businessFeature", bn: "এজেন্সিগুলোর জন্য ব্যবসা", en: "For Agencies (Business)" },
               ] as Array<{ key: LandingSectionColorKey; bn: string; en: string }>
             ).map((sec) => {
