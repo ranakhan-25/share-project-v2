@@ -87,7 +87,7 @@ export function HowItWorks() {
           <div className="absolute left-0 right-0 top-9 hidden h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent lg:block" />
           {steps.map((s, i) => (
             <Reveal key={i} delay={i * 0.12}>
-              <div className="group relative h-full rounded-3xl border border-slate-200 bg-white p-7 pt-14 shadow-sm transition duration-500 hover:-translate-y-2 hover:border-emerald-300 hover:shadow-2xl hover:shadow-emerald-500/10">
+              <div className="group relative h-full rounded-lg border border-slate-200 bg-white p-7 pt-14 shadow-sm transition duration-500 hover:-translate-y-2 hover:border-emerald-300 hover:shadow-2xl hover:shadow-emerald-500/10">
                 <div className="absolute -top-0 left-7 -translate-y-1/2">
                   <div className="relative grid h-[72px] w-[72px] place-items-center rounded-2xl bg-gradient-to-br from-emerald-400 to-sky-500 text-white shadow-lg shadow-emerald-500/30 transition-transform duration-500 group-hover:rotate-6 group-hover:scale-110">
                     <s.icon className="h-8 w-8" />
@@ -281,7 +281,7 @@ export function FeaturedProjects() {
             Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
-                className="h-[380px] animate-pulse rounded-[24px] border border-slate-200 bg-slate-200/60"
+                className="h-[380px] animate-pulse rounded-lg border border-slate-200 bg-slate-200/60"
               />
             ))}
 
@@ -292,7 +292,7 @@ export function FeaturedProjects() {
                 <ImageTintedCard
                   imageUrl={p.thumbnail || getProjectDefaultImage(p.category, i)}
                   seed={p.id || i}
-                  className="group overflow-hidden rounded-[24px] border shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-slate-900/10"
+                  className="group overflow-hidden rounded-lg border shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-slate-900/10"
                 >
 
                   {/* Project Thumbnail */}
@@ -409,7 +409,7 @@ export function FeaturedProjects() {
 
           {/* Empty State */}
           {!loading && projects.length === 0 && (
-            <div className="col-span-full rounded-[28px] border border-dashed border-slate-300 bg-white py-16 text-center">
+            <div className="col-span-full rounded-lg border border-dashed border-slate-300 bg-white py-16 text-center">
               <p className="font-bold text-slate-700">
                 {t({
                   bn: "এখনো কোনো প্রজেক্ট প্রকাশিত হয়নি।",
@@ -473,7 +473,7 @@ export function BenefitsBento() {
         <div className="mt-16 grid auto-rows-[minmax(220px,auto)] gap-5 md:grid-cols-6">
           {/* big transparent reporting tile */}
           <Reveal className="md:col-span-4">
-            <div className="glass relative h-full overflow-hidden rounded-[28px] p-8">
+            <div className="glass relative h-full overflow-hidden rounded-lg p-8">
               <BarChart3 className="h-7 w-7 text-emerald-300" />
               <h3 className="mt-4 text-2xl font-bold">
                 {t({
@@ -507,7 +507,7 @@ export function BenefitsBento() {
           </Reveal>
 
           <Reveal delay={0.1} className="md:col-span-2">
-            <div className="relative h-full overflow-hidden rounded-[28px] bg-gradient-to-br from-emerald-400 to-sky-500 p-8 text-ink-950">
+            <div className="relative h-full overflow-hidden rounded-lg bg-gradient-to-br from-emerald-400 to-sky-500 p-8 text-ink-950">
               <ShieldCheck className="h-7 w-7" />
               <h3 className="mt-4 text-2xl font-bold">
                 {t({ bn: "নিরাপদ লেনদেন", en: "Secure payments" })}
@@ -524,7 +524,7 @@ export function BenefitsBento() {
           </Reveal>
 
           <Reveal delay={0.05} className="md:col-span-2">
-            <div className="glass h-full rounded-[28px] p-8">
+            <div className="glass h-full rounded-lg p-8">
               <Repeat2 className="h-7 w-7 text-sky-300" />
               <h3 className="mt-4 text-xl font-bold">
                 {t({ bn: "সহজ শেয়ার ট্রান্সফার", en: "Easy share transfer" })}
@@ -539,7 +539,7 @@ export function BenefitsBento() {
           </Reveal>
 
           <Reveal delay={0.1} className="md:col-span-2">
-            <div className="glass h-full rounded-[28px] p-8">
+            <div className="glass h-full rounded-lg p-8">
               <Award className="h-7 w-7 text-gold-400" />
               <h3 className="mt-4 text-xl font-bold">
                 {t({ bn: "পয়েন্ট ও রিওয়ার্ড", en: "Points & rewards" })}
@@ -558,7 +558,7 @@ export function BenefitsBento() {
           </Reveal>
 
           <Reveal delay={0.15} className="md:col-span-2">
-            <div className="glass h-full rounded-[28px] p-8">
+            <div className="glass h-full rounded-lg p-8">
               <LineChart className="h-7 w-7 text-emerald-300" />
               <h3 className="mt-4 text-xl font-bold">
                 {t({ bn: "ছোট অংকে শুরু", en: "Start small" })}
@@ -653,7 +653,7 @@ export function ReturnsCalculator() {
         />
 
         <Reveal className="mt-14">
-          <div className="grid overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-2xl shadow-slate-900/5 lg:grid-cols-2">
+          <div className="grid overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl shadow-slate-900/5 lg:grid-cols-2">
             <div className="space-y-8 p-8 sm:p-12">
               <Slider
                 label={{ bn: "শেয়ার সংখ্যা", en: "Number of shares" }}
@@ -800,7 +800,7 @@ export function TestimonialsCta() {
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {items.map((it, i) => (
             <Reveal key={i} delay={i * 0.1}>
-              <figure className="relative h-full rounded-3xl border border-slate-200 bg-white p-8 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:shadow-xl">
+              <figure className="relative h-full rounded-lg border border-slate-200 bg-white p-8 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:shadow-xl">
                 <Quote className="absolute right-7 top-7 h-9 w-9 text-emerald-100" />
                 <div className="flex gap-0.5 text-gold-500">
                   {Array.from({ length: 5 }).map((_, s) => (
@@ -826,7 +826,7 @@ export function TestimonialsCta() {
 
         {/* CTA */}
         <Reveal className="mt-24">
-          <div className="relative overflow-hidden rounded-[36px] bg-ink-950 px-8 py-16 text-center text-white sm:px-16 sm:py-20">
+          <div className="relative overflow-hidden rounded-lg bg-ink-950 px-8 py-16 text-center text-white sm:px-16 sm:py-20">
             <div className="bg-grid absolute inset-0 opacity-60" />
             <motion.div
               animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0.8, 0.5] }}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Building2, ChevronDown, ChevronLeft, ChevronRight, Landmark, LayoutGrid, MapPin, PieChart, Rocket, Search, Tag } from "lucide-react";
+import { Building2, ChevronDown, Landmark, LayoutGrid, MapPin, PieChart, Rocket, Search, Tag } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { CountUp } from "@/components/ui/CountUp";
 import { useLandingSectionColors } from "@/lib/use-landing-colors";
@@ -75,18 +75,6 @@ export function Hero() {
     }, 4000);
     return () => clearInterval(id);
   }, [slides.length, slideIndex]);
-
-  const handlePrevSlide = () => {
-    if (slides.length <= 1) return;
-    setSlideDirection(-1);
-    setSlideIndex((prev) => (prev - 1 + slides.length) % slides.length);
-  };
-
-  const handleNextSlide = () => {
-    if (slides.length <= 1) return;
-    setSlideDirection(1);
-    setSlideIndex((prev) => (prev + 1) % slides.length);
-  };
 
   useEffect(() => {
     let active = true;
@@ -166,7 +154,7 @@ export function Hero() {
   ];
 
   return (
-    <section className="relative isolate mt-[68px] flex min-h-[520px] sm:h-[580px] lg:h-[520px] flex-col justify-end overflow-hidden pt-4 pb-5 sm:pt-8 sm:pb-8 text-slate-900">
+    <section className="relative isolate mt-[68px] flex min-h-[540px] sm:h-[600px] lg:h-[640px] flex-col justify-center overflow-hidden py-5 sm:py-8 text-slate-900">
       {/* 4-Second Right-to-Left Auto-Sliding Background Images (Up to 5 from Admin) */}
       <div className="absolute inset-0 -z-20 bg-slate-100 ">
         <AnimatePresence mode="sync" custom={slideDirection} initial={false}>
@@ -192,35 +180,20 @@ export function Hero() {
         </AnimatePresence>
       </div>
 
-      {/* Left & Right Slider Arrow Buttons */}
-      <button
-        type="button"
-        onClick={handlePrevSlide}
-        aria-label="Previous background slide"
-        className="absolute left-2 sm:left-4 top-1/3 sm:top-1/2 -translate-y-1/2 z-20 hidden sm:grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
-      >
-        <ChevronLeft className="h-5 w-5" />
-      </button>
-      <button
-        type="button"
-        onClick={handleNextSlide}
-        aria-label="Next background slide"
-        className="absolute right-2 sm:right-4 top-1/3 sm:top-1/2 -translate-y-1/2 z-20 hidden sm:grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full border border-white/60 bg-slate-900/35 text-white backdrop-blur-sm transition hover:bg-slate-900/60 active:scale-95"
-      >
-        <ChevronRight className="h-5 w-5" />
-      </button>
+      {/* Full-Section Light Blur Overlay */}
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-slate-900/25 backdrop-blur-[3px]" />
 
-      <div className="mx-auto w-full px-2 sm:px-3">
-        <div className="rounded-3xl border border-blue-200/45 bg-blue-500/15 p-4 sm:p-6 backdrop-blur-[2px] shadow-2xl shadow-slate-900/10">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <div className="py-4 sm:py-6">
           {/* Top Eyebrow + Headline */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1 text-[11px] font-bold tracking-wide text-emerald-800 shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               {t({ bn: "লাইভ শেয়ার মার্কেটপ্লেস", en: "Live Share Marketplace" })}
             </span>
           </div>
 
-          <h1 className="mt-3 text-2xl sm:text-4xl lg:text-[42px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(15,23,42,0.65)]">
+          <h1 className="mt-3 text-center text-2xl sm:text-4xl lg:text-[42px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(15,23,42,0.65)]">
             {t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক শেয়ার প্রজেক্ট খুজুন", en: "Find The Right Project" })}
           </h1>
 
@@ -266,7 +239,7 @@ export function Hero() {
                 <Link
                   key={item.label}
                   href={item.href}
-                  className={`group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl border p-3 sm:p-3.5 shadow-sm backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${accent.card}`}
+                  className={`group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-lg border p-3 sm:p-3.5 shadow-sm backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${accent.card}`}
                 >
                   <span
                     className={`pointer-events-none absolute -right-4 -top-4 h-16 w-16 rounded-full ${accent.glow} opacity-20 blur-xl transition group-hover:opacity-35`}
@@ -298,7 +271,7 @@ export function Hero() {
           >
             <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-[1.5fr_1fr_auto]">
               {/* Keyword Search */}
-              <div className="relative flex items-center rounded-xl border border-slate-200/90 bg-white px-3.5 shadow-sm focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400/30">
+              <div className="relative flex items-center rounded-lg border border-slate-200/90 bg-white px-3.5 shadow-sm focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400/30">
                 <Tag className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-slate-400" />
                 <input
                   type="text"
@@ -310,7 +283,7 @@ export function Hero() {
               </div>
 
               {/* Category / Organization Type Dropdown */}
-              <div className="relative flex items-center rounded-xl border border-slate-200/90 bg-white px-3.5 shadow-sm focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400/30">
+              <div className="relative flex items-center rounded-lg border border-slate-200/90 bg-white px-3.5 shadow-sm focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400/30">
                 <Building2 className="h-4 w-4 sm:h-5 sm:w-5 shrink-0 text-slate-400" />
                 <select
                   value={selectedCategory}
@@ -332,7 +305,7 @@ export function Hero() {
               {/* Search Button */}
               <button
                 type="submit"
-                className="inline-flex h-12 sm:h-13 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-7 sm:px-9 text-sm sm:text-base font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:from-emerald-300 hover:to-teal-300 active:scale-[0.98]"
+                className="inline-flex h-12 sm:h-13 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-400 to-teal-400 px-7 sm:px-9 text-sm sm:text-base font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:from-emerald-300 hover:to-teal-300 active:scale-[0.98]"
               >
                 <Search className="h-4 w-4 sm:h-5 sm:w-5" />
                 <span>{t({ bn: "খুঁজুন", en: "Search" })}</span>
@@ -356,6 +329,32 @@ export function Hero() {
               </Link>
             ))}
           </div>
+
+          {/* Bottom Slider Dot Indicators */}
+          {slides.length > 0 && (
+            <div className="mt-6 flex items-center justify-center gap-2">
+              {slides.map((_, idx) => {
+                const isActive = idx === slideIndex;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={`Slide ${idx + 1}`}
+                    onClick={() => {
+                      if (idx === slideIndex) return;
+                      setSlideDirection(idx > slideIndex ? 1 : -1);
+                      setSlideIndex(idx);
+                    }}
+                    className={`h-2.5 rounded-full transition-all duration-300 ${
+                      isActive
+                        ? "w-7 bg-emerald-400 shadow-sm"
+                        : "w-2.5 bg-white/65 hover:bg-white"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </section>
@@ -385,7 +384,7 @@ export function StatsStrip() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
-              className="rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-5 text-center shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+              className="rounded-lg border border-slate-200/80 bg-white/95 px-4 py-5 text-center shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
             >
               <div className="text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">
                 <CountUp to={it.to} suffix={it.suffix} />

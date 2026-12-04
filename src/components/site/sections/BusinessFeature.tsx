@@ -85,7 +85,7 @@ export function BusinessFeature() {
           className="relative"
         >
           {/* মেইন ড্যাশবোর্ড ইমেজ */}
-          <div className="relative overflow-hidden rounded-2xl bg-white shadow-xl shadow-black/5 ring-1 ring-black/5">
+          <div className="relative overflow-hidden rounded-lg bg-white shadow-xl shadow-black/5 ring-1 ring-black/5">
             <Image
               src="/image/images8.jpg" // আপনার ইমেজের পাথ দিন
               alt="Dashboard"
@@ -96,7 +96,7 @@ export function BusinessFeature() {
           </div>
 
           {/* ছোট ওভারল্যাপিং ইমেজ (ঐচ্ছিক) */}
-          <div className="absolute -bottom-6 -left-6 h-32 w-48 overflow-hidden rounded-xl border-4 border-white shadow-lg shadow-black/10 sm:h-40 sm:w-64">
+          <div className="absolute -bottom-6 -left-6 h-32 w-48 overflow-hidden rounded-lg border-4 border-white shadow-lg shadow-black/10 sm:h-40 sm:w-64">
             <Image
               src="/image/images7.jpg" // আপনার ইমেজের পাথ দিন
               alt="Team member"

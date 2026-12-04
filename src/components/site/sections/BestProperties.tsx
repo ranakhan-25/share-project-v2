@@ -38,7 +38,7 @@ export function BestProperties() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="group cursor-pointer"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-black/5 sm:rounded-3xl">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-100 ring-1 ring-black/5">
               <Image
                 src="/image/images5.jpg"
                 alt="Apartment"
@@ -77,7 +77,7 @@ export function BestProperties() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="group cursor-pointer"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-black/5 sm:rounded-3xl md:aspect-[3/2]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-100 ring-1 ring-black/5 md:aspect-[3/2]">
               <Image
                 src="/image/images4.jpg" // আপনার ইমেজের পাথ দিন
                 alt="House"

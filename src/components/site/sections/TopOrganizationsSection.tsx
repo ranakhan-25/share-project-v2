@@ -60,7 +60,7 @@ export function TopOrganizationsSection() {
         {loading ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-56 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+              <div key={i} className="h-56 animate-pulse rounded-lg border border-slate-200 bg-white" />
             ))}
           </div>
         ) : (
@@ -69,7 +69,7 @@ export function TopOrganizationsSection() {
               <Link
                 key={org.ownerId}
                 href={`/organizations/${org.ownerId}`}
-                className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+                className="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
               >
                 <div
                   className="relative h-24 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-800 bg-cover bg-center"

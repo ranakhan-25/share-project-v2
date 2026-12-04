@@ -69,7 +69,7 @@ export function BusinessCategoriesSection() {
               <Link
                 key={cat.id || cat.name}
                 href={`/projects/category/${encodeURIComponent(cat.name)}`}
-                className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
+                className="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
               >
                 <div className="relative h-28 w-full overflow-hidden bg-slate-100">
                   <img

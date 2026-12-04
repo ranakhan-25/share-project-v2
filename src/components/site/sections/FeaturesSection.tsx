@@ -135,7 +135,7 @@ export function ShareProjectFeatures() {
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="relative flex min-h-[400px] flex-col justify-end overflow-hidden rounded-3xl bg-slate-200 p-8 shadow-sm"
+            className="relative flex min-h-[400px] flex-col justify-end overflow-hidden rounded-lg bg-slate-200 p-8 shadow-sm"
           >
             <Image
               src="/image/images6.jpg" // আপনার ইমেজের পাথ দিন
@@ -164,7 +164,7 @@ export function ShareProjectFeatures() {
           <div className="flex flex-col gap-6">
             
             {/* Feature Cards (Lime Green) */}
-            <div className="flex flex-col gap-3 rounded-3xl bg-[#d1f366] p-2">
+            <div className="flex flex-col gap-3 rounded-lg bg-[#d1f366] p-2">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeTab}
@@ -177,7 +177,7 @@ export function ShareProjectFeatures() {
                   {activeFeatures.map((feature, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-4 rounded-2xl bg-transparent p-6 transition hover:bg-black/5"
+                      className="flex items-start gap-4 rounded-lg bg-transparent p-6 transition hover:bg-black/5"
                     >
                       {/* আইকন ব্যাকগ্রাউন্ড সাদা করা হয়েছে */}
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm">
@@ -198,7 +198,7 @@ export function ShareProjectFeatures() {
             </div>
 
             {/* Bottom Card - এখন হালকা ধূসর বা সাদা শ্যাডো যুক্ত */}
-            <div className="flex flex-1 flex-col justify-center rounded-3xl bg-slate-50 p-8 ring-1 ring-black/5 shadow-sm">
+            <div className="flex flex-1 flex-col justify-center rounded-lg bg-slate-50 p-8 ring-1 ring-black/5 shadow-sm">
               <p className="text-sm leading-relaxed text-ink-950/70">
                 {t({
                   bn: "Share Project-এর মাধ্যমে আপনার বিনিয়োগ সম্পূর্ণ ডিজিটাল এবং স্বচ্ছ। প্রতিটি টাকা কোথায় যাচ্ছে এবং কতটা রিটার্ন আসছে, তা জানুন মুহূর্তেই।",

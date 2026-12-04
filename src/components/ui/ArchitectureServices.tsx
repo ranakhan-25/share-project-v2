@@ -149,7 +149,7 @@ export default function ArchitectureServices() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, ease: "easeOut" }}
-            className="relative overflow-hidden rounded-2xl lg:col-span-5 shadow-lg shadow-black/5"
+            className="relative overflow-hidden rounded-lg lg:col-span-5 shadow-lg shadow-black/5"
           >
             <div className="relative aspect-[4/5] w-full">
               <Image
