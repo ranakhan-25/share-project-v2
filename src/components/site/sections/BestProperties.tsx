@@ -56,10 +56,6 @@ export function BestProperties() {
             transition={{ duration: 0.55 }}
             className="space-y-4"
           >
-            <span className="inline-flex items-center rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-bold text-emerald-800">
-              {t({ bn: "প্রাইম ও ভেরিফাইড অ্যাসেট", en: "Prime & Verified Assets" })}
-            </span>
-
             <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold leading-snug text-slate-900">
               {t({
                 bn: "স্বচ্ছ মালিকানায় প্রিমিয়াম প্রপার্টিতে নিরাপদ বিনিয়োগ",

@@ -112,7 +112,7 @@ export default function ArchitectureServices() {
   const { t } = useLang();
 
   return (
-    <section className="bg-white py-6 text-ink-950 md:py-10">
+    <section className="bg-white py-4 text-ink-950 md:py-5">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         {/* Experience Stats */}
         <motion.div
@@ -120,7 +120,7 @@ export default function ArchitectureServices() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-80px" }}
-          className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8"
+          className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-8"
         >
           {experiences.map((exp) => (
             <motion.div
