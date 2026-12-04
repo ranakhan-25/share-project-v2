@@ -42,7 +42,7 @@ export function SectionHeading({
         {t(eyebrow)}
       </span> */}
       <h2
-        className={`mt-5 font-bold leading-[1.2] tracking-tight ${
+        className={`font-bold leading-[1.2] tracking-tight ${
           singleLine || align === "left"
             ? "text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] lg:whitespace-nowrap"
             : "text-3xl sm:text-4xl lg:text-[44px]"
