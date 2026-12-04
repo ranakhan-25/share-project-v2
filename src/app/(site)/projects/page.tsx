@@ -66,7 +66,10 @@ export default function ProjectsPage() {
     Array<{ id: number; name: string; code: string; coverImageUrl?: string | null; defaultImageUrl?: string | null }>
   >([]);
   const [projectsBannerImage, setProjectsBannerImage] = useState<string>("/image/images1.jpg");
-  const pageSize = 12;
+  const pageSize = 8;
+  const hasFilter = Boolean(query.trim()) || category !== "all";
+  const requestPage = hasFilter ? 1 : currentPage;
+  const requestLimit = hasFilter ? 100 : pageSize;
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -113,12 +116,8 @@ export default function ProjectsPage() {
       API_BASE = API_BASE.replace("localhost", hostname);
     }
 
-    const hasFilter = Boolean(query.trim()) || category !== "all";
-    const fetchPage = hasFilter ? 1 : currentPage;
-    const fetchLimit = hasFilter ? 100 : pageSize;
-
     // Instant SWR cache retrieval
-    const cached = !hasFilter ? projectsPageCache.get(currentPage) : undefined;
+    const cached = !hasFilter ? projectsPageCache.get(requestPage) : undefined;
     if (cached) {
       setOwnerPublished(cached.rows);
       setTotalProjects(cached.total);
@@ -129,7 +128,7 @@ export default function ProjectsPage() {
     }
 
     fetch(
-      `/api/backend/share-project/public/projects?page=${fetchPage}&limit=${fetchLimit}`,
+      `/api/backend/share-project/public/projects?page=${requestPage}&limit=${requestLimit}`,
     )
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: unknown) => {
@@ -208,12 +207,14 @@ export default function ProjectsPage() {
           ),
         );
 
-        projectsPageCache.set(currentPage, {
-          rows,
-          total,
-          totalPages: pages,
-          timestamp: Date.now(),
-        });
+        if (!hasFilter) {
+          projectsPageCache.set(requestPage, {
+            rows,
+            total,
+            totalPages: pages,
+            timestamp: Date.now(),
+          });
+        }
 
         setOwnerPublished(rows);
         setTotalProjects(total);
@@ -237,7 +238,7 @@ export default function ProjectsPage() {
     return () => {
       active = false;
     };
-  }, [currentPage, query, category]);
+  }, [requestPage, requestLimit, hasFilter, query, category, pageSize]);
 
   const publishedProjects: InvestorProject[] = useMemo(
     () =>
@@ -303,6 +304,11 @@ export default function ProjectsPage() {
       );
     return rows;
   }, [category, query, sort, t, visibleProjects]);
+  const filteredTotalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const listingTotalPages = hasFilter ? filteredTotalPages : totalPages;
+  const displayedProjects = hasFilter
+    ? filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+    : filtered;
 
   return (
     <div className="flex flex-col">
@@ -468,7 +474,10 @@ export default function ProjectsPage() {
               <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
                 placeholder={t({
                   bn: "প্রজেক্ট বা স্থান খুঁজুন...",
                   en: "Search project or location...",
@@ -482,7 +491,10 @@ export default function ProjectsPage() {
                 <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
                 <select
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
+                  onChange={(e) => {
+                    setCategory(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-8 text-xs sm:text-sm font-medium text-slate-700 outline-none transition hover:bg-slate-100/70 focus:border-emerald-500 focus:bg-white"
                 >
                   <option value="all">
@@ -545,7 +557,7 @@ export default function ProjectsPage() {
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {loading && ownerPublished.length === 0 ? (
-              Array.from({ length: 12 }).map((_, idx) => (
+              Array.from({ length: pageSize }).map((_, idx) => (
                 <div
                   key={`skeleton-${idx}`}
                   className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm animate-pulse"
@@ -596,6 +608,7 @@ export default function ProjectsPage() {
                     onClick={() => {
                       setQuery("");
                       setCategory("all");
+                      setCurrentPage(1);
                     }}
                     className="mt-4 inline-flex items-center gap-1 rounded-xl bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 transition cursor-pointer"
                   >
@@ -604,7 +617,7 @@ export default function ProjectsPage() {
                 )}
               </div>
             ) : null}
-            {filtered.map((project, idx) => {
+            {displayedProjects.map((project, idx) => {
                 const percent = Math.round(
                   (project.soldShares / project.totalShares) * 100,
                 );
@@ -717,12 +730,12 @@ export default function ProjectsPage() {
               })}
             </div>
           </div>
-          {!loading && totalPages > 1 && (
+          {!loading && listingTotalPages > 1 && (
             <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 sm:flex-row">
               <p className="text-sm text-slate-500">
                 {t({
-                  bn: `মোট ${totalProjects}টি প্রজেক্ট • পৃষ্ঠা ${currentPage}/${totalPages}`,
-                  en: `${totalProjects} projects • Page ${currentPage} of ${totalPages}`,
+                  bn: `মোট ${hasFilter ? filtered.length : totalProjects}টি প্রজেক্ট • পৃষ্ঠা ${currentPage}/${listingTotalPages}`,
+                  en: `${hasFilter ? filtered.length : totalProjects} projects • Page ${currentPage} of ${listingTotalPages}`,
                 })}
               </p>
               <nav
@@ -744,7 +757,7 @@ export default function ProjectsPage() {
                   {t({ bn: "আগে", en: "Previous" })}
                 </button>
                 {Array.from(
-                  { length: totalPages },
+                  { length: listingTotalPages },
                   (_, index) => index + 1,
                 ).map((page) => (
                   <button
@@ -765,9 +778,9 @@ export default function ProjectsPage() {
                 <button
                   type="button"
                   onClick={() =>
-                    setCurrentPage((page) => Math.min(totalPages, page + 1))
+                    setCurrentPage((page) => Math.min(listingTotalPages, page + 1))
                   }
-                  disabled={currentPage === totalPages || loading}
+                  disabled={currentPage === listingTotalPages || loading}
                   className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {t({ bn: "পরবর্তী", en: "Next" })}
