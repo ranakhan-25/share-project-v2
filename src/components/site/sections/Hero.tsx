@@ -11,8 +11,10 @@ import { useLandingSectionColors } from "@/lib/use-landing-colors";
 import {
   getPublicCategories,
   getPublicSiteSettings,
+  getPublicStats,
   getPublicTopOrganizations,
   HERO_IMAGE_CHANGED_EVENT,
+  type PublicPlatformStats,
 } from "@/lib/share-project-api";
 
 const DIVISIONS = [
@@ -362,13 +364,49 @@ export function Hero() {
 }
 
 export function StatsStrip() {
-  const { t } = useLang();
+  const { t, taka } = useLang();
   const sectionColors = useLandingSectionColors();
+  const [platformStats, setPlatformStats] = useState<PublicPlatformStats>({
+    activeShareholders: 0,
+    liveProjects: 0,
+    totalCollected: 0,
+    totalSharesSold: 0,
+  });
+
+  useEffect(() => {
+    let active = true;
+    void getPublicStats().then((data) => {
+      if (active && data) {
+        setPlatformStats({
+          activeShareholders: Number(data.activeShareholders || 0),
+          liveProjects: Number(data.liveProjects || 0),
+          totalCollected: Number(data.totalCollected || 0),
+          totalSharesSold: Number(data.totalSharesSold || 0),
+        });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const items = [
-    { to: 12480, suffix: "+", label: { bn: "সক্রিয় শেয়ারহোল্ডার", en: "Active shareholders" } },
-    { to: 48, suffix: "+", label: { bn: "চলমান প্রজেক্ট", en: "Live projects" } },
-    { to: 320, suffix: t({ bn: " কোটি+", en: "Cr+" }), label: { bn: "মোট কালেকশন (৳)", en: "Total collected (৳)" } },
-    { to: 99, suffix: "%", label: { bn: "সময়োচিত রিপোর্ট", en: "On-time reporting" } },
+    {
+      value: <CountUp to={platformStats.activeShareholders} />,
+      label: { bn: "সক্রিয় শেয়ারহোল্ডার", en: "Active shareholders" },
+    },
+    {
+      value: <CountUp to={platformStats.liveProjects} />,
+      label: { bn: "চলমান প্রজেক্ট", en: "Live projects" },
+    },
+    {
+      value: <span>{taka(platformStats.totalCollected)}</span>,
+      label: { bn: "মোট কালেকশন (৳)", en: "Total collected (৳)" },
+    },
+    {
+      value: <CountUp to={platformStats.totalSharesSold} />,
+      label: { bn: "বিক্রিত শেয়ার", en: "Shares sold" },
+    },
   ];
   return (
     <section
@@ -387,7 +425,7 @@ export function StatsStrip() {
               className="rounded-lg border border-slate-200/80 bg-white/95 px-4 py-5 text-center shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
             >
               <div className="text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">
-                <CountUp to={it.to} suffix={it.suffix} />
+                {it.value}
               </div>
               <p className="mt-1 text-xs sm:text-sm font-medium text-slate-500">{t(it.label)}</p>
             </motion.div>

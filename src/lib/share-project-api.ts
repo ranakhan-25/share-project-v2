@@ -116,6 +116,26 @@ export async function getOwnerProject(uuid: string) {
   return unwrap<ShareApiProject>(response.data);
 }
 
+export type PublicPlatformStats = {
+  activeShareholders: number;
+  liveProjects: number;
+  totalCollected: number;
+  totalSharesSold: number;
+};
+
+export async function getPublicStats(): Promise<PublicPlatformStats> {
+  try {
+    return await cachedGet<PublicPlatformStats>(`${ROOT}/public/stats`, 30000);
+  } catch {
+    return {
+      activeShareholders: 0,
+      liveProjects: 0,
+      totalCollected: 0,
+      totalSharesSold: 0,
+    };
+  }
+}
+
 export async function getPublicCategories() {
   try {
     return await cachedGet<
