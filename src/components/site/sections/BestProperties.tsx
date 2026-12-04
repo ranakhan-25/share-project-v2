@@ -28,7 +28,7 @@ export function BestProperties() {
 
   return (
     <section
-      className="w-full py-6 sm:py-10 text-ink-950"
+      className="w-full py-3 text-ink-950 sm:py-5"
       style={{ backgroundColor: sectionColors.bestProperties }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
@@ -36,7 +36,6 @@ export function BestProperties() {
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
           transition={{ duration: 0.5 }}
           className="mb-6 text-center"
         >
@@ -46,14 +45,40 @@ export function BestProperties() {
           </h2>
         </motion.div>
 
-        {/* Left Text + Right Images */}
+        {/* Left Images + Right Text */}
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-10">
-          {/* Left Content */}
+          {/* Left Side Images */}
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
             transition={{ duration: 0.55 }}
+            className="grid grid-cols-2 gap-3 sm:gap-4"
+          >
+            <div className="group relative h-[240px] sm:h-[320px] lg:h-[360px] w-full overflow-hidden rounded-lg bg-slate-100 shadow-sm ring-1 ring-black/5">
+              <Image
+                src="/image/images5.jpg"
+                alt="Premium Apartment Property"
+                fill
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                sizes="(max-width: 1024px) 50vw, 25vw"
+              />
+            </div>
+            <div className="group relative h-[240px] sm:h-[320px] lg:h-[360px] w-full overflow-hidden rounded-lg bg-slate-100 shadow-sm ring-1 ring-black/5">
+              <Image
+                src="/image/images4.jpg"
+                alt="Luxury Resort & Villa Property"
+                fill
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                sizes="(max-width: 1024px) 50vw, 25vw"
+              />
+            </div>
+          </motion.div>
+
+          {/* Right Content */}
+          <motion.div
+            initial={{ opacity: 0, x: 24 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.55, delay: 0.1 }}
             className="space-y-4"
           >
             <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold leading-snug text-slate-900">
@@ -87,34 +112,6 @@ export function BestProperties() {
                 {t({ bn: "সব প্রপার্টি দেখুন", en: "Explore Properties" })}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-            </div>
-          </motion.div>
-
-          {/* Right Side Images */}
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55, delay: 0.1 }}
-            className="grid grid-cols-2 gap-3 sm:gap-4"
-          >
-            <div className="group relative h-[240px] sm:h-[320px] lg:h-[360px] w-full overflow-hidden rounded-lg bg-slate-100 shadow-sm ring-1 ring-black/5">
-              <Image
-                src="/image/images5.jpg"
-                alt="Premium Apartment Property"
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                sizes="(max-width: 1024px) 50vw, 25vw"
-              />
-            </div>
-            <div className="group relative h-[240px] sm:h-[320px] lg:h-[360px] w-full overflow-hidden rounded-lg bg-slate-100 shadow-sm ring-1 ring-black/5">
-              <Image
-                src="/image/images4.jpg"
-                alt="Luxury Resort & Villa Property"
-                fill
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                sizes="(max-width: 1024px) 50vw, 25vw"
-              />
             </div>
           </motion.div>
         </div>

@@ -31,21 +31,16 @@ export function BusinessFeature() {
 
   return (
     <section
-      className="w-full py-10 sm:py-20"
+      className="w-full py-4 sm:py-6"
       style={{ backgroundColor: sectionColors.businessFeature }}
     >
-      <div className="mx-auto grid w-full items-center gap-14 px-4 sm:px-6 lg:px-8 lg:grid-cols-2">
+      <div className="mx-auto grid w-full items-start gap-14 px-4 sm:px-6 lg:px-8 lg:grid-cols-2">
         {/* Left Content */}
         <motion.div
           initial={{ opacity: 0, x: -30 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <p className="mb-4 text-xs font-bold uppercase tracking-widest text-emerald-600">
-            {t({ bn: "এজেন্সিগুলোর জন্য", en: "FOR AGENCIES" })}
-          </p>
-
           <h2 className="font-serif text-6xl italic tracking-tight text-[#C8A265] sm:text-7xl">
             {t({ bn: "ব্যবসা", en: "Business" })}
           </h2>
@@ -78,9 +73,8 @@ export function BusinessFeature() {
 
         {/* Right Image */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
+          initial={{ opacity: 0, x: 30 }}
+          whileInView={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
           className="relative"
         >

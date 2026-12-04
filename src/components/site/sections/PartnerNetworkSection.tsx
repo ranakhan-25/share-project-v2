@@ -80,7 +80,7 @@ export function PartnerNetworkSection() {
             {row1.map((logoUrl, idx) => (
               <div
                 key={`r1-${idx}`}
-                className="mx-2.5 flex h-24 w-44 sm:h-28 sm:w-56 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-white px-6 py-4 shadow-[0_2px_14px_-4px_rgba(15,23,42,0.06)] transition hover:border-emerald-300 hover:shadow-md"
+                className="mx-3 sm:mx-5 flex h-16 w-32 sm:h-20 sm:w-40 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white p-3 opacity-85 shadow-sm transition hover:scale-105 hover:opacity-100"
               >
                 <img
                   src={logoUrl}
@@ -97,7 +97,7 @@ export function PartnerNetworkSection() {
               {row2.map((logoUrl, idx) => (
                 <div
                   key={`r2-${idx}`}
-                  className="mx-2.5 flex h-24 w-44 sm:h-28 sm:w-56 shrink-0 items-center justify-center rounded-lg border border-slate-200/80 bg-white px-6 py-4 shadow-[0_2px_14px_-4px_rgba(15,23,42,0.06)] transition hover:border-emerald-300 hover:shadow-md"
+                  className="mx-3 sm:mx-5 flex h-16 w-32 sm:h-20 sm:w-40 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white p-3 opacity-85 shadow-sm transition hover:scale-105 hover:opacity-100"
                 >
                   <img
                     src={logoUrl}

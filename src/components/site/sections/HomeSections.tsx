@@ -466,11 +466,9 @@ export function FeaturedProjects() {
 export function BenefitsBento() {
   const { t } = useLang();
   return (
-    <section className="relative overflow-hidden bg-ink-950 py-10 sm:py-20 text-white ">
-      <div className="absolute left-1/2 top-0 h-96 w-[56rem] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-[110px]" />
+    <section className="relative overflow-hidden bg-white py-6 text-slate-900 sm:py-10">
       <div className="relative mx-auto w-full px-2 sm:px-3">
         <SectionHeading
-          dark
           eyebrow={{ bn: "কেন Share Project", en: "Why Share Project" }}
           title={{
             bn: "শেয়ার মালিকানা হোক সহজ, স্বচ্ছ ও নিরাপদ",
@@ -478,18 +476,18 @@ export function BenefitsBento() {
           }}
         />
 
-        <div className="mt-16 grid auto-rows-[minmax(220px,auto)] gap-5 md:grid-cols-6">
+        <div className="mt-8 grid auto-rows-[minmax(220px,auto)] gap-4 md:grid-cols-6">
           {/* big transparent reporting tile */}
           <Reveal className="md:col-span-4">
-            <div className="glass relative h-full overflow-hidden rounded-lg p-8">
-              <BarChart3 className="h-7 w-7 text-emerald-300" />
-              <h3 className="mt-4 text-2xl font-bold">
+            <div className="relative h-full overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-6 shadow-sm">
+              <BarChart3 className="h-7 w-7 text-emerald-600" />
+              <h3 className="mt-4 text-2xl font-bold text-slate-900">
                 {t({
                   bn: "রিয়েল-টাইম স্বচ্ছ রিপোর্ট",
                   en: "Real-time transparent reports",
                 })}
               </h3>
-              <p className="mt-2 max-w-md text-white/60">
+              <p className="mt-2 max-w-md text-slate-600">
                 {t({
                   bn: "শেয়ার কালেকশন, বকেয়া, পয়েন্ট ও পেনাল্টি — সব রিপোর্ট আপনার হাতের মুঠোয়।",
                   en: "Share collection, dues, points and penalties — every report at your fingertips.",
@@ -501,7 +499,6 @@ export function BenefitsBento() {
                     key={i}
                     initial={{ height: 0 }}
                     whileInView={{ height: h }}
-                    viewport={{ once: true }}
                     transition={{
                       duration: 0.9,
                       delay: 0.1 * i,
@@ -515,7 +512,7 @@ export function BenefitsBento() {
           </Reveal>
 
           <Reveal delay={0.1} className="md:col-span-2">
-            <div className="relative h-full overflow-hidden rounded-lg bg-gradient-to-br from-emerald-400 to-sky-500 p-8 text-ink-950">
+            <div className="relative h-full overflow-hidden rounded-lg bg-gradient-to-br from-emerald-400 to-sky-500 p-6 text-ink-950">
               <ShieldCheck className="h-7 w-7" />
               <h3 className="mt-4 text-2xl font-bold">
                 {t({ bn: "নিরাপদ লেনদেন", en: "Secure payments" })}
@@ -532,12 +529,12 @@ export function BenefitsBento() {
           </Reveal>
 
           <Reveal delay={0.05} className="md:col-span-2">
-            <div className="glass h-full rounded-lg p-8">
-              <Repeat2 className="h-7 w-7 text-sky-300" />
-              <h3 className="mt-4 text-xl font-bold">
+            <div className="h-full rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+              <Repeat2 className="h-7 w-7 text-sky-600" />
+              <h3 className="mt-4 text-xl font-bold text-slate-900">
                 {t({ bn: "সহজ শেয়ার ট্রান্সফার", en: "Easy share transfer" })}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/60">
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 {t({
                   bn: "প্রয়োজনে শেয়ার অন্যের নামে স্থানান্তর করুন, কাগজপত্র ছাড়াই।",
                   en: "Transfer shares to another holder when needed — paperless.",
@@ -547,31 +544,31 @@ export function BenefitsBento() {
           </Reveal>
 
           <Reveal delay={0.1} className="md:col-span-2">
-            <div className="glass h-full rounded-lg p-8">
-              <Award className="h-7 w-7 text-gold-400" />
-              <h3 className="mt-4 text-xl font-bold">
+            <div className="h-full rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+              <Award className="h-7 w-7 text-amber-500" />
+              <h3 className="mt-4 text-xl font-bold text-slate-900">
                 {t({ bn: "পয়েন্ট ও রিওয়ার্ড", en: "Points & rewards" })}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/60">
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 {t({
                   bn: "সময়মতো কিস্তি পরিশোধে পয়েন্ট জমান, বাড়ান আপনার সুবিধা।",
                   en: "Earn points for on-time instalments and unlock more benefits.",
                 })}
               </p>
-              <p className="mt-5 text-3xl font-bold text-gold-300">
+              <p className="mt-5 text-3xl font-bold text-amber-600">
                 <CountUp to={2480} />{" "}
-                <span className="text-sm font-medium text-white/40">pts</span>
+                <span className="text-sm font-medium text-slate-400">pts</span>
               </p>
             </div>
           </Reveal>
 
           <Reveal delay={0.15} className="md:col-span-2">
-            <div className="glass h-full rounded-lg p-8">
-              <LineChart className="h-7 w-7 text-emerald-300" />
-              <h3 className="mt-4 text-xl font-bold">
+            <div className="h-full rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+              <LineChart className="h-7 w-7 text-emerald-600" />
+              <h3 className="mt-4 text-xl font-bold text-slate-900">
                 {t({ bn: "ছোট অংকে শুরু", en: "Start small" })}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/60">
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 {t({
                   bn: "একটি মাত্র শেয়ার দিয়েই শুরু করুন এবং ধীরে ধীরে পোর্টফোলিও বড় করুন।",
                   en: "Begin with a single share and grow your portfolio steadily.",
@@ -644,7 +641,7 @@ export function ReturnsCalculator() {
   );
 
   return (
-    <section className="relative overflow-hidden bg-white py-10 sm:py-24">
+    <section className="relative overflow-hidden bg-white py-2 sm:py-4">
       <div className="absolute -right-40 top-20 h-96 w-96 rounded-full bg-sky-100 blur-3xl" />
       <div className="absolute -left-40 bottom-0 h-96 w-96 rounded-full bg-emerald-100 blur-3xl" />
       <div className="relative mx-auto w-full px-4 sm:px-6 lg:px-8">
@@ -654,15 +651,11 @@ export function ReturnsCalculator() {
             bn: "আপনার শেয়ার কতদূর যেতে পারে?",
             en: "How far can your shares go?",
           }}
-          subtitle={{
-            bn: "স্লাইডার টেনে দেখুন আনুমানিক ভবিষ্যৎ মূল্য।",
-            en: "Drag the sliders to see an estimated future value.",
-          }}
         />
 
-        <Reveal className="mt-14">
+        <Reveal className="mt-8">
           <div className="grid overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl shadow-slate-900/5 lg:grid-cols-2">
-            <div className="space-y-8 p-8 sm:p-12">
+            <div className="space-y-5 p-6 sm:p-8">
               <Slider
                 label={{ bn: "শেয়ার সংখ্যা", en: "Number of shares" }}
                 value={shares}
@@ -698,7 +691,7 @@ export function ReturnsCalculator() {
               </p>
             </div>
 
-            <div className="relative overflow-hidden bg-ink-950 p-8 text-white sm:p-12">
+            <div className="relative overflow-hidden bg-[#1F3E83] p-6 text-white sm:p-8">
               <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-500/25 blur-[80px]" />
               <p className="relative text-sm text-white/50">
                 {t({
@@ -716,7 +709,7 @@ export function ReturnsCalculator() {
                   {taka(Math.round(projected))}
                 </span>
               </motion.p>
-              <div className="relative mt-6 grid grid-cols-2 gap-4">
+              <div className="relative mt-4 grid grid-cols-2 gap-4">
                 <div className="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10">
                   <p className="text-xs text-white/50">
                     {t({ bn: "মোট বিনিয়োগ", en: "Invested" })}
@@ -733,7 +726,7 @@ export function ReturnsCalculator() {
                 </div>
               </div>
 
-              <div className="relative mt-8 flex h-40 items-end gap-2">
+              <div className="relative mt-6 flex h-40 items-end gap-2">
                 {series.map((v, i) => (
                   <div
                     key={i}
@@ -796,7 +789,7 @@ export function TestimonialsCta() {
     },
   ];
   return (
-    <section className="bg-slate-50 py-10 sm:py-20">
+    <section className="bg-slate-50 py-4 sm:py-8">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow={{ bn: "শেয়ারহোল্ডারদের কথা", en: "Shareholder stories" }}
@@ -833,13 +826,13 @@ export function TestimonialsCta() {
         </div>
 
         {/* CTA */}
-        <Reveal className="mt-24">
-          <div className="relative overflow-hidden rounded-lg bg-ink-950 px-8 py-16 text-center text-white sm:px-16 sm:py-20">
+        <Reveal className="mt-12">
+          <div className="relative overflow-hidden rounded-lg bg-[#1F3E83] px-8 py-8 text-center text-white sm:px-16 sm:py-10">
             <div className="bg-grid absolute inset-0 opacity-60" />
             <motion.div
               animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0.8, 0.5] }}
               transition={{ duration: 8, repeat: Infinity }}
-              className="absolute left-1/2 top-0 h-72 w-[40rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-emerald-500/40 to-sky-500/40 blur-[90px]"
+              className="absolute left-1/2 top-0 h-72 w-[40rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-blue-400/30 to-cyan-300/30 blur-[90px]"
             />
             <div className="relative">
               <h2 className="mx-auto max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">
@@ -848,13 +841,13 @@ export function TestimonialsCta() {
                   en: "Take your first share today",
                 })}
               </h2>
-              <p className="mx-auto mt-5 max-w-xl text-white/60">
+              <p className="mx-auto mt-4 max-w-xl text-white/60">
                 {t({
                   bn: "লগইন করুন এবং আপনার ড্যাশবোর্ডে শেয়ার পোর্টফোলিও গড়ে তুলুন।",
                   en: "Log in and start building your share portfolio on your dashboard.",
                 })}
               </p>
-              <div className="mt-9 flex flex-wrap justify-center gap-4">
+              <div className="mt-6 flex flex-wrap justify-center gap-4">
                 <Link
                   href="/login"
                   className="group inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-[15px] font-semibold text-ink-950 transition hover:scale-105"

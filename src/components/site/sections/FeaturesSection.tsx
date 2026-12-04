@@ -55,7 +55,7 @@ export function ShareProjectFeatures() {
 
   return (
     <section
-      className="relative w-full overflow-hidden py-6 sm:py-8 text-ink-950"
+      className="relative w-full overflow-hidden py-2 text-ink-950 sm:py-3"
       style={{ backgroundColor: sectionColors.features }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
@@ -65,7 +65,6 @@ export function ShareProjectFeatures() {
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
             className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl lg:whitespace-nowrap"
           >
             {t({
@@ -85,9 +84,8 @@ export function ShareProjectFeatures() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
           transition={{ delay: 0.2 }}
-          className="mt-5 flex justify-center"
+          className="mt-3 flex justify-center sm:mt-4"
         >
           <div className="inline-flex items-center rounded-full bg-black/[0.04] p-1.5 ring-1 ring-black/10">
             <button
@@ -116,13 +114,12 @@ export function ShareProjectFeatures() {
         </motion.div>
 
         {/* Main Content Grid */}
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1fr]">
+        <div className="mt-4 grid grid-cols-1 gap-6 sm:mt-5 lg:grid-cols-[1fr_1fr]">
           
           {/* Left Side: Image Card */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
             className="relative flex min-h-[400px] flex-col justify-end overflow-hidden rounded-lg bg-slate-200 p-8 shadow-sm"
           >
             <Image
@@ -149,7 +146,12 @@ export function ShareProjectFeatures() {
           </motion.div>
 
           {/* Right Side: Features List & Bottom Card */}
-          <div className="flex flex-col gap-6">
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6 }}
+            className="flex flex-col gap-6"
+          >
             
             {/* Feature Cards (Lime Green) */}
             <div className="flex flex-col gap-3 rounded-lg bg-[#d1f366] p-2">
@@ -186,16 +188,21 @@ export function ShareProjectFeatures() {
             </div>
 
             {/* Bottom Card - এখন হালকা ধূসর বা সাদা শ্যাডো যুক্ত */}
-            <div className="flex flex-1 flex-col justify-center rounded-lg bg-slate-50 p-8 ring-1 ring-black/5 shadow-sm">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.15 }}
+              className="flex flex-1 flex-col justify-center rounded-lg bg-slate-50 p-8 ring-1 ring-black/5 shadow-sm"
+            >
               <p className="text-sm leading-relaxed text-ink-950/70">
                 {t({
                   bn: "Share Project-এর মাধ্যমে আপনার বিনিয়োগ সম্পূর্ণ ডিজিটাল এবং স্বচ্ছ। প্রতিটি টাকা কোথায় যাচ্ছে এবং কতটা রিটার্ন আসছে, তা জানুন মুহূর্তেই।",
                   en: "Your investments are fully digital and transparent with Share Project. Know exactly where every penny goes and how much return is generated, instantly.",
                 })}
               </p>
-            </div>
+            </motion.div>
 
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

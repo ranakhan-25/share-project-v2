@@ -119,7 +119,7 @@ export default function ArchitectureServices() {
           variants={container}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, margin: "-80px" }}
+          viewport={{ margin: "-80px" }}
           className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-8"
         >
           {experiences.map((exp) => (
@@ -144,7 +144,6 @@ export default function ArchitectureServices() {
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
             transition={{ duration: 0.7, ease: "easeOut" }}
             className="relative overflow-hidden rounded-lg shadow-lg shadow-black/5 lg:order-2"
           >
@@ -174,7 +173,7 @@ export default function ArchitectureServices() {
             variants={container}
             initial="hidden"
             whileInView="show"
-            viewport={{ once: true, margin: "-60px" }}
+            viewport={{ margin: "-60px" }}
             className="flex flex-col justify-center lg:order-1"
           >
             {services.map((service) => (

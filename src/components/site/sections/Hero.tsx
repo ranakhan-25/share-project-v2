@@ -420,7 +420,6 @@ export function StatsStrip() {
               key={i}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
               className="rounded-lg border border-slate-200/80 bg-white/95 px-4 py-5 text-center shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
             >
