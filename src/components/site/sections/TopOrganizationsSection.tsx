@@ -37,24 +37,15 @@ export function TopOrganizationsSection() {
 
   return (
     <section
-      className="w-full border-y border-slate-100 py-8 sm:py-12"
+      className="w-full border-y border-slate-100 py-5 sm:py-7"
       style={{ backgroundColor: sectionColors.topOrganizations }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 text-center">
-          <div>
-            
-            <h2 className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              {t({ bn: "টপ ", en: "Top " })}
-              <span className="text-emerald-600">{t({ bn: "অর্গানাইজেশনস", en: "Organizations" })}</span>
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              {t({
-                bn: "সবচেয়ে বেশি প্রজেক্ট পাবলিশ করা অর্গানাইজেশনগুলোর চ্যানেল দেখুন এবং ফলো করে নতুন প্রজেক্টের নোটিফিকেশন পান।",
-                en: "Explore top organizations ranked by published projects. Follow channels to get notified on new launches.",
-              })}
-            </p>
-          </div>
+        <div className="mb-5 text-center">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            {t({ bn: "টপ ", en: "Top " })}
+            <span className="text-emerald-600">{t({ bn: "অর্গানাইজেশনস", en: "Organizations" })}</span>
+          </h2>
         </div>
 
         {loading ? (
