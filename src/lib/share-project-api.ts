@@ -87,10 +87,14 @@ export function clearClientProjectCache() {
 }
 
 export async function getPublicProjects(page = 1, limit = 100) {
-  return cachedGet<{ data: ShareApiProject[]; meta?: { total: number; page: number; limit: number; totalPages?: number } }>(
-    `${ROOT}/public/projects?page=${page}&limit=${limit}`,
-    20000,
-  );
+  try {
+    return await cachedGet<{ data: ShareApiProject[]; meta?: { total: number; page: number; limit: number; totalPages?: number } }>(
+      `${ROOT}/public/projects?page=${page}&limit=${limit}`,
+      20000,
+    );
+  } catch {
+    return { data: [], meta: { total: 0, page, limit, totalPages: 1 } };
+  }
 }
 
 export async function getPublicProject(uuid: string) {
@@ -113,16 +117,20 @@ export async function getOwnerProject(uuid: string) {
 }
 
 export async function getPublicCategories() {
-  return cachedGet<
-    Array<{
-      id: number;
-      uuid: string;
-      code: string;
-      name: string;
-      coverImageUrl?: string | null;
-      defaultImageUrl?: string | null;
-    }>
-  >(`${ROOT}/public/categories`, 60000);
+  try {
+    return await cachedGet<
+      Array<{
+        id: number;
+        uuid: string;
+        code: string;
+        name: string;
+        coverImageUrl?: string | null;
+        defaultImageUrl?: string | null;
+      }>
+    >(`${ROOT}/public/categories`, 60000);
+  } catch {
+    return [];
+  }
 }
 
 export async function createOwnerProject(dto: Record<string, unknown>) {
@@ -855,14 +863,18 @@ export async function getUserActivePackage() {
 }
 
 export async function getPublicTopOrganizations() {
-  const rows = await cachedGet<TopOrganizationSummary[]>(`${ROOT}/public/organizations`, 30000);
-  return Array.isArray(rows)
-    ? rows.map((org) => ({
-        ...org,
-        logoUrl: resolveBackendAssetUrl(org.logoUrl),
-        coverUrl: resolveBackendAssetUrl(org.coverUrl),
-      }))
-    : [];
+  try {
+    const rows = await cachedGet<TopOrganizationSummary[]>(`${ROOT}/public/organizations`, 30000);
+    return Array.isArray(rows)
+      ? rows.map((org) => ({
+          ...org,
+          logoUrl: resolveBackendAssetUrl(org.logoUrl),
+          coverUrl: resolveBackendAssetUrl(org.coverUrl),
+        }))
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function getPublicOrganizationChannel(ownerId: number | string, viewerUserId?: number) {

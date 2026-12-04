@@ -178,11 +178,12 @@ export function FeaturedProjects() {
         setLoading(true);
 
         const response = await fetch(
-          `${API_BASE}/realbizpro/api/v1/share-project/public/projects?page=1&limit=8`,
+          `/api/backend/share-project/public/projects?page=1&limit=8`,
         );
 
         if (!response.ok) {
-          throw new Error(`API Error: ${response.status}`);
+          if (!cancelled) setProjects([]);
+          return;
         }
 
         const payload = await response.json();
@@ -234,9 +235,7 @@ export function FeaturedProjects() {
         // console.log("Featured Projects:", rows);
 
         setProjects(rows);
-      } catch (error) {
-        console.error("Featured Projects Error:", error);
-
+      } catch {
         if (!cancelled) {
           setProjects([]);
         }

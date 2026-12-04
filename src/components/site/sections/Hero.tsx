@@ -90,10 +90,8 @@ export function Hero() {
 
   useEffect(() => {
     let active = true;
-    const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5002").replace(/\/+$/, "");
-
     void Promise.all([
-      fetch(`${apiBase}/realbizpro/api/v1/share-project/public/projects?page=1&limit=100`)
+      fetch(`/api/backend/share-project/public/projects?page=1&limit=100`)
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
       getPublicCategories().catch(() => []),

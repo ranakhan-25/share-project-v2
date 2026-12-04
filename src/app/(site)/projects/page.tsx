@@ -128,7 +128,7 @@ export default function ProjectsPage() {
     }
 
     fetch(
-      `${API_BASE}/realbizpro/api/v1/share-project/public/projects?page=${fetchPage}&limit=${fetchLimit}`,
+      `/api/backend/share-project/public/projects?page=${fetchPage}&limit=${fetchLimit}`,
     )
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: unknown) => {
