@@ -89,8 +89,6 @@ export function PackagesSection({
     };
   }, []);
 
-  if (!loading && packages.length === 0) return null;
-
   const handleOpenPurchase = (pkg: SharePackageRecord) => {
     const user = getStoredUser() as any;
     if (user) {
@@ -176,6 +174,8 @@ export function PackagesSection({
       window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
     };
   }, [compact, placement]);
+
+  if (!loading && packages.length === 0) return null;
 
   if (!compact) {
     if (placement === "landing" && displayMode !== "both" && displayMode !== "landing") {
