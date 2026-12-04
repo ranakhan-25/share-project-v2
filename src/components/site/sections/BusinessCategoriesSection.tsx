@@ -41,7 +41,7 @@ export function BusinessCategoriesSection() {
 
   return (
     <section
-      className="w-full pt-4 pb-3 sm:pt-4 sm:pb-4"
+      className="w-full pt-4 pb-3 sm:py-10"
       style={{ backgroundColor: sectionColors.businessCategories }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">

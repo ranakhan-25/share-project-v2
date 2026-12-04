@@ -37,7 +37,7 @@ export function TopOrganizationsSection() {
 
   return (
     <section
-      className="w-full border-y border-slate-100 py-3 sm:py-4"
+      className="w-full border-y border-slate-100 py-3 sm:py-10"
       style={{ backgroundColor: sectionColors.topOrganizations }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">

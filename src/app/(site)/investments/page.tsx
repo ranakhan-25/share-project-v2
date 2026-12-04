@@ -498,19 +498,19 @@ export default function InvestmentMenuPage() {
 
       {/* ───────────────── 5. INTERACTIVE ROI CALCULATOR ───────────────── */}
       <section className="mx-auto mt-24 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950 p-8 sm:p-12 lg:p-16 text-white shadow-2xl">
+        <div className="relative overflow-hidden rounded-[36px] border border-sky-100 bg-sky-50 p-8 text-slate-900 shadow-xl shadow-slate-900/5 sm:p-12 lg:p-16">
           <div className="relative z-10 grid gap-10 lg:grid-cols-12 items-center">
             {/* Left Column: Calculator Controls */}
             <div className="lg:col-span-7 space-y-6">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3.5 py-1 text-xs font-bold text-emerald-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-bold text-emerald-700">
                   <Calculator className="h-3.5 w-3.5" />
                   {t({ bn: "স্মার্ট ইনভেস্টমেন্ট ক্যালকুলেটর", en: "Smart ROI Calculator" })}
                 </span>
-                <h2 className="mt-3 text-2xl sm:text-4xl font-extrabold">
+                <h2 className="mt-3 text-2xl font-extrabold text-slate-900 sm:text-4xl">
                   {t({ bn: "আপনার বিনিয়োগের ভবিষ্যৎ আয় হিসাব করুন", en: "Calculate Projected Investment Returns" })}
                 </h2>
-                <p className="mt-2 text-xs sm:text-sm text-slate-400">
+                <p className="mt-2 text-xs text-slate-600 sm:text-sm">
                   {t({
                     bn: "আপনার বিনিয়োগের পরিমাণ এবং মেয়াদ নির্ধারণ করে সম্ভাব্য মাসিক ও বাৎসরিক লাভ দেখে নিন।",
                     en: "Adjust investment size and tenure to estimate projected monthly and cumulative profits.",
@@ -519,10 +519,10 @@ export default function InvestmentMenuPage() {
               </div>
 
               {/* Slider 1: Amount */}
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+              <div className="rounded-2xl border border-sky-100 bg-white p-5 shadow-sm">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-300 font-medium">{t({ bn: "বিনিয়োগের পরিমাণ", en: "Investment Amount" })}</span>
-                  <span className="font-extrabold text-emerald-400 text-lg">৳ {calcAmount.toLocaleString()}</span>
+                  <span className="font-medium text-slate-700">{t({ bn: "বিনিয়োগের পরিমাণ", en: "Investment Amount" })}</span>
+                  <span className="text-lg font-extrabold text-emerald-700">৳ {calcAmount.toLocaleString()}</span>
                 </div>
                 <input
                   type="range"
@@ -531,9 +531,9 @@ export default function InvestmentMenuPage() {
                   step={10000}
                   value={calcAmount}
                   onChange={(e) => setCalcAmount(Number(e.target.value))}
-                  className="mt-3 w-full accent-emerald-500 cursor-pointer h-2 rounded-lg bg-white/20"
+                  className="mt-3 h-2 w-full cursor-pointer rounded-lg bg-slate-200 accent-emerald-500"
                 />
-                <div className="mt-2 flex justify-between text-[11px] text-slate-400">
+                <div className="mt-2 flex justify-between text-[11px] text-slate-500">
                   <span>৳ ২০,০০০</span>
                   <span>৳ ১০,০০,০০০</span>
                   <span>৳ ২০,০০,০০০</span>
@@ -541,10 +541,10 @@ export default function InvestmentMenuPage() {
               </div>
 
               {/* Slider 2: Return Rate */}
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+              <div className="rounded-2xl border border-sky-100 bg-white p-5 shadow-sm">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-300 font-medium">{t({ bn: "প্রত্যাশিত বাৎসরিক রিটার্ন (ROI)", en: "Expected Annual Return (ROI)" })}</span>
-                  <span className="font-extrabold text-sky-400 text-lg">{calcReturnRate}% / yr</span>
+                  <span className="font-medium text-slate-700">{t({ bn: "প্রত্যাশিত বাৎসরিক রিটার্ন (ROI)", en: "Expected Annual Return (ROI)" })}</span>
+                  <span className="text-lg font-extrabold text-sky-700">{calcReturnRate}% / yr</span>
                 </div>
                 <input
                   type="range"
@@ -553,9 +553,9 @@ export default function InvestmentMenuPage() {
                   step={0.5}
                   value={calcReturnRate}
                   onChange={(e) => setCalcReturnRate(Number(e.target.value))}
-                  className="mt-3 w-full accent-sky-400 cursor-pointer h-2 rounded-lg bg-white/20"
+                  className="mt-3 h-2 w-full cursor-pointer rounded-lg bg-slate-200 accent-sky-500"
                 />
-                <div className="mt-2 flex justify-between text-[11px] text-slate-400">
+                <div className="mt-2 flex justify-between text-[11px] text-slate-500">
                   <span>১০% (সাধারণ)</span>
                   <span>১৮% (বাণিজ্যিক গড়)</span>
                   <span>২৫% (সর্বোচ্চ)</span>
@@ -564,7 +564,7 @@ export default function InvestmentMenuPage() {
 
               {/* Tenure selector */}
               <div>
-                <span className="block text-xs font-semibold text-slate-300 mb-2">
+                <span className="mb-2 block text-xs font-semibold text-slate-700">
                   {t({ bn: "বিনিয়োগের মেয়াদকাল", en: "Investment Horizon" })}
                 </span>
                 <div className="grid grid-cols-4 gap-2">
@@ -576,7 +576,7 @@ export default function InvestmentMenuPage() {
                       className={`rounded-xl py-2.5 text-xs font-bold transition ${
                         calcYears === y
                           ? "bg-emerald-500 text-slate-950 shadow-md"
-                          : "bg-white/10 text-white hover:bg-white/20"
+                          : "border border-slate-200 bg-white text-slate-700 hover:bg-sky-100"
                       }`}
                     >
                       {y} {t({ bn: "বছর", en: "Years" })}
@@ -587,30 +587,30 @@ export default function InvestmentMenuPage() {
             </div>
 
             {/* Right Column: Projected Returns Summary Card */}
-            <div className="lg:col-span-5 rounded-3xl border border-white/15 bg-white/10 p-6 sm:p-8 backdrop-blur-xl">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+            <div className="rounded-3xl border border-sky-200 bg-white p-6 shadow-sm sm:p-8 lg:col-span-5">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
                 {t({ bn: "আনুমানিক রিটার্ন সামারি", en: "Projected Payout Summary" })}
               </span>
 
-              <div className="mt-6 space-y-5 divide-y divide-white/10">
+              <div className="mt-6 space-y-5 divide-y divide-slate-200">
                 <div className="pt-2 flex items-center justify-between">
-                  <span className="text-sm text-slate-300">{t({ bn: "মাসিক আনুমানিক আয়", en: "Monthly Estimated Yield" })}</span>
-                  <span className="text-lg font-bold text-white">৳ {monthlyProfit.toLocaleString()}</span>
+                  <span className="text-sm text-slate-600">{t({ bn: "মাসিক আনুমানিক আয়", en: "Monthly Estimated Yield" })}</span>
+                  <span className="text-lg font-bold text-slate-900">৳ {monthlyProfit.toLocaleString()}</span>
                 </div>
                 <div className="pt-4 flex items-center justify-between">
-                  <span className="text-sm text-slate-300">{t({ bn: "বাৎসরিক মোট লাভ", en: "Annual Total Return" })}</span>
-                  <span className="text-lg font-bold text-emerald-400">৳ {annualProfit.toLocaleString()}</span>
+                  <span className="text-sm text-slate-600">{t({ bn: "বাৎসরিক মোট লাভ", en: "Annual Total Return" })}</span>
+                  <span className="text-lg font-bold text-emerald-700">৳ {annualProfit.toLocaleString()}</span>
                 </div>
                 <div className="pt-4 flex items-center justify-between">
-                  <span className="text-sm text-slate-300">{t({ bn: "মেয়াদান্তে মোট মুনাফা", en: `Total Profit (${calcYears} Yrs)` })}</span>
-                  <span className="text-lg font-bold text-sky-400">৳ {(annualProfit * calcYears).toLocaleString()}</span>
+                  <span className="text-sm text-slate-600">{t({ bn: "মেয়াদান্তে মোট মুনাফা", en: `Total Profit (${calcYears} Yrs)` })}</span>
+                  <span className="text-lg font-bold text-sky-700">৳ {(annualProfit * calcYears).toLocaleString()}</span>
                 </div>
-                <div className="pt-5 flex items-center justify-between border-t border-emerald-400/30">
+                <div className="flex items-center justify-between border-t border-slate-200 pt-5">
                   <div>
-                    <span className="text-xs uppercase text-slate-400 block">{t({ bn: "মেয়াদান্তে মোট প্রাপ্তি", en: "Total Maturity Value" })}</span>
-                    <span className="text-2xl font-black text-white">৳ {totalMaturityReturn.toLocaleString()}</span>
+                    <span className="block text-xs uppercase text-slate-500">{t({ bn: "মেয়াদান্তে মোট প্রাপ্তি", en: "Total Maturity Value" })}</span>
+                    <span className="text-2xl font-black text-slate-900">৳ {totalMaturityReturn.toLocaleString()}</span>
                   </div>
-                  <Coins className="h-8 w-8 text-emerald-400" />
+                  <Coins className="h-8 w-8 text-emerald-600" />
                 </div>
               </div>
 

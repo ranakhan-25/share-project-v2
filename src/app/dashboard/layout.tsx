@@ -84,7 +84,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 antialiased">
+    <div className="max-w-7xl mx-auto min-h-screen bg-slate-50 text-slate-800 antialiased">
       {/* Main site Navbar on all dashboards as requested */}
       <Navbar />
 

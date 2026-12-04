@@ -20,8 +20,8 @@ export default function AboutPage() {
           en: "ownership should be for everyone",
         }}
         subtitle={{
-          bn: "Share Project একটি স্বচ্ছ, প্রযুক্তি-নির্ভর শেয়ার প্ল্যাটফর্ম — যেখানে প্রতিটি শেয়ারহোল্ডার সমান মর্যাদা পান।",
-          en: "Share Project is a transparent, technology-driven share platform where every shareholder is treated equally.",
+          bn: "মালিকানা একটি স্বচ্ছ, প্রযুক্তি-নির্ভর শেয়ার প্ল্যাটফর্ম — যেখানে প্রতিটি শেয়ারহোল্ডার সমান মর্যাদা পান।",
+          en: "Malikana is a transparent, technology-driven share platform where every shareholder is treated equally.",
         }}
       />
       <AboutStory />

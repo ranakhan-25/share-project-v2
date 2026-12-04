@@ -230,9 +230,51 @@ function Content({ collapsed, onNavigate, onToggle, onClose }: { collapsed: bool
     );
   }, [user]);
 
+  const isSeller = useMemo(() => {
+    if (isBuyer) return false;
+    if (!user) return pathname.startsWith("/dashboard/owner");
+    const email = String(user.email || "").toLowerCase();
+    const role = String(user.role || "").toLowerCase();
+    const uType = String(user.userType || user.user_type || "").toLowerCase();
+    const profileRole = String(user.profile?.role || "").toLowerCase();
+    return (
+      role === "seller" ||
+      role.includes("seller") ||
+      role === "owner" ||
+      role.includes("owner") ||
+      uType === "seller" ||
+      profileRole === "seller" ||
+      profileRole === "owner" ||
+      email === "owner@shareproject.com" ||
+      pathname.startsWith("/dashboard/owner")
+    );
+  }, [isBuyer, pathname, user]);
+
   const filteredGroups = useMemo(() => {
     let baseMenu = sidebarMenu;
-    if (isBuyer) {
+    if (isSeller) {
+      baseMenu = sidebarMenu
+        .map((group) => {
+          if (group.title.en === "Overview") {
+            return {
+              ...group,
+              items: group.items.filter((item) => item.href !== "/dashboard/projects"),
+            };
+          }
+          if (group.title.en === "Portals") {
+            const sellerPortal = group.items.filter((item) => item.label.en === "Seller Portal");
+            const allProjects = sidebarMenu
+              .find((menuGroup) => menuGroup.title.en === "Overview")
+              ?.items.find((item) => item.href === "/dashboard/projects");
+            return {
+              ...group,
+              items: [...sellerPortal, ...(allProjects ? [allProjects] : [])],
+            };
+          }
+          return group;
+        })
+        .filter((group) => group.items.length > 0);
+    } else if (isBuyer) {
       baseMenu = baseMenu
         .map((g) => ({
           ...g,
@@ -267,7 +309,7 @@ function Content({ collapsed, onNavigate, onToggle, onClose }: { collapsed: bool
         }),
       }))
       .filter((g) => g.items.length > 0);
-  }, [query, t, isBuyer]);
+  }, [query, t, isBuyer, isSeller]);
 
   return (
     <div className="flex h-full flex-col">

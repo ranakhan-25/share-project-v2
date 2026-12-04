@@ -345,19 +345,19 @@ export function SecurityCta() {
     { icon: Users, text: { bn: "রোল-ভিত্তিক অ্যাক্সেস", en: "Role-based access" } },
   ];
   return (
-    <section className="relative overflow-hidden bg-ink-950 py-10 text-white sm:py-14">
-      <div className="bg-grid absolute inset-0 opacity-70" />
-      <div className="absolute -left-32 top-10 h-96 w-96 rounded-full bg-emerald-500/20 blur-[110px]" />
+    <section className="relative overflow-hidden bg-sky-50 py-10 text-slate-900 sm:py-14">
+      <div className="bg-grid-light absolute inset-0 opacity-70" />
+      <div className="absolute -left-32 top-10 h-96 w-96 rounded-full bg-sky-200/50 blur-[110px]" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2">
         <Reveal>
-          <h2 className="text-3xl font-extrabold leading-tight sm:text-5xl">
+          <h2 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-5xl">
             {t({ bn: "নিরাপত্তা ও স্বচ্ছতা", en: "Security and transparency" })}{" "}
-            <span className="text-gradient">{t({ bn: "আমাদের ভিত্তি", en: "are our foundation" })}</span>
+            <span className="text-emerald-600">{t({ bn: "আমাদের ভিত্তি", en: "are our foundation" })}</span>
           </h2>
-          <p className="mt-5 max-w-lg text-lg text-white/60">
+          <p className="mt-5 max-w-lg text-lg text-slate-600">
             {t({ bn: "আপনার তথ্য ও বিনিয়োগ সুরক্ষিত রাখতে আমরা প্রতিটি স্তরে নিরাপত্তা নিশ্চিত করি।", en: "We secure your data and investments at every layer of the platform." })}
           </p>
-          <Link href="/login" className="group mt-9 inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 font-semibold text-ink-950 transition hover:scale-105">
+          <Link href="/login" className="group mt-9 inline-flex items-center gap-2 rounded-full bg-[#1F3E83] px-7 py-4 font-semibold text-white transition hover:scale-105">
             {t({ bn: "ড্যাশবোর্ডে যান", en: "Go to dashboard" })}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
@@ -365,9 +365,9 @@ export function SecurityCta() {
         <div className="grid gap-4 sm:grid-cols-2">
           {items.map((it, i) => (
             <Reveal key={i} delay={i * 0.07}>
-              <div className="glass flex items-center gap-4 rounded-2xl p-5 transition duration-300 hover:-translate-y-1 hover:bg-white/10">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300"><it.icon className="h-5 w-5" /></span>
-                <span className="text-sm font-medium text-white/90">{t(it.text)}</span>
+              <div className="flex items-center gap-4 rounded-2xl border border-sky-100 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-600"><it.icon className="h-5 w-5" /></span>
+                <span className="text-sm font-medium text-slate-700">{t(it.text)}</span>
               </div>
             </Reveal>
           ))}
