@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   Award,
@@ -120,12 +120,78 @@ type FeaturedProject = {
   location: string;
   category: string;
   thumbnail: string;
+  images: string[];
   pricePerShare: number;
   expectedAnnualReturn: number;
   totalShares: number;
   soldShares?: number;
   availableShares?: number;
 };
+
+function ProjectCardImageSlider({
+  images,
+  alt,
+  fallback,
+}: {
+  images: string[];
+  alt: string;
+  fallback: string;
+}) {
+  const list = images.length > 0 ? images : [fallback];
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (list.length <= 1) return;
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % list.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [list.length]);
+
+  if (list.length <= 1) {
+    return (
+      <img
+        src={list[0]}
+        alt={alt}
+        loading="lazy"
+        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+        onError={(e) => {
+          e.currentTarget.src = fallback;
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="relative h-full w-full overflow-hidden">
+      <AnimatePresence mode="sync" initial={false}>
+        <motion.img
+          key={`${index}-${list[index]}`}
+          src={list[index]}
+          alt={alt}
+          initial={{ x: "100%" }}
+          animate={{ x: 0 }}
+          exit={{ x: "-100%" }}
+          transition={{ duration: 0.55, ease: "easeInOut" }}
+          onError={(e) => {
+            e.currentTarget.src = fallback;
+          }}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      </AnimatePresence>
+      <div className="pointer-events-none absolute bottom-2 left-2.5 z-10 flex items-center gap-1">
+        {list.map((_, i) => (
+          <span
+            key={i}
+            className={`h-1.5 rounded-full transition-all ${
+              i === index ? "w-3.5 bg-white shadow-xs" : "w-1.5 bg-white/55"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function FeaturedProjects() {
   const { t, taka, num } = useLang();
@@ -141,36 +207,44 @@ export function FeaturedProjects() {
 
     let cancelled = false;
 
-    const getImageUrl = (p: Record<string, any>): string => {
-      const image =
-        p.thumbnail ||
-        p.thumbnailUrl ||
-        p.imageUrl ||
-        p.image ||
-        p.coverImage ||
-        p.featuredImage ||
-        p.projectImage ||
-        p.bannerImage ||
-        p.media?.url ||
-        p.images?.[0]?.url ||
-        p.images?.[0] ||
-        "";
-
-      if (typeof image === "string") {
-        const trimmed = image.trim();
+    const extractImageSrc = (img: any): string => {
+      if (!img) return "";
+      if (typeof img === "string") {
+        const trimmed = img.trim();
         return trimmed.startsWith("/") ? `${API_BASE}${trimmed}` : trimmed;
       }
-
-      if (image && typeof image === "object") {
-        return (
-          image.url ||
-          image.secure_url ||
-          image.location ||
-          ""
-        );
+      if (typeof img === "object") {
+        const raw = img.url || img.secure_url || img.location || "";
+        if (typeof raw === "string") {
+          const trimmed = raw.trim();
+          return trimmed.startsWith("/") ? `${API_BASE}${trimmed}` : trimmed;
+        }
       }
-
       return "";
+    };
+
+    const getProjectImages = (p: Record<string, any>): string[] => {
+      const candidates: any[] = [
+        p.thumbnail,
+        p.thumbnailUrl,
+        p.imageUrl,
+        p.image,
+        p.coverImage,
+        p.featuredImage,
+        p.projectImage,
+        p.bannerImage,
+        p.media,
+        ...(Array.isArray(p.images) ? p.images : []),
+        ...(Array.isArray(p.galleryImages) ? p.galleryImages : []),
+      ];
+      const unique: string[] = [];
+      for (const c of candidates) {
+        const resolved = extractImageSrc(c);
+        if (resolved && !unique.includes(resolved)) {
+          unique.push(resolved);
+        }
+      }
+      return unique;
     };
 
     const fetchProjects = async () => {
@@ -210,13 +284,15 @@ export function FeaturedProjects() {
                 ? p.category?.name || ""
                 : p.category || "",
             );
-            const rawThumb = getImageUrl(p);
+            const imgs = getProjectImages(p);
+            const fallback = getProjectDefaultImage(cat, idx);
             return {
               id: String(p.uuid || p.id || ""),
               name: String(p.name || p.title || ""),
               location: String(p.location || p.address || ""),
               category: cat,
-              thumbnail: rawThumb || getProjectDefaultImage(cat, idx),
+              thumbnail: imgs[0] || fallback,
+              images: imgs.length > 0 ? imgs : [fallback],
               pricePerShare: Number(p.pricePerShare || 0),
               expectedAnnualReturn: Number(
                 p.expectedAnnualReturn || 0,
@@ -281,7 +357,7 @@ export function FeaturedProjects() {
             Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
-                className="h-[380px] animate-pulse rounded-lg border border-slate-200 bg-slate-200/60"
+                className="h-[290px] animate-pulse rounded-lg border border-slate-200 bg-slate-200/60"
               />
             ))}
 
@@ -292,24 +368,20 @@ export function FeaturedProjects() {
                 <ImageTintedCard
                   imageUrl={p.thumbnail || getProjectDefaultImage(p.category, i)}
                   seed={p.id || i}
-                  className="group overflow-hidden rounded-lg border shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-slate-900/10"
+                  className="group overflow-hidden rounded-lg border shadow-sm transition duration-500 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-slate-900/10"
                 >
 
                   {/* Project Thumbnail */}
-                  <div className="relative h-44 overflow-hidden bg-slate-200">
-                    <img
-                      src={p.thumbnail || getProjectDefaultImage(p.category, i)}
+                  <div className="relative h-32 overflow-hidden bg-slate-200">
+                    <ProjectCardImageSlider
+                      images={p.images}
                       alt={p.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                      onError={(e) => {
-                        e.currentTarget.src = getProjectDefaultImage(p.category, i);
-                      }}
+                      fallback={getProjectDefaultImage(p.category, i)}
                     />
 
                     {/* Category */}
                     {p.category && (
-                      <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-800 backdrop-blur shadow-xs">
+                      <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800 backdrop-blur shadow-xs">
                         {p.category}
                       </span>
                     )}
@@ -326,14 +398,14 @@ export function FeaturedProjects() {
                         });
                       }}
                       title={t({ bn: "প্রজেক্ট শেয়ার করুন", en: "Share project" })}
-                      className="absolute right-4 top-4 z-10 grid h-8.5 w-8.5 place-items-center rounded-full bg-white/90 backdrop-blur-md text-slate-700 hover:bg-white hover:text-emerald-600 shadow-sm transition cursor-pointer"
+                      className="absolute right-2.5 top-2.5 z-10 grid h-7.5 w-7.5 place-items-center rounded-full bg-white/90 backdrop-blur-md text-slate-700 hover:bg-white hover:text-emerald-600 shadow-sm transition cursor-pointer"
                     >
-                      <Share2 className="h-4 w-4" />
+                      <Share2 className="h-3.5 w-3.5" />
                     </button>
 
                     {/* Annual Return */}
                     {p.expectedAnnualReturn > 0 && (
-                      <span className="absolute right-4 bottom-4 inline-flex items-center gap-1 rounded-full bg-emerald-500/95 backdrop-blur-xs px-3 py-1 text-xs font-bold text-white shadow-xs">
+                      <span className="absolute right-2.5 bottom-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-500/95 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
                         <Sparkles className="h-3 w-3" />
                         {num(p.expectedAnnualReturn)}%{" "}
                         {t({
@@ -345,20 +417,20 @@ export function FeaturedProjects() {
                   </div>
 
                   {/* Project Information */}
-                  <div className="p-5">
-                    <h3 className="text-lg font-bold text-slate-900 line-clamp-1">
+                  <div className="p-3.5">
+                    <h3 className="text-base font-bold text-slate-900 line-clamp-1">
                       {p.name}
                     </h3>
 
                     {p.location && (
-                      <p className="mt-1 flex items-center gap-1 text-xs text-slate-500 line-clamp-1">
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500 line-clamp-1">
                         <MapPin className="h-3.5 w-3.5 shrink-0" />
                         {p.location}
                       </p>
                     )}
 
                     {/* Price & Shares */}
-                    <div className="mt-4 flex items-end justify-between">
+                    <div className="mt-2.5 flex items-end justify-between">
                       <div>
                         <p className="text-[11px] text-slate-500">
                           {t({
@@ -367,7 +439,7 @@ export function FeaturedProjects() {
                           })}
                         </p>
 
-                        <p className="text-xl font-bold text-slate-900">
+                        <p className="text-lg font-bold text-slate-900">
                           {taka(p.pricePerShare)}
                         </p>
                       </div>
@@ -391,10 +463,10 @@ export function FeaturedProjects() {
                     </div>
 
                     {/* View Details Button */}
-                    <div className="mt-4">
+                    <div className="mt-2.5">
                       <Link
                         href={`/projects/${p.id}`}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-slate-800 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white"
+                        className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 py-2 text-xs font-semibold text-slate-800 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white"
                       >
                         {t({
                           bn: "বিস্তারিত দেখুন",
