@@ -103,10 +103,10 @@ export function Hero() {
             </Reveal>
           </div>
 
-          <Reveal variant="right" duration={2} className="relative hidden h-[290px] items-center justify-center md:flex lg:h-[315px]">
-            <div aria-hidden="true" className="relative hidden h-[290px] items-center justify-center md:flex lg:h-[315px]">
-              <div className="absolute right-5 top-1/2 h-56 w-56 -translate-y-1/2 rounded-full bg-white/55 ring-1 ring-white/80 lg:right-10 lg:h-64 lg:w-64" />
-              <div className="relative z-10 h-[260px] w-full overflow-hidden rounded-2xl border-4 border-white shadow-2xl shadow-slate-700/20 lg:h-[290px]">
+          <Reveal variant="right" duration={2} className="relative flex h-[220px] w-full items-center justify-center sm:h-[260px] md:h-[290px] lg:h-[315px]">
+            <div aria-hidden="true" className="relative flex h-full w-full items-center justify-center">
+              <div className="absolute right-5 top-1/2 h-44 w-44 -translate-y-1/2 rounded-full bg-white/55 ring-1 ring-white/80 sm:h-52 sm:w-52 lg:right-10 lg:h-64 lg:w-64" />
+              <div className="relative z-10 h-[200px] w-full max-w-[560px] overflow-hidden rounded-2xl border-4 border-white shadow-2xl shadow-slate-700/20 sm:h-[240px] md:h-[260px] lg:h-[290px]">
                 <Image
                   src="/image/images6.jpg"
                   alt=""

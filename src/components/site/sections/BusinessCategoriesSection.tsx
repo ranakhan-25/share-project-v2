@@ -76,41 +76,47 @@ export function BusinessCategoriesSection() {
             ).length;
             const cardImg = cat.defaultImageUrl || cat.coverImageUrl || getProjectDefaultImage(cat.name);
             return (
-              <Reveal key={cat.id || cat.name} variant={index % 2 === 0 ? "left" : "right"} duration={1} delay={(index % 5) * 0.2} className="h-full">
+              <Reveal
+                key={cat.id || cat.name}
+                variant={index % 2 === 0 ? "left" : "right"}
+                duration={1}
+                delay={(index % 5) * 0.2}
+                className="h-full"
+              >
                 <motion.div
-                  initial={{ opacity: 0, y: 20, scale: 0.97 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: false, amount: 0.2 }}
-                  transition={{ duration: 0.45, delay: index * 0.06, ease: "easeOut" }}
-                  whileHover={{ y: -5, scale: 1.02, transition: { duration: 0.2 } }}
-                  whileTap={{ scale: 0.98 }}
-                  className="h-full"
+                initial={{ opacity: 0, y: 40, scale: 0.94 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 0.25 }}
+                transition={{ duration: 1, delay: index * 0.2, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -6, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="h-full"
+              >
+                <Link
+                  href={`/projects/category/${encodeURIComponent(cat.name)}`}
+                  className={`group block h-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-300 hover:border-emerald-300 ${CATEGORY_CARD_HOVER_SHADOWS[index % CATEGORY_CARD_HOVER_SHADOWS.length]}`}
                 >
-                  <Link
-                    href={`/projects/category/${encodeURIComponent(cat.name)}`}
-                    className={`group block h-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-300 hover:border-emerald-300 ${CATEGORY_CARD_HOVER_SHADOWS[index % CATEGORY_CARD_HOVER_SHADOWS.length]}`}
-                  >
-                    <div className="relative h-32 w-full overflow-hidden bg-slate-100 sm:h-36">
-                      <img
-                        src={cardImg}
-                        alt={cat.name}
-                        onError={(e) => {
-                          e.currentTarget.src = getProjectDefaultImage(cat.name);
-                        }}
-                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                      />
-                      <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                        {t({ bn: "মোট প্রজেক্ট:", en: "Total Projects:" })} {num(count)}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between px-4 py-4">
-                      <p className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-700">
-                        {cat.name}
-                      </p>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
-                    </div>
-                  </Link>
-                </motion.div>
+                  <div className="relative h-32 w-full overflow-hidden bg-slate-100 sm:h-36">
+                    <img
+                      src={cardImg}
+                      alt={cat.name}
+                      onError={(e) => {
+                        e.currentTarget.src = getProjectDefaultImage(cat.name);
+                      }}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      {t({ bn: "মোট প্রজেক্ট:", en: "Total Projects:" })} {num(count)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between px-4 py-4">
+                    <p className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-700">
+                      {cat.name}
+                    </p>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+                  </div>
+                </Link>
+              </motion.div>
               </Reveal>
             );
           })}

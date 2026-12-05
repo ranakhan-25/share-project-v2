@@ -51,7 +51,7 @@ export function RentalIncomeSection() {
             <motion.div
               key={property.image}
               initial={{ opacity: 0, y: index === 1 ? 40 : -24, scale: 0.94 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: false, amount: 0.25 }}
               whileHover={{ scale: 1.05 }}
               transition={{ duration: 1, delay: 0.2 * index, ease: [0.22, 1, 0.36, 1] }}

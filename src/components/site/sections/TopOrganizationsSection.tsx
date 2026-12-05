@@ -43,7 +43,7 @@ export function TopOrganizationsSection() {
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <Reveal variant="up" duration={2} className="mb-3.5 text-center">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl pb-2 font-extrabold tracking-tight text-slate-900">
             {t({ bn: "টপ ", en: "Top " })}
             <span className="text-emerald-600">{t({ bn: "অর্গানাইজেশনস", en: "Organizations" })}</span>
           </h2>

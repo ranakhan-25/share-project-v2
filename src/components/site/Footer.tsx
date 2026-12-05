@@ -8,10 +8,21 @@ import { getPublicSiteSettings, SITE_SETTINGS_CHANGED_EVENT, type PublicSiteSett
 import { Logo } from "./Logo";
 import { NAV_LINKS } from "./Navbar";
 
+// NOTE: The footer used to show the admin-managed partner logos
+// (siteSettings.partnerLogos) under the subscribe form; that whole block
+// was removed and replaced by this single image. The user said the image
+// is in the public folder named "footer payment logo image". The file
+// actually in GitHub public/image/ (pushed by the user in commit
+// 0d95376c, 2026-12-05) is named "footer-pamant-logo-img.webp"
+// ("pamant" spelling, .webp) — that exact filename is used below.
+// No file named "footer payment logo image.png" exists in the repo.
+const FOOTER_IMAGE_SRC = "/image/footer-pamant-logo-img.webp";
+
 export function Footer() {
   const { t } = useLang();
   const [email, setEmail] = useState("");
   const [done, setDone] = useState(false);
+  const [footerImgOk, setFooterImgOk] = useState(true);
   const [siteSettings, setSiteSettings] = useState<PublicSiteSettings | null>(null);
   const primaryLinks = NAV_LINKS.slice(0, 4);
   const companyLinks = [
@@ -142,22 +153,14 @@ export function Footer() {
           </div>
         </div>
 
-        {siteSettings?.partnerLogos && siteSettings.partnerLogos.length > 0 && (
+        {footerImgOk && (
           <div className="mt-8 flex justify-center">
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              {siteSettings.partnerLogos.slice(0, 6).map((logo, index) => (
-                <div
-                  key={`${logo}-${index}`}
-                  className="flex h-12 w-24 items-center justify-center p-2"
-                >
-                  <img
-                    src={logo}
-                    alt={`Brand partner ${index + 1}`}
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-              ))}
-            </div>
+            <img
+              src={FOOTER_IMAGE_SRC}
+              alt={t({ bn: "পেমেন্ট মাধ্যম", en: "Payment methods" })}
+              className="max-h-26 w-auto max-w-full object-contain"
+              onError={() => setFooterImgOk(false)}
+            />
           </div>
         )}
 
