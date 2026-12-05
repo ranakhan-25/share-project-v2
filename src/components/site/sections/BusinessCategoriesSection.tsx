@@ -61,13 +61,13 @@ export function BusinessCategoriesSection() {
         </Reveal>
 
         <div className="mt-3.5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          {categories.map((cat) => {
+          {categories.map((cat, ci) => {
             const count = projects.filter(
               (p) => String(p.category?.name || p.category || "").toLowerCase() === cat.name.toLowerCase(),
             ).length;
             const cardImg = cat.defaultImageUrl || cat.coverImageUrl || getProjectDefaultImage(cat.name);
             return (
-              <Reveal key={cat.id || cat.name} variant="zoom" duration={1} delay={(categories.indexOf(cat) % 5) * 0.2} className="h-full">
+              <Reveal key={cat.id || cat.name} variant={ci % 2 === 0 ? "left" : "right"} duration={1} delay={(ci % 5) * 0.2} className="h-full">
               <Link
                 href={`/projects/category/${encodeURIComponent(cat.name)}`}
                 className="group block h-full w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"

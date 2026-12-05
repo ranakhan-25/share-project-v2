@@ -145,7 +145,7 @@ export function VideoIntroSection() {
               {t({ bn: "শেয়ার প্রজেক্ট কী?", en: "What is Share Project?" })}
             </h2>
             </Reveal>
-            <Reveal variant="up" duration={1} delay={0.4}>
+            <Reveal variant="fade" duration={1} delay={0.4}>
             <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
               {t({
                 bn: "শেয়ার প্রজেক্ট একটি ডিজিটাল রিয়েল এস্টেট প্ল্যাটফর্ম, যা সম্পত্তির মালিকানা সবার জন্য সহজ করে। বড় রিয়েল এস্টেট ক্রয়কে ছোট ছোট সাশ্রয়ী শেয়ারে ভাগ করা হয়, যাতে যেকোনো ব্যক্তি যাচাই করা প্রজেক্টে মাত্র ১,০০০ টাকা থেকে শেয়ার কিনতে পারেন। আপনার সম্পত্তির হোল্ডিং পরিচালনা করুন, আর্থিক তথ্য দেখুন, আর স্বচ্ছভাবে সম্পদ গড়ুন।",

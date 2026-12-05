@@ -88,7 +88,7 @@ export function HowItWorks() {
               {t({ bn: "শেয়ার প্রজেক্ট যেভাবে কাজ করে", en: "How Share Project Works" })}
             </h2>
             </Reveal>
-            <Reveal variant="up" duration={1} delay={0.4}>
+            <Reveal variant="fade" duration={1} delay={0.4}>
             <p className="mt-3 max-w-xl leading-relaxed text-slate-600">
               {t({
                 bn: "সহজ ও স্বচ্ছ ডিজিটাল প্রক্রিয়ায় রিয়েল এস্টেটের মালিক হোন।",
@@ -373,7 +373,7 @@ export function FeaturedProjects() {
           {/* Project Cards */}
           {!loading &&
             projects.map((p, i) => (
-              <Reveal key={p.id} variant="zoom" duration={1} delay={i * 0.2}>
+              <Reveal key={p.id} variant={i % 2 === 0 ? "left" : "right"} duration={1} delay={i * 0.2}>
                 <ImageTintedCard
                   imageUrl={p.thumbnail || getProjectDefaultImage(p.category, i)}
                   seed={p.id || i}
@@ -875,7 +875,7 @@ export function TestimonialsCta() {
         </Reveal>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {items.map((it, i) => (
-            <Reveal key={i} variant="zoom" duration={1} delay={i * 0.2}>
+            <Reveal key={i} variant={i % 2 === 0 ? "left" : "right"} duration={1} delay={i * 0.2}>
               <figure className="relative h-full rounded-lg border border-slate-200 bg-white p-8 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:shadow-xl">
                 <Quote className="absolute right-7 top-7 h-9 w-9 text-emerald-100" />
                 <div className="flex gap-0.5 text-gold-500">

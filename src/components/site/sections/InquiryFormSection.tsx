@@ -137,7 +137,7 @@ export function InquiryFormSection() {
                 })}
               </h2>
               </Reveal>
-              <Reveal variant="up" duration={1} delay={0.4}>
+              <Reveal variant="fade" duration={1} delay={0.4}>
               <p className="mt-4 leading-relaxed text-slate-600">
                 {t({
                   bn: "আপনি যদি যাচাই করা প্রজেক্টে শেয়ার কিনতে চান, অথবা আপনার নিজের প্রজেক্ট শেয়ার প্রজেক্টে তালিকাভুক্ত করতে চান, তাহলে ফর্মটি সঠিক তথ্য দিয়ে পূরণ করুন। আমাদের দল যাচাই করে আপনার সাথে যোগাযোগ করবে।",
