@@ -53,6 +53,7 @@ export default function HomePage() {
       {/* <BenefitsBento /> */}
       {/* <ReturnsCalculator /> */}
       <TestimonialsCta />
+      <HowItWorks />
     </div>
   );
 }
