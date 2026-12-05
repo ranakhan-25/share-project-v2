@@ -41,9 +41,8 @@ export function InvestIntroSection() {
   }, []);
 
   return (
-    <section className="w-full px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <div className="rounded-[28px] bg-[#D8E9F9] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
+    <section className="relative left-1/2 w-screen max-w-none -translate-x-1/2 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="rounded-none border-y border-slate-900/10 bg-[#F4F8FB] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
             {/* Left: image with teal badge */}
             <div className="relative h-[320px] w-full sm:h-[420px] lg:h-[460px]">
@@ -52,12 +51,12 @@ export function InvestIntroSection() {
                 alt={t({ bn: "বিনিয়োগকারীদের পরামর্শ", en: "Investors receiving advice" })}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
-                className="rounded-2xl object-cover"
+                className="rounded-none object-cover"
                 onError={(e) => {
                   e.currentTarget.src = "/image/images1.jpg";
                 }}
               />
-              <div className="absolute bottom-4 left-4 rounded-lg bg-teal-700 px-4 py-3 text-white shadow-lg">
+              <div className="absolute bottom-4 left-4 rounded-none bg-teal-700 px-4 py-3 text-white shadow-lg">
                 <p className="text-2xl font-extrabold leading-none tabular-nums">
                   {num(liveProjects)}+
                 </p>
@@ -100,14 +99,14 @@ export function InvestIntroSection() {
 
               <Link
                 href="/projects"
-                className="mt-8 inline-flex items-center justify-center rounded-lg bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-600 sm:text-base"
+                className="mt-8 inline-flex items-center justify-center rounded-none bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-600 sm:text-base"
               >
                 {t({ bn: "এখনই বিনিয়োগ করুন", en: "Invest Now" })}
               </Link>
             </div>
           </div>
-        </div>
       </div>
     </section>
   );
 }
+

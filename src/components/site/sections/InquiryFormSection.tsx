@@ -33,7 +33,7 @@ const EMPTY_FORM: FormValues = {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30";
+  "w-full rounded-none border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30";
 
 export function InquiryFormSection() {
   const { t } = useLang();
@@ -102,37 +102,36 @@ export function InquiryFormSection() {
   };
 
   return (
-    <section className="w-full px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <motion.div
+    <section className="relative left-1/2 w-screen max-w-none -translate-x-1/2 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-[28px] bg-[#22b14c] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12"
+          className="relative overflow-hidden rounded-none border-y border-emerald-900/10 bg-[#F3F8F3] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12"
         >
-          {/* Soft decorative light on the green panel */}
-          <span aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-          <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-emerald-900/20 blur-2xl" />
-
           <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
             {/* Left: play button + heading + paragraph */}
             <div>
-              <button
-                type="button"
-                onClick={scrollToForm}
-                aria-label={t({ bn: "ফর্মে যান", en: "Go to the form" })}
-                className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#16a34a] shadow-xl shadow-emerald-900/20 transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#22b14c] sm:h-[72px] sm:w-[72px]"
-              >
-                <Play className="ml-1 h-7 w-7 fill-current" />
-              </button>
+              <span className="relative inline-flex">
+                <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-emerald-500/40" />
+                <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-emerald-500/25 [animation-delay:750ms]" />
+                <button
+                  type="button"
+                  onClick={scrollToForm}
+                  aria-label={t({ bn: "ফর্মে যান", en: "Go to the form" })}
+                  className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald-600 text-white shadow-xl shadow-emerald-900/20 transition hover:scale-105 hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F3F8F3] sm:h-[72px] sm:w-[72px]"
+                >
+                  <Play className="ml-1 h-7 w-7 fill-current" />
+                </button>
+              </span>
 
-              <h2 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-[2.5rem] lg:leading-[1.15]">
+              <h2 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[2.5rem] lg:leading-[1.15]">
                 {t({
                   bn: "শেয়ার প্রজেক্টের মাধ্যমে প্রজেক্টে বিনিয়োগ বা নিজের প্রজেক্ট জমা দিতে চান?",
                   en: "Want to invest in a project or submit your own project through Share Project?",
                 })}
               </h2>
-              <p className="mt-4 leading-relaxed text-white/90">
+              <p className="mt-4 leading-relaxed text-slate-600">
                 {t({
                   bn: "আপনি যদি যাচাই করা প্রজেক্টে শেয়ার কিনতে চান, অথবা আপনার নিজের প্রজেক্ট শেয়ার প্রজেক্টে তালিকাভুক্ত করতে চান, তাহলে ফর্মটি সঠিক তথ্য দিয়ে পূরণ করুন। আমাদের দল যাচাই করে আপনার সাথে যোগাযোগ করবে।",
                   en: "If you want to buy shares in a verified project, or list your own project on Share Project, fill in the form with the correct information. Our team will verify it and get in touch with you.",
@@ -146,7 +145,7 @@ export function InquiryFormSection() {
               id="inquiry-form"
               onSubmit={onSubmit}
               noValidate
-              className="rounded-2xl bg-white p-6 shadow-2xl shadow-emerald-900/25 sm:p-8"
+              className="rounded-none bg-white p-6 shadow-xl shadow-slate-900/10 ring-1 ring-slate-200 sm:p-8"
             >
               <h3 className="text-xl font-extrabold text-slate-900">
                 {t({ bn: "অনুসন্ধান ফর্ম", en: "Inquiry Form" })}
@@ -159,7 +158,7 @@ export function InquiryFormSection() {
               </p>
 
               {status === "success" && (
-                <p role="status" className="mt-5 flex items-start gap-2 rounded-lg bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                <p role="status" className="mt-5 flex items-start gap-2 rounded-none bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   {t({
                     bn: "ধন্যবাদ! আপনার বার্তা পাঠানো হয়েছে। আমাদের দল যাচাই করে আপনার সাথে যোগাযোগ করবে।",
@@ -168,7 +167,7 @@ export function InquiryFormSection() {
                 </p>
               )}
               {status === "error" && (
-                <p role="alert" className="mt-5 flex items-start gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-red-200">
+                <p role="alert" className="mt-5 flex items-start gap-2 rounded-none bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 ring-1 ring-red-200">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                   {serverMessage ||
                     t({
@@ -266,7 +265,7 @@ export function InquiryFormSection() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-none bg-orange-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
                 >
                   {status === "sending" ? (
                     <>
@@ -283,8 +282,8 @@ export function InquiryFormSection() {
               </div>
             </form>
           </div>
-        </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }
+
