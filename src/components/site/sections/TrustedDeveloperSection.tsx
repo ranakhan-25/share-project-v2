@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { BadgeCheck, Building2, Users } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { Reveal, MotionCard } from "@/components/ui/Reveal";
 
 // Trusted developer section, modelled on the Biswas Builders screenshot.
 // NOTE: no file named "building" exists in GitHub public/ or public/image/
@@ -23,7 +24,7 @@ export function TrustedDeveloperSection() {
     <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
         {/* Left: tall building photo with overlapping certificate card */}
-        <div className="relative min-h-[440px] w-full overflow-hidden bg-slate-100 sm:min-h-[560px] lg:min-h-[640px]">
+        <Reveal variant="zoom" duration={2} className="relative min-h-[440px] w-full overflow-hidden bg-slate-100 sm:min-h-[560px] lg:min-h-[640px]">
           <Image
             src={BUILDING_IMAGE}
             alt={t({
@@ -38,7 +39,7 @@ export function TrustedDeveloperSection() {
             }}
           />
           {/* Property Ownership Certificate — styled card, as in the screenshot */}
-          <div className="absolute bottom-6 left-4 w-[190px] -rotate-2 bg-white p-4 shadow-xl ring-1 ring-emerald-700/30 sm:left-8 sm:w-[220px] sm:p-5">
+          <Reveal variant="flip" duration={1} delay={0.4} className="absolute bottom-6 left-4 w-[190px] -rotate-2 bg-white p-4 shadow-xl ring-1 ring-emerald-700/30 sm:left-8 sm:w-[220px] sm:p-5">
             <p className="text-center text-[11px] font-extrabold uppercase tracking-[0.18em] text-emerald-800">
               {t({
                 bn: "সম্পত্তির মালিকানা সনদ",
@@ -70,12 +71,12 @@ export function TrustedDeveloperSection() {
                 <BadgeCheck className="h-5 w-5" />
               </span>
             </div>
-          </div>
-        </div>
+          </Reveal>
+        </Reveal>
 
         {/* Right: developer intro + two trust cards */}
         <div className="flex flex-col gap-6">
-          <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-8">
+          <Reveal variant="up" duration={2} delay={0.2} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
               {/* Biswas Builders Limited logo — text mark (no logo file in repo) */}
               <div className="shrink-0 text-center sm:text-left">
@@ -99,10 +100,10 @@ export function TrustedDeveloperSection() {
                 en: "Biswas Builders Limited is one of Bangladesh's most trusted real estate and construction groups, with a portfolio spanning residential, commercial, and mixed-use developments across the country. Their legacy of quality and integrity is the foundation Share Project is built on.",
               })}
             </p>
-          </div>
+          </Reveal>
 
           <div className="grid flex-1 grid-cols-1 gap-6 sm:grid-cols-2">
-            <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-7">
+            <MotionCard variant="zoom" delay={0.2} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-7">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                   <Building2 className="h-5 w-5" />
@@ -131,9 +132,9 @@ export function TrustedDeveloperSection() {
                   </p>
                 </div>
               </div>
-            </div>
+            </MotionCard>
 
-            <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-7">
+            <MotionCard variant="zoom" delay={0.4} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-7">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                   <Users className="h-5 w-5" />
@@ -164,7 +165,7 @@ export function TrustedDeveloperSection() {
                   </p>
                 </div>
               </div>
-            </div>
+            </MotionCard>
           </div>
         </div>
       </div>
