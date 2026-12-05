@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Building2, ChevronDown, Landmark, LayoutGrid, MapPin, PieChart, Rocket, Search, Tag } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { CountUp } from "@/components/ui/CountUp";
+import { Reveal } from "@/components/ui/Reveal";
 import { useLandingSectionColors } from "@/lib/use-landing-colors";
 import {
   getPublicCategories,
@@ -188,16 +189,18 @@ export function Hero() {
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="pt-2 pb-1">
           {/* Top Eyebrow + Headline */}
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <Reveal variant="zoom" duration={1} className="flex flex-wrap items-center justify-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1 text-[11px] font-bold tracking-wide text-emerald-800 shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               {t({ bn: "লাইভ শেয়ার মার্কেটপ্লেস", en: "Live Share Marketplace" })}
             </span>
-          </div>
+          </Reveal>
 
+          <Reveal variant="up" duration={2} delay={0.2}>
           <h1 className="mt-3 text-center text-2xl sm:text-4xl lg:text-[42px] font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(15,23,42,0.65)]">
             {t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক শেয়ার প্রজেক্ট খুজুন", en: "Find The Right Project" })}
           </h1>
+          </Reveal>
 
           {/* 4 Clickable Unique Tinted Stat Cards (2x2 on mobile, 4-col on desktop) */}
           <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -238,10 +241,10 @@ export function Hero() {
               ];
               const accent = accents[idx % accents.length];
               return (
+                <Reveal key={item.label} variant="zoom" duration={1} delay={idx * 0.2} className="h-full">
                 <Link
-                  key={item.label}
                   href={item.href}
-                  className={`group relative flex min-w-0 items-center gap-3 overflow-hidden rounded-lg border p-3 sm:p-3.5 shadow-sm backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${accent.card}`}
+                  className={`group relative flex h-full w-full min-w-0 items-center gap-3 overflow-hidden rounded-lg border p-3 sm:p-3.5 shadow-sm backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${accent.card}`}
                 >
                   <span
                     className={`pointer-events-none absolute -right-4 -top-4 h-16 w-16 rounded-full ${accent.glow} opacity-20 blur-xl transition group-hover:opacity-35`}
@@ -262,14 +265,16 @@ export function Hero() {
                     </p>
                   </div>
                 </Link>
+                </Reveal>
               );
             })}
           </div>
 
           {/* Search & Filter Bar */}
+          <Reveal variant="up" duration={2} delay={0.4} className="mt-5 w-full">
           <form
             onSubmit={handleSearch}
-            className="mt-5 w-full"
+            className="w-full"
           >
             <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-[1.5fr_1fr_auto]">
               {/* Keyword Search */}
@@ -314,9 +319,10 @@ export function Hero() {
               </button>
             </div>
           </form>
+          </Reveal>
 
           {/* Division / Location-Wise Glass Chips */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <Reveal variant="fade" duration={1} delay={0.6} className="mt-5 flex flex-wrap items-center justify-center gap-2">
             {DIVISIONS.map((div) => (
               <Link
                 key={div}
@@ -330,7 +336,7 @@ export function Hero() {
                 </span>
               </Link>
             ))}
-          </div>
+          </Reveal>
 
           {/* Bottom Slider Dot Indicators */}
           {slides.length > 0 && (
@@ -418,9 +424,11 @@ export function StatsStrip() {
           {items.map((it, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.08 }}
+              initial={{ opacity: 0, y: 40, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 0.3 }}
+              whileHover={{ y: -6, scale: 1.02 }}
+              transition={{ duration: 1, delay: i * 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="rounded-lg border border-slate-200/80 bg-white/95 px-5 py-7 text-center shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md sm:px-6 sm:py-8"
             >
               <div className="text-2xl font-extrabold tracking-tight text-ink-950 sm:text-4xl">

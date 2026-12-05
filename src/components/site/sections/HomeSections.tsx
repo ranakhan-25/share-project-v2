@@ -78,22 +78,35 @@ export function HowItWorks() {
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
           {/* Left: eyebrow, heading, steps, CTA */}
           <div>
+            <Reveal variant="zoom" duration={1} className="inline-flex">
             <p className="inline-flex items-center rounded-full bg-emerald-600/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
               {t({ bn: "সহজ ধাপ", en: "Simple Steps" })}
             </p>
+            </Reveal>
+            <Reveal variant="up" duration={2} delay={0.2}>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
               {t({ bn: "শেয়ার প্রজেক্ট যেভাবে কাজ করে", en: "How Share Project Works" })}
             </h2>
+            </Reveal>
+            <Reveal variant="fade" duration={1} delay={0.4}>
             <p className="mt-3 max-w-xl leading-relaxed text-slate-600">
               {t({
                 bn: "সহজ ও স্বচ্ছ ডিজিটাল প্রক্রিয়ায় রিয়েল এস্টেটের মালিক হোন।",
                 en: "Own real estate through a simple, transparent digital process.",
               })}
             </p>
+            </Reveal>
 
             <ol className="mt-8 space-y-6">
               {steps.map((s, i) => (
-                <li key={s.en} className="flex gap-4">
+                <motion.li
+                  key={s.en}
+                  initial={{ opacity: 0, x: -32 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: false, amount: 0.3 }}
+                  transition={{ duration: 1, delay: i * 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="flex gap-4"
+                >
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-emerald-600 text-base font-extrabold text-white shadow-lg shadow-emerald-600/25">
                     0{i + 1}
                   </span>
@@ -104,11 +117,11 @@ export function HowItWorks() {
                     </h3>
                     <p className="mt-1 text-[15px] leading-relaxed text-slate-600">{t(s.text)}</p>
                   </div>
-                </li>
+                </motion.li>
               ))}
             </ol>
 
-            <div className="mt-9 rounded-2xl bg-emerald-900 p-5 text-white shadow-xl shadow-emerald-900/20 sm:p-6">
+            <Reveal variant="up" duration={1} delay={0.2} className="mt-9 rounded-2xl bg-emerald-900 p-5 text-white shadow-xl shadow-emerald-900/20 sm:p-6">
               <h3 className="text-xl font-extrabold">
                 {t({ bn: "সম্পদ বাড়াতে প্রস্তুত?", en: "Ready to grow your wealth?" })}
               </h3>
@@ -118,18 +131,20 @@ export function HowItWorks() {
                   en: "Create your account in just 2 minutes.",
                 })}
               </p>
+              <Reveal variant="zoom" duration={1} delay={0.4} className="mt-4 inline-block">
               <Link
                 href="/register"
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-emerald-900 transition hover:bg-emerald-50"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-emerald-900 transition hover:bg-emerald-50"
               >
                 {t({ bn: "অ্যাকাউন্ট তৈরি করুন", en: "Create Account" })}
                 <ArrowRight className="h-4 w-4" />
               </Link>
-            </div>
+              </Reveal>
+            </Reveal>
           </div>
 
           {/* Right: phone mockup with coin icons */}
-          <div className="relative mx-auto w-full max-w-sm">
+          <Reveal variant="zoom" duration={2} delay={0.2} className="relative mx-auto w-full max-w-sm">
             <div className="relative overflow-hidden rounded-[2.5rem] border-[10px] border-slate-900 bg-slate-900 shadow-2xl shadow-emerald-900/20">
               <div className="relative h-[520px] w-full sm:h-[560px]">
                 <Image
@@ -163,7 +178,7 @@ export function HowItWorks() {
             >
               <Coins className="h-5 w-5" />
             </span>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -328,7 +343,7 @@ export function FeaturedProjects() {
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
 
         {/* Section Heading */}
-        <div className="text-center">
+        <Reveal variant="up" duration={2} className="text-center">
           <SectionHeading
             align="center"
             singleLine
@@ -341,7 +356,7 @@ export function FeaturedProjects() {
               en: "Projects with shares available now",
             }}
           />
-        </div>
+        </Reveal>
 
         {/* Projects Grid — 4 per row on desktop, 8 latest projects total */}
         <div className="mt-3.5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -358,7 +373,7 @@ export function FeaturedProjects() {
           {/* Project Cards */}
           {!loading &&
             projects.map((p, i) => (
-              <Reveal key={p.id} delay={i * 0.12}>
+              <Reveal key={p.id} variant={i % 2 === 0 ? "left" : "right"} duration={1} delay={i * 0.2}>
                 <ImageTintedCard
                   imageUrl={p.thumbnail || getProjectDefaultImage(p.category, i)}
                   seed={p.id || i}
@@ -496,7 +511,7 @@ export function FeaturedProjects() {
           )}
         </div>
 
-        <Reveal className="mt-4 flex justify-center">
+        <Reveal variant="up" duration={1} delay={0.2} className="mt-4 flex justify-center">
           <Link
             href="/projects"
             className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
@@ -849,6 +864,7 @@ export function TestimonialsCta() {
   return (
     <section className="bg-slate-50 py-4 sm:py-8">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <Reveal variant="up" duration={2}>
         <SectionHeading
           eyebrow={{ bn: "শেয়ারহোল্ডারদের কথা", en: "Shareholder stories" }}
           title={{
@@ -856,9 +872,10 @@ export function TestimonialsCta() {
             en: "Voices from those walking with us",
           }}
         />
+        </Reveal>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {items.map((it, i) => (
-            <Reveal key={i} delay={i * 0.1}>
+            <Reveal key={i} variant={i % 2 === 0 ? "left" : "right"} duration={1} delay={i * 0.2}>
               <figure className="relative h-full rounded-lg border border-slate-200 bg-white p-8 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:shadow-xl">
                 <Quote className="absolute right-7 top-7 h-9 w-9 text-emerald-100" />
                 <div className="flex gap-0.5 text-gold-500">
@@ -884,7 +901,7 @@ export function TestimonialsCta() {
         </div>
 
         {/* CTA */}
-        <Reveal className="mt-12">
+        <Reveal variant="up" duration={2} className="mt-12">
           <div className="relative overflow-hidden rounded-lg bg-[#1F3E83] px-8 py-8 text-center text-white sm:px-16 sm:py-10">
             <div className="bg-grid absolute inset-0 opacity-60" />
             <motion.div

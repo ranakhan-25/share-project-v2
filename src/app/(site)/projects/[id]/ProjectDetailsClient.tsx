@@ -439,12 +439,22 @@ export default function ProjectDetailsClient() {
           <div className="mb-5 h-5 w-24 animate-pulse rounded bg-slate-200" />
 
           <div className="overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-sm">
-            {/* Banner skeleton */}
-            <div className="relative mx-auto h-[180px] w-full max-w-4xl animate-pulse bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200 sm:h-[260px]">
-              <div className="absolute bottom-0 left-0 p-6 sm:p-10 space-y-3">
-                <div className="h-6 w-32 rounded-full bg-slate-300" />
-                <div className="h-10 w-72 sm:w-96 rounded-xl bg-slate-300" />
-                <div className="h-4 w-48 rounded bg-slate-300" />
+            {/* Hero skeleton: image on one side, 2x2 stat cards on the other */}
+            <div className="grid lg:grid-cols-[1.35fr_1fr]">
+              <div className="relative h-[220px] w-full animate-pulse bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200 sm:h-[280px] lg:min-h-[300px]">
+                <div className="absolute bottom-0 left-0 p-6 space-y-3">
+                  <div className="h-6 w-32 rounded-full bg-slate-300" />
+                  <div className="h-10 w-72 sm:w-96 rounded-xl bg-slate-300" />
+                  <div className="h-4 w-48 rounded bg-slate-300" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 content-center gap-3 p-4 sm:p-6">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="h-24 rounded-2xl bg-slate-100 animate-pulse p-4 space-y-2">
+                    <div className="h-3 w-16 rounded bg-slate-200" />
+                    <div className="h-6 w-20 rounded bg-slate-300" />
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -456,15 +466,6 @@ export default function ProjectDetailsClient() {
                   <div className="h-4 w-full rounded bg-slate-100 animate-pulse" />
                   <div className="h-4 w-5/6 rounded bg-slate-100 animate-pulse" />
                   <div className="h-4 w-2/3 rounded bg-slate-100 animate-pulse" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="h-24 rounded-2xl bg-slate-100 animate-pulse p-4 space-y-2">
-                      <div className="h-3 w-16 rounded bg-slate-200" />
-                      <div className="h-6 w-20 rounded bg-slate-300" />
-                    </div>
-                  ))}
                 </div>
 
                 <div className="h-40 rounded-3xl bg-slate-100 animate-pulse" />
@@ -497,53 +498,89 @@ export default function ProjectDetailsClient() {
         </button>
 
         <div className="overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-sm">
-          {/* Banner */}
-          <div className="relative mx-auto h-[180px] w-full max-w-4xl sm:h-[260px]">
-            <Image
-              src={project.image}
-              alt={t(project.name)}
-              fill
-              sizes="(max-width: 1024px) 100vw, 896px"
-              className="object-cover"
-              priority
-              onError={() =>
-                setProject((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        image: getProjectDefaultImage(prev.category.en),
-                      }
-                    : prev,
-                )
-              }
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
-            <button
-              type="button"
-              onClick={handleToggleFavorite}
-              disabled={favoriteLoading}
-              className={`absolute right-5 top-5 z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold shadow-md backdrop-blur-md transition cursor-pointer ${
-                favorited
-                  ? "bg-rose-600 text-white hover:bg-rose-700"
-                  : "bg-white/90 text-slate-800 hover:bg-white"
-              }`}
-            >
-              <Heart className={`h-4 w-4 ${favorited ? "fill-white" : "text-rose-500"}`} />
-              {favorited
-                ? t({ bn: "ফেবারিট করা হয়েছে", en: "Favorited" })
-                : t({ bn: "ফেবারিট", en: "Favorite" })}
-            </button>
-            <div className="absolute bottom-0 left-0 p-4 text-white sm:p-8">
-              <span className="rounded-full bg-emerald-500/90 px-3.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-md">
-                {t(project.category)}
-              </span>
-              <h1 className="mt-3 text-xl font-extrabold leading-snug sm:text-3xl lg:text-4xl">
-                {t(project.name)}
-              </h1>
-              <p className="mt-2 flex items-center gap-1.5 text-sm text-white/90">
-                <MapPin className="h-4 w-4 text-emerald-400" />
-                {t(project.location)}
-              </p>
+          {/* Hero: banner image on one side, 4 real stat cards on the
+              other — fills the full card width, no empty space left/right */}
+          <div className="grid lg:grid-cols-[1.35fr_1fr]">
+            <div className="relative h-[220px] w-full sm:h-[280px] lg:h-auto lg:min-h-[300px]">
+              <Image
+                src={project.image}
+                alt={t(project.name)}
+                fill
+                sizes="(max-width: 1024px) 100vw, 60vw"
+                className="object-cover"
+                priority
+                onError={() =>
+                  setProject((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          image: getProjectDefaultImage(prev.category.en),
+                        }
+                      : prev,
+                  )
+                }
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
+              <button
+                type="button"
+                onClick={handleToggleFavorite}
+                disabled={favoriteLoading}
+                className={`absolute right-5 top-5 z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold shadow-md backdrop-blur-md transition cursor-pointer ${
+                  favorited
+                    ? "bg-rose-600 text-white hover:bg-rose-700"
+                    : "bg-white/90 text-slate-800 hover:bg-white"
+                }`}
+              >
+                <Heart className={`h-4 w-4 ${favorited ? "fill-white" : "text-rose-500"}`} />
+                {favorited
+                  ? t({ bn: "ফেবারিট করা হয়েছে", en: "Favorited" })
+                  : t({ bn: "ফেবারিট", en: "Favorite" })}
+              </button>
+              <div className="absolute bottom-0 left-0 p-4 text-white sm:p-6">
+                <span className="rounded-full bg-emerald-500/90 px-3.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-md">
+                  {t(project.category)}
+                </span>
+                <h1 className="mt-3 text-xl font-extrabold leading-snug sm:text-3xl">
+                  {t(project.name)}
+                </h1>
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-white/90">
+                  <MapPin className="h-4 w-4 text-emerald-400" />
+                  {t(project.location)}
+                </p>
+              </div>
+            </div>
+
+            {/* 4 real stat cards (moved up from below) in a 2x2 grid */}
+            <div className="grid grid-cols-2 content-center gap-3 bg-white p-4 sm:p-6">
+              {[
+                {
+                  l: { bn: "শেয়ার মূল্য", en: "Share price" },
+                  v: taka(project.pricePerShare),
+                },
+                {
+                  l: { bn: "প্রত্যাশিত রিটার্ন", en: "Expected return" },
+                  v: `${num(project.returnRate)}%`,
+                },
+                {
+                  l: { bn: "মেয়াদ", en: "Duration" },
+                  v: (() => {
+                    const first = t(project.duration)?.split(" ")[0] || "";
+                    return first ? formatDisplayDate(first) : "—";
+                  })(),
+                },
+                {
+                  l: { bn: "উপলব্ধ শেয়ার", en: "Available shares" },
+                  v: num(available),
+                },
+              ].map((x) => (
+                <div
+                  key={x.l.en}
+                  className="flex flex-col justify-center rounded-2xl border border-slate-100 bg-slate-50 p-4"
+                >
+                  <p className="text-xs text-slate-400">{t(x.l)}</p>
+                  <p className="mt-2 break-words text-sm font-bold text-slate-900 sm:text-base">{x.v}</p>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -703,38 +740,6 @@ export default function ProjectDetailsClient() {
                   )}
                 </div>
               ) : null}
-
-              <div className="mt-auto grid grid-cols-2 gap-3 pt-8 sm:grid-cols-4">
-                {[
-                  {
-                    l: { bn: "শেয়ার মূল্য", en: "Share price" },
-                    v: taka(project.pricePerShare),
-                  },
-                  {
-                    l: { bn: "প্রত্যাশিত রিটার্ন", en: "Expected return" },
-                    v: `${num(project.returnRate)}%`,
-                  },
-                  {
-                    l: { bn: "মেয়াদ", en: "Duration" },
-                    v: (() => {
-                      const first = t(project.duration)?.split(" ")[0] || "";
-                      return first ? formatDisplayDate(first) : "—";
-                    })(),
-                  },
-                  {
-                    l: { bn: "উপলব্ধ শেয়ার", en: "Available shares" },
-                    v: num(available),
-                  },
-                ].map((x) => (
-                  <div
-                    key={x.l.en}
-                    className="rounded-2xl border border-slate-100 bg-slate-50 p-4"
-                  >
-                    <p className="text-xs text-slate-400">{t(x.l)}</p>
-                    <p className="mt-2 break-words text-sm font-bold text-slate-900 sm:text-base">{x.v}</p>
-                  </div>
-                ))}
-              </div>
 
             </div>
 

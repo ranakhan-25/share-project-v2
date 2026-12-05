@@ -54,7 +54,7 @@ export function InvestorBenefitsSection() {
     >
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-10 px-4 sm:grid-cols-3 sm:gap-6 sm:px-6 lg:gap-10">
         {benefits.map((benefit, index) => (
-          <Reveal key={benefit.badge} delay={index * 0.1} y={24}>
+          <Reveal key={benefit.badge} variant={index % 2 === 0 ? "left" : "right"} duration={1} delay={index * 0.2} y={24}>
             <article className="text-center">
               <div className="relative mx-auto h-56 w-full max-w-[260px] sm:h-52 lg:h-60">
                 <div className="absolute left-1/2 top-[46%] h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-b from-sky-300 via-sky-100 to-violet-300 sm:h-40 sm:w-40 lg:h-48 lg:w-48" />
@@ -95,12 +95,16 @@ export function InvestorBenefitsSection() {
                 )}
               </div>
 
+              <Reveal variant="up" duration={1} delay={0.2}>
               <h2 className="mt-4 text-lg font-bold text-slate-800">
                 {t(benefit.title)}
               </h2>
+              </Reveal>
+              <Reveal variant="fade" duration={1} delay={0.4}>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-600">
                 {t(benefit.description)}
               </p>
+              </Reveal>
             </article>
           </Reveal>
         ))}

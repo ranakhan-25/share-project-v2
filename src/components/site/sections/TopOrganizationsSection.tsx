@@ -9,6 +9,7 @@ import {
   type TopOrganizationSummary,
 } from "@/lib/share-project-api";
 import { useLandingSectionColors } from "@/lib/use-landing-colors";
+import { Reveal } from "@/components/ui/Reveal";
 
 export function TopOrganizationsSection() {
   const { t, num } = useLang();
@@ -41,12 +42,12 @@ export function TopOrganizationsSection() {
       style={{ backgroundColor: sectionColors.topOrganizations }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <div className="mb-3.5 text-center">
+        <Reveal variant="up" duration={2} className="mb-3.5 text-center">
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
             {t({ bn: "টপ ", en: "Top " })}
             <span className="text-emerald-600">{t({ bn: "অর্গানাইজেশনস", en: "Organizations" })}</span>
           </h2>
-        </div>
+        </Reveal>
 
         {loading ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -57,10 +58,10 @@ export function TopOrganizationsSection() {
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {orgs.map((org, idx) => (
+              <Reveal key={org.ownerId} variant={idx % 2 === 0 ? "left" : "right"} duration={1} delay={idx * 0.2} className="h-full">
               <Link
-                key={org.ownerId}
                 href={`/organizations/${org.ownerId}`}
-                className="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+                className="group block h-full w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
               >
                 <div
                   className="relative h-24 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-800 bg-cover bg-center"
@@ -105,6 +106,7 @@ export function TopOrganizationsSection() {
                   </div>
                 </div>
               </Link>
+              </Reveal>
             ))}
           </div>
         )}
