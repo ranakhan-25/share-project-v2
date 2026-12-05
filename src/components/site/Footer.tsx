@@ -158,7 +158,7 @@ export function Footer() {
             <img
               src={FOOTER_IMAGE_SRC}
               alt={t({ bn: "পেমেন্ট মাধ্যম", en: "Payment methods" })}
-              className="max-h-16 w-auto max-w-full object-contain"
+              className="max-h-26 w-auto max-w-full object-contain"
               onError={() => setFooterImgOk(false)}
             />
           </div>

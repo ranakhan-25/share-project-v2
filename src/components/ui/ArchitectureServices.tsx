@@ -159,22 +159,22 @@ export default function ArchitectureServices() {
           {experiences.map((exp) => {
             const Icon = exp.icon;
             return (
-            <motion.div
-              key={exp.title.en}
-              variants={item}
-              whileHover={{ y: -4, scale: 1.02 }}
-              className="text-center"
-            >
-              <span className={`mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-md ${exp.iconColor}`}>
-                <Icon className="h-5 w-5" />
-              </span>
-              <h3 className="text-2xl font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl">
-                {t(exp.highlight)}
-              </h3>
-              <p className="mt-1 text-[11px] font-medium text-slate-600 sm:text-xs">
-                {t(exp.title)}
-              </p>
-            </motion.div>
+              <motion.div
+                key={exp.title.en}
+                variants={item}
+                whileHover={{ y: -4, scale: 1.02 }}
+                className="text-center"
+              >
+                <span className={`mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-md ${exp.iconColor}`}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h3 className="text-2xl font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl">
+                  {t(exp.highlight)}
+                </h3>
+                <p className="mt-1 text-[11px] font-medium text-slate-600 sm:text-xs">
+                  {t(exp.title)}
+                </p>
+              </motion.div>
             );
           })}
         </motion.div>
