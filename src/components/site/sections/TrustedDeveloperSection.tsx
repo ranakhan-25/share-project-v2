@@ -103,7 +103,7 @@ export function TrustedDeveloperSection() {
           </Reveal>
 
           <div className="grid flex-1 grid-cols-1 gap-6 sm:grid-cols-2">
-            <MotionCard variant="zoom" delay={0.2} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-7">
+            <MotionCard variant="left" delay={0.2} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-7">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                   <Building2 className="h-5 w-5" />
@@ -134,7 +134,7 @@ export function TrustedDeveloperSection() {
               </div>
             </MotionCard>
 
-            <MotionCard variant="zoom" delay={0.4} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-7">
+            <MotionCard variant="right" delay={0.4} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-7">
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                   <Users className="h-5 w-5" />

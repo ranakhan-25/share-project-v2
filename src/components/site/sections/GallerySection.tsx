@@ -100,8 +100,8 @@ export function GallerySection() {
             <motion.button
               key={`${idx}-${src.slice(0, 32)}`}
               type="button"
-              initial={{ opacity: 0, y: 40, scale: 0.94 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              initial={{ opacity: 0, x: idx % 2 === 0 ? -32 : 32, y: 40, scale: 0.94 }}
+              whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
               viewport={{ once: false, amount: 0.25 }}
               whileHover={{ scale: 1.03, y: -6 }}
               transition={{ duration: 1, delay: (idx % 4) * 0.2, ease: [0.22, 1, 0.36, 1] }}

@@ -58,7 +58,7 @@ export function TopOrganizationsSection() {
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {orgs.map((org, idx) => (
-              <Reveal key={org.ownerId} variant="zoom" duration={1} delay={idx * 0.2} className="h-full">
+              <Reveal key={org.ownerId} variant={idx % 2 === 0 ? "left" : "right"} duration={1} delay={idx * 0.2} className="h-full">
               <Link
                 href={`/organizations/${org.ownerId}`}
                 className="group block h-full w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
