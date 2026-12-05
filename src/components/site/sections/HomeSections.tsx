@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Award,
   Banknote,
+  Coins,
   BarChart3,
   Building2,
   LineChart,
@@ -31,81 +32,138 @@ import { getProjectDefaultImage } from "@/lib/project-defaults";
 import { ProjectCardImageSlider } from "@/components/ui/ProjectCardImageSlider";
 
 /* ─────────────── 1. How it works ─────────────── */
+
+// NOTE: The user said the phone-mockup photo is in the public folder named
+// "IMG one", but no file with that name exists in GitHub public/ or
+// public/image/ (checked 2026-12-05 — only agro1.jpg, car1.jpg, filed1.jpg,
+// image1-3.webp, images1.jpg, images3-8.jpg, logo.jpeg). So this section
+// uses /image/image1.webp (onError fallback /image/images1.jpg) for now.
+// When the user pushes "IMG one" from local VS Code (or confirms its exact
+// filename + extension), change this one line to e.g. "/image/IMG one.png".
+const HOW_IT_WORKS_IMAGE = "/image/image1.webp";
+
 export function HowItWorks() {
   const { t } = useLang();
   const steps: { icon: typeof UserPlus; title: Bi; text: Bi }[] = [
     {
       icon: UserPlus,
-      title: { bn: "অ্যাকাউন্ট খুলুন", en: "Create account" },
+      title: { bn: "অ্যাকাউন্ট ও প্রোফাইল তৈরি করুন", en: "Create Account & Profile" },
       text: {
-        bn: "মাত্র কয়েক মিনিটে পরিচয় যাচাই করে আপনার শেয়ারহোল্ডার প্রোফাইল তৈরি করুন।",
-        en: "Verify your identity and set up your shareholder profile in minutes.",
+        bn: "ফ্রিতে সাইন আপ করুন আর কয়েক মিনিটে আপনার বিনিয়োগকারী প্রোফাইল সম্পূর্ণ করুন।",
+        en: "Sign up for free and complete your investor profile in minutes.",
       },
     },
     {
       icon: Building2,
-      title: { bn: "প্রজেক্ট বাছাই করুন", en: "Pick a project" },
+      title: { bn: "প্রজেক্ট দেখুন ও বেছে নিন", en: "Explore & Choose Project" },
       text: {
-        bn: "লোকেশন, শেয়ার মূল্য ও প্রত্যাশিত রিটার্ন দেখে আপনার পছন্দের প্রজেক্ট নির্বাচন করুন।",
-        en: "Compare location, share price and expected return, then choose your project.",
+        bn: "যাচাই করা প্রজেক্টগুলো দেখুন আর আপনার লক্ষ্যের সাথে মেলে এমন প্রজেক্টটি বেছে নিন।",
+        en: "Browse verified projects and select the one that fits your goals.",
       },
     },
     {
       icon: PieChart,
-      title: { bn: "শেয়ার নিন", en: "Get shares" },
+      title: { bn: "মালিকানা শুরু করুন", en: "Start Owning" },
       text: {
-        bn: "এককালীন বা কিস্তিতে শেয়ার কিনুন — প্রতিটি শেয়ারের জন্য ডিজিটাল সার্টিফিকেট পাবেন।",
-        en: "Buy outright or in instalments — every share comes with a digital certificate.",
-      },
-    },
-    {
-      icon: Banknote,
-      title: { bn: "রিটার্ন ট্র্যাক করুন", en: "Track returns" },
-      text: {
-        bn: "ড্যাশবোর্ডে কালেকশন, পয়েন্ট ও রিপোর্ট দেখুন এবং সময়মতো রিটার্ন বুঝে নিন।",
-        en: "Follow collections, points and reports on your dashboard and receive returns on time.",
+        bn: "শেয়ার কিনুন আর আপনার ড্যাশবোর্ড থেকে বৃদ্ধি দেখুন।",
+        en: "Buy shares and track your growth from your dashboard.",
       },
     },
   ];
   return (
-    <section className="relative overflow-hidden bg-white py-10 sm:py-24">
-      <div className="bg-grid-light absolute inset-0" />
-      <div className="relative mx-auto w-full px-2 sm:px-3">
-        <SectionHeading
-          eyebrow={{ bn: "কীভাবে কাজ করে", en: "How it works" }}
-          title={{
-            bn: "চার ধাপেই শুরু হোক আপনার শেয়ার যাত্রা",
-            en: "Your share journey in four simple steps",
-          }}
-          subtitle={{
-            bn: "জটিল কাগজপত্র ছাড়াই, সম্পূর্ণ ডিজিটাল প্রক্রিয়ায়।",
-            en: "No heavy paperwork — a completely digital process.",
-          }}
-        />
+    <section className="relative overflow-hidden bg-[#E9F7EF] py-12 sm:py-16">
+      <div className="pointer-events-none absolute -left-20 top-10 h-64 w-64 rounded-full bg-emerald-200/50 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-16 right-0 h-72 w-72 rounded-full bg-teal-200/40 blur-3xl" />
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+          {/* Left: eyebrow, heading, steps, CTA */}
+          <div>
+            <p className="inline-flex items-center rounded-full bg-emerald-600/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              {t({ bn: "সহজ ধাপ", en: "Simple Steps" })}
+            </p>
+            <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
+              {t({ bn: "শেয়ার প্রজেক্ট যেভাবে কাজ করে", en: "How Share Project Works" })}
+            </h2>
+            <p className="mt-3 max-w-xl leading-relaxed text-slate-600">
+              {t({
+                bn: "সহজ ও স্বচ্ছ ডিজিটাল প্রক্রিয়ায় রিয়েল এস্টেটের মালিক হোন।",
+                en: "Own real estate through a simple, transparent digital process.",
+              })}
+            </p>
 
-        <div className="relative mt-20 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-          {/* connecting line */}
-          <div className="absolute left-0 right-0 top-9 hidden h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent lg:block" />
-          {steps.map((s, i) => (
-            <Reveal key={i} delay={i * 0.12}>
-              <div className="group relative h-full rounded-lg border border-slate-200 bg-white p-7 pt-14 shadow-sm transition duration-500 hover:-translate-y-2 hover:border-emerald-300 hover:shadow-2xl hover:shadow-emerald-500/10">
-                <div className="absolute -top-0 left-7 -translate-y-1/2">
-                  <div className="relative grid h-[72px] w-[72px] place-items-center rounded-2xl bg-gradient-to-br from-emerald-400 to-sky-500 text-white shadow-lg shadow-emerald-500/30 transition-transform duration-500 group-hover:rotate-6 group-hover:scale-110">
-                    <s.icon className="h-8 w-8" />
+            <ol className="mt-8 space-y-6">
+              {steps.map((s, i) => (
+                <li key={s.en} className="flex gap-4">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-emerald-600 text-base font-extrabold text-white shadow-lg shadow-emerald-600/25">
+                    0{i + 1}
+                  </span>
+                  <div>
+                    <h3 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+                      <s.icon className="h-5 w-5 shrink-0 text-emerald-600" />
+                      {t(s.title)}
+                    </h3>
+                    <p className="mt-1 text-[15px] leading-relaxed text-slate-600">{t(s.text)}</p>
                   </div>
-                </div>
-                <span className="absolute right-6 top-5 text-5xl font-black text-slate-100 transition group-hover:text-emerald-100">
-                  0{i + 1}
-                </span>
-                <h3 className="text-xl font-bold text-slate-900">
-                  {t(s.title)}
-                </h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
-                  {t(s.text)}
-                </p>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-9 rounded-2xl bg-emerald-900 p-5 text-white shadow-xl shadow-emerald-900/20 sm:p-6">
+              <h3 className="text-xl font-extrabold">
+                {t({ bn: "সম্পদ বাড়াতে প্রস্তুত?", en: "Ready to grow your wealth?" })}
+              </h3>
+              <p className="mt-1 text-sm text-emerald-100">
+                {t({
+                  bn: "মাত্র ২ মিনিটে আপনার অ্যাকাউন্ট তৈরি করুন।",
+                  en: "Create your account in just 2 minutes.",
+                })}
+              </p>
+              <Link
+                href="/register"
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-emerald-900 transition hover:bg-emerald-50"
+              >
+                {t({ bn: "অ্যাকাউন্ট তৈরি করুন", en: "Create Account" })}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Right: phone mockup with coin icons */}
+          <div className="relative mx-auto w-full max-w-sm">
+            <div className="relative overflow-hidden rounded-[2.5rem] border-[10px] border-slate-900 bg-slate-900 shadow-2xl shadow-emerald-900/20">
+              <div className="relative h-[520px] w-full sm:h-[560px]">
+                <Image
+                  src={HOW_IT_WORKS_IMAGE}
+                  alt={t({ bn: "শেয়ার প্রজেক্ট অ্যাপ", en: "Share Project app" })}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 400px"
+                  className="object-cover"
+                  onError={(e) => {
+                    e.currentTarget.src = "/image/images1.jpg";
+                  }}
+                />
               </div>
-            </Reveal>
-          ))}
+              <span className="absolute left-1/2 top-0 h-6 w-32 -translate-x-1/2 rounded-b-2xl bg-slate-900" />
+            </div>
+            <span
+              aria-hidden
+              className="absolute -left-3 top-16 grid h-14 w-14 place-items-center rounded-full bg-white text-amber-500 shadow-xl ring-4 ring-amber-100 sm:-left-6"
+            >
+              <Coins className="h-7 w-7" />
+            </span>
+            <span
+              aria-hidden
+              className="absolute -right-2 bottom-28 grid h-12 w-12 place-items-center rounded-full bg-white text-emerald-600 shadow-xl ring-4 ring-emerald-100 sm:-right-5"
+            >
+              <Banknote className="h-6 w-6" />
+            </span>
+            <span
+              aria-hidden
+              className="absolute -top-3 right-10 grid h-10 w-10 place-items-center rounded-full bg-amber-400 text-white shadow-lg"
+            >
+              <Coins className="h-5 w-5" />
+            </span>
+          </div>
         </div>
       </div>
     </section>

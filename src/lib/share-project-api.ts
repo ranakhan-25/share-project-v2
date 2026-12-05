@@ -337,6 +337,19 @@ export async function requestPublicInvestment(dto: {
   return unwrap<Record<string, unknown>>(response.data);
 }
 
+export type ContactInquiryPayload = {
+  name: string;
+  phone: string;
+  email: string;
+  address?: string;
+  message?: string;
+};
+
+export async function submitContactInquiry(dto: ContactInquiryPayload) {
+  const response = await api.post(`${ROOT}/public/contact`, dto);
+  return unwrap<{ success?: boolean; message?: string }>(response.data);
+}
+
 export type LocationDistrict = {
   id: number;
   divisionId: number;
