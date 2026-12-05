@@ -11,6 +11,7 @@ import { PartnerNetworkSection } from "@/components/site/sections/PartnerNetwork
 import { Hero, StatsStrip } from "@/components/site/sections/Hero";
 import { BusinessCategoriesSection } from "@/components/site/sections/BusinessCategoriesSection";
 import { GallerySection } from "@/components/site/sections/GallerySection";
+import { InvestIntroSection } from "@/components/site/sections/InvestIntroSection";
 import {
   BenefitsBento,
   FeaturedProjects,
@@ -30,6 +31,7 @@ export default function HomePage() {
       <BusinessCategoriesSection />
       <FeaturedProjects />
       <GallerySection />
+      <InvestIntroSection />
       <InvestorBenefitsSection />
       <TopOrganizationsSection />
       <ArchitectureServices />
