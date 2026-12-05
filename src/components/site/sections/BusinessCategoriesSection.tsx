@@ -2,12 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 import { ArrowRight, Building2 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import { getPublicCategories } from "@/lib/share-project-api";
 import { useLandingSectionColors } from "@/lib/use-landing-colors";
+import { Reveal, MotionButton } from "@/components/ui/Reveal";
+
+const CATEGORY_CARD_HOVER_SHADOWS = [
+  "hover:shadow-[0_6px_22px_rgba(56,189,248,0.2)]",
+  "hover:shadow-[0_6px_22px_rgba(251,191,36,0.2)]",
+  "hover:shadow-[0_6px_22px_rgba(16,185,129,0.18)]",
+  "hover:shadow-[0_6px_22px_rgba(167,139,250,0.2)]",
+  "hover:shadow-[0_6px_22px_rgba(244,114,182,0.2)]",
+];
 
 export function BusinessCategoriesSection() {
   const { t, num } = useLang();
@@ -45,7 +55,7 @@ export function BusinessCategoriesSection() {
       style={{ backgroundColor: sectionColors.businessCategories }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
+        <Reveal variant="up" duration={2} className="text-center">
           <SectionHeading
             align="center"
             eyebrow={{
@@ -57,45 +67,56 @@ export function BusinessCategoriesSection() {
               en: "Browse by business category",
             }}
           />
-        </div>
+        </Reveal>
 
         <div className="mt-3.5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          {categories.map((cat) => {
+          {categories.map((cat, index) => {
             const count = projects.filter(
               (p) => String(p.category?.name || p.category || "").toLowerCase() === cat.name.toLowerCase(),
             ).length;
             const cardImg = cat.defaultImageUrl || cat.coverImageUrl || getProjectDefaultImage(cat.name);
             return (
-              <Link
-                key={cat.id || cat.name}
-                href={`/projects/category/${encodeURIComponent(cat.name)}`}
-                className="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
-              >
-                <div className="relative h-28 w-full overflow-hidden bg-slate-100">
-                  <img
-                    src={cardImg}
-                    alt={cat.name}
-                    onError={(e) => {
-                      e.currentTarget.src = getProjectDefaultImage(cat.name);
-                    }}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                    {t({ bn: "মোট প্রজেক্ট:", en: "Total Projects:" })} {num(count)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between px-4 py-3.5">
-                  <p className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-700">
-                    {cat.name}
-                  </p>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
-                </div>
-              </Link>
+              <Reveal key={cat.id || cat.name} variant={index % 2 === 0 ? "left" : "right"} duration={1} delay={(index % 5) * 0.2} className="h-full">
+                <motion.div
+                  initial={{ opacity: 0, y: 20, scale: 0.97 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: false, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: index * 0.06, ease: "easeOut" }}
+                  whileHover={{ y: -5, scale: 1.02, transition: { duration: 0.2 } }}
+                  whileTap={{ scale: 0.98 }}
+                  className="h-full"
+                >
+                  <Link
+                    href={`/projects/category/${encodeURIComponent(cat.name)}`}
+                    className={`group block h-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-300 hover:border-emerald-300 ${CATEGORY_CARD_HOVER_SHADOWS[index % CATEGORY_CARD_HOVER_SHADOWS.length]}`}
+                  >
+                    <div className="relative h-32 w-full overflow-hidden bg-slate-100 sm:h-36">
+                      <img
+                        src={cardImg}
+                        alt={cat.name}
+                        onError={(e) => {
+                          e.currentTarget.src = getProjectDefaultImage(cat.name);
+                        }}
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute right-3 top-3 rounded-full bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                        {t({ bn: "মোট প্রজেক্ট:", en: "Total Projects:" })} {num(count)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between px-4 py-4">
+                      <p className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-700">
+                        {cat.name}
+                      </p>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+                    </div>
+                  </Link>
+                </motion.div>
+              </Reveal>
             );
           })}
         </div>
 
-        <div className="mt-4 flex justify-center">
+        <MotionButton delay={0.2} className="mt-4 flex justify-center">
           <Link
             href="/organizations"
             className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
@@ -104,7 +125,7 @@ export function BusinessCategoriesSection() {
             {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
-        </div>
+        </MotionButton>
       </div>
     </section>
   );

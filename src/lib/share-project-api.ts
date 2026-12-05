@@ -153,9 +153,29 @@ export async function getPublicCategories() {
   }
 }
 
-export async function createOwnerProject(dto: Record<string, unknown>) {
+function createProjectFormData(dto: Record<string, unknown>, projectVideo: File) {
+  const formData = new FormData();
+  Object.entries(dto).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+    formData.append(
+      key,
+      typeof value === "object" ? JSON.stringify(value) : String(value),
+    );
+  });
+  formData.append("projectVideo", projectVideo);
+  return formData;
+}
+
+export async function createPublicShareProject(dto: Record<string, unknown>, projectVideo?: File) {
+  const body = projectVideo ? createProjectFormData(dto, projectVideo) : dto;
+  const response = await api.post(`${ROOT}/public/projects`, body);
+  return unwrap<ShareApiProject>(response.data);
+}
+
+export async function createOwnerProject(dto: Record<string, unknown>, projectVideo?: File) {
   clearClientProjectCache();
-  const response = await api.post(`${ROOT}/owner/projects`, dto);
+  const body = projectVideo ? createProjectFormData(dto, projectVideo) : dto;
+  const response = await api.post(`${ROOT}/owner/projects`, body);
   return unwrap<ShareApiProject>(response.data);
 }
 
@@ -312,11 +332,6 @@ export async function prepareShareProjectInvestment(projectUuid: string, quantit
   return unwrap<Record<string, unknown>>(response.data);
 }
 
-export async function createPublicShareProject(dto: Record<string, unknown>) {
-  const response = await api.post(`${ROOT}/public/projects`, dto);
-  return unwrap<ShareApiProject>(response.data);
-}
-
 export async function requestPublicInvestment(dto: {
   projectUuid: string;
   name: string;
@@ -335,6 +350,19 @@ export async function requestPublicInvestment(dto: {
 }) {
   const response = await api.post(`${ROOT}/public/investments/request`, dto);
   return unwrap<Record<string, unknown>>(response.data);
+}
+
+export type ContactInquiryPayload = {
+  name: string;
+  phone: string;
+  email: string;
+  address?: string;
+  message?: string;
+};
+
+export async function submitContactInquiry(dto: ContactInquiryPayload) {
+  const response = await api.post(`${ROOT}/public/contact`, dto);
+  return unwrap<{ success?: boolean; message?: string }>(response.data);
 }
 
 export type LocationDistrict = {
@@ -730,6 +758,7 @@ export type PricingDisplayMode = "both" | "landing" | "pricing" | "none";
 export type PublicSiteSettings = {
   heroImageUrl: string;
   heroSliderImages: string[];
+  galleryImages: string[];
   partnerLogos: string[];
   siteLogoUrl: string;
   contactPhone: string;
@@ -742,9 +771,21 @@ export type PublicSiteSettings = {
   updatedAt?: string;
 };
 
+export const DEFAULT_GALLERY_IMAGES: string[] = [
+  "/image/images1.jpg",
+  "/image/images3.jpg",
+  "/image/images4.jpg",
+  "/image/images5.jpg",
+  "/image/image1.webp",
+  "/image/image2.webp",
+  "/image/agro1.jpg",
+  "/image/car1.jpg",
+];
+
 const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   heroImageUrl: "/image/images1.jpg",
   heroSliderImages: ["/image/images1.jpg"],
+  galleryImages: [...DEFAULT_GALLERY_IMAGES],
   partnerLogos: [],
   siteLogoUrl: "/image/logo.jpeg",
   contactPhone: "01897621295",
@@ -782,6 +823,9 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
       const resolvedPartners = Array.isArray(data?.partnerLogos)
         ? data.partnerLogos.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
         : [];
+      const resolvedGallery = Array.isArray(data?.galleryImages)
+        ? data.galleryImages.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
+        : [];
       const fallbackHero = resolveBackendAssetUrl(data?.heroImageUrl) || DEFAULT_SITE_SETTINGS.heroImageUrl;
       const mergedColors: Record<LandingSectionColorKey, string> = {
         ...DEFAULT_LANDING_SECTION_COLORS,
@@ -796,6 +840,7 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
       const merged: PublicSiteSettings = {
         heroImageUrl: resolvedSlides[0] || fallbackHero,
         heroSliderImages: resolvedSlides.length > 0 ? resolvedSlides : [fallbackHero],
+        galleryImages: resolvedGallery.length > 0 ? resolvedGallery : [...DEFAULT_GALLERY_IMAGES],
         partnerLogos: resolvedPartners,
         siteLogoUrl: resolveBackendAssetUrl(data?.siteLogoUrl) || DEFAULT_SITE_SETTINGS.siteLogoUrl,
         contactPhone: data?.contactPhone || DEFAULT_SITE_SETTINGS.contactPhone,

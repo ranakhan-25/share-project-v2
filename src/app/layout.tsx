@@ -39,7 +39,7 @@ const pinyon = Pinyon_Script({
 
 export const metadata: Metadata = {
   title: {
-    default: "# মালিকানা",
+    default: "মালিকানা",
     template: "%s | # মালিকানা",
   },
   icons: { icon: "/favicon.svg" },

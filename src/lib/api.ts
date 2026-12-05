@@ -13,10 +13,12 @@ export type ApiRequestConfig = {
 };
 
 async function request(method: string, path: string, body?: unknown, config?: ApiRequestConfig) {
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
+    ...(!isFormData ? { "Content-Type": "application/json" } : {}),
     ...(config?.headers || {}),
   };
+  if (isFormData) delete headers["Content-Type"];
   if (typeof window !== "undefined") {
     const token =
       window.localStorage.getItem("share-project:access-token") ||
@@ -55,7 +57,11 @@ async function request(method: string, path: string, body?: unknown, config?: Ap
 
   let res: Response;
   try {
-    res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    res = await fetch(url, {
+      method,
+      headers,
+      body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
+    });
   } catch {
     throw makeError("Server is currently unreachable", { data: null, status: 0 });
   }

@@ -19,6 +19,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const headers = new Headers(request.headers);
   headers.delete("host");
   headers.delete("content-length");
+  const isMultipart = headers.get("content-type")?.includes("multipart/form-data") || false;
 
   if (!headers.has("authorization")) {
     const token =
@@ -33,14 +34,18 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
 
   let response: Response;
   try {
+    const body = request.method === "GET" || request.method === "HEAD"
+      ? undefined
+      : isMultipart
+        ? request.body
+        : await request.text();
     response = await fetch(targetUrl, {
       method: request.method,
       headers,
-      body: request.method === "GET" || request.method === "HEAD"
-        ? undefined
-        : await request.text(),
+      body,
+      ...(isMultipart ? { duplex: "half" as const } : {}),
       cache: "no-store",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(isMultipart ? 30 * 60 * 1000 : 15000),
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Backend request failed";

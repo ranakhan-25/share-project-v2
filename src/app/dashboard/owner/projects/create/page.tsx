@@ -24,6 +24,7 @@ import {
   FileCheck,
   Send,
   Save,
+  Video,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLang } from "@/lib/i18n";
@@ -44,6 +45,8 @@ interface UploadedFileItem {
   title: string;
   fileName: string;
 }
+
+const MAX_PROJECT_VIDEO_SIZE = 200 * 1024 * 1024;
 
 export default function CreateOwnerProjectPage() {
   const router = useRouter();
@@ -102,6 +105,7 @@ export default function CreateOwnerProjectPage() {
 
   // Dynamic Upload Cards by Slot
   const [slotFiles, setSlotFiles] = useState<Record<string, UploadedFileItem[]>>({});
+  const [projectVideo, setProjectVideo] = useState<File | null>(null);
 
   useEffect(() => {
     const user = getStoredUser();
@@ -182,6 +186,21 @@ export default function CreateOwnerProjectPage() {
       };
       reader.readAsDataURL(file);
     });
+  };
+
+  const handleProjectVideoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("video/")) {
+      toast.error(t({ bn: "অনুগ্রহ করে একটি ভিডিও ফাইল নির্বাচন করুন", en: "Please select a video file." }));
+      return;
+    }
+    if (file.size > MAX_PROJECT_VIDEO_SIZE) {
+      toast.error(t({ bn: "ভিডিও ফাইলের সর্বোচ্চ সাইজ ২০০ এমবি", en: "The video must be 200 MB or smaller." }));
+      return;
+    }
+    setProjectVideo(file);
   };
 
   const removeSlotFiles = (slotKey: string) => {
@@ -422,7 +441,7 @@ export default function CreateOwnerProjectPage() {
         userType,
         images: projectImages.map((i) => ({ url: i.url, title: i.title })),
         documents: allDocs,
-      });
+      }, projectVideo || undefined);
 
       if (shouldSubmitImmediately && created?.uuid) {
         await submitOwnerProject(created.uuid).catch(() => {});
@@ -1569,17 +1588,17 @@ export default function CreateOwnerProjectPage() {
               <p className="text-xs text-slate-500 mt-1">
                 {userType === "individual"
                   ? t({
-                      bn: "ব্যক্তিগত উদ্যোগের জন্য ২টি কার্ড (১টি আবশ্যক ছবি কার্ড ও ১টি প্রয়োজনীয় PDF ফাইল কার্ড)।",
-                      en: "2 document cards for Individual (1 Required Image card & 1 Optional PDF file card).",
+                      bn: "ব্যক্তিগত উদ্যোগের জন্য ২টি ডকুমেন্ট কার্ড এবং ১টি ঐচ্ছিক ভিডিও ফিল্ড।",
+                      en: "2 document cards plus an optional project video for Individual.",
                     })
                   : userType === "community"
                   ? t({
-                      bn: "কমিউনিটি বা সমবায় উদ্যোগের জন্য ৫টি কার্ড (৩টি আবশ্যক ও ২টি ঐচ্ছিক নথি)।",
-                      en: "5 document cards for Community (3 Required & 2 Optional).",
+                      bn: "কমিউনিটি উদ্যোগের জন্য ৫টি ডকুমেন্ট কার্ড এবং ১টি ঐচ্ছিক ভিডিও ফিল্ড।",
+                      en: "5 document cards plus an optional project video for Community.",
                     })
                   : t({
-                      bn: "প্রতিষ্ঠান বা কর্পোরেট উদ্যোগের জন্য ৬টি কার্ড (৪টি আবশ্যক ও ২টি ঐচ্ছিক নথি)।",
-                      en: "6 document cards for Organisation (4 Required & 2 Optional).",
+                      bn: "প্রতিষ্ঠান উদ্যোগের জন্য ৬টি ডকুমেন্ট কার্ড এবং ১টি ঐচ্ছিক ভিডিও ফিল্ড।",
+                      en: "6 document cards plus an optional project video for Organisation.",
                     })}
               </p>
             </div>
@@ -1587,9 +1606,9 @@ export default function CreateOwnerProjectPage() {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-100">
               <FileCheck className="h-3.5 w-3.5 text-emerald-600" />
               <span>
-                {userType === "individual" && t({ bn: "মোট ২টি কার্ড", en: "Total 2 Cards" })}
-                {userType === "community" && t({ bn: "মোট ৫টি কার্ড", en: "Total 5 Cards" })}
-                {userType === "organisation" && t({ bn: "মোট ৬টি কার্ড", en: "Total 6 Cards" })}
+                {userType === "individual" && t({ bn: "মোট ৩টি ফিল্ড", en: "Total 3 Fields" })}
+                {userType === "community" && t({ bn: "মোট ৬টি ফিল্ড", en: "Total 6 Fields" })}
+                {userType === "organisation" && t({ bn: "মোট ৭টি ফিল্ড", en: "Total 7 Fields" })}
               </span>
             </span>
           </div>
@@ -1766,8 +1785,54 @@ export default function CreateOwnerProjectPage() {
                 <Upload className="h-4 w-4" />,
                 ".pdf,.doc,.docx"
               )}
+
             </div>
           )}
+
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-5 transition hover:border-slate-300 hover:bg-slate-50/50">
+              <div className="mb-3 flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-slate-100 text-slate-600">
+                    <Video className="h-4 w-4" />
+                  </span>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {t({ bn: "প্রজেক্ট ভিডিও", en: "Project Video" })}
+                  </h3>
+                </div>
+                <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                  {t({ bn: "ঐচ্ছিক", en: "Optional" })}
+                </span>
+              </div>
+              <p className="mb-4 text-[11px] leading-relaxed text-slate-500">
+                {t({
+                  bn: "ভিডিও ফাইল আপলোড করুন (সর্বোচ্চ ২০০ এমবি)।",
+                  en: "Upload a video file (maximum 200 MB).",
+                })}
+              </p>
+              <input
+                type="file"
+                accept="video/*"
+                onChange={handleProjectVideoChange}
+                className="block w-full text-xs text-slate-500 file:mr-2.5 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
+              />
+              {projectVideo && (
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-200/60 pt-2.5">
+                  <span className="flex min-w-0 items-center gap-1 truncate text-[11px] font-semibold text-emerald-700">
+                    <Check className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{projectVideo.name}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setProjectVideo(null)}
+                    className="shrink-0 text-[11px] font-semibold text-rose-500 hover:underline"
+                  >
+                    {t({ bn: "মুছুন", en: "Remove" })}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* ══════════════ ACTION BUTTONS ══════════════ */}

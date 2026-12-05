@@ -59,7 +59,7 @@ export function PartnerNetworkSection() {
   if (logos.length === 0) return null;
 
   return (
-    <section className="relative bg-white py-3 sm:py-4">
+    <section className="relative bg-white py-3 sm:py-10">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">

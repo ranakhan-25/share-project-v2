@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   Building2,
   CheckCircle2,
-  Coins,
   Download,
   ExternalLink,
   Eye,
@@ -19,9 +18,6 @@ import {
   MapPin,
   Minus,
   Plus,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
   User,
   X,
 } from "lucide-react";
@@ -49,7 +45,7 @@ interface ProjectDoc {
 export default function ProjectDetailsClient() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const { t, taka, num } = useLang();
+  const { t, taka, num, lang } = useLang();
 
   const [project, setProject] = useState<{
     id: string;
@@ -116,6 +112,30 @@ export default function ProjectDetailsClient() {
   const available = project
     ? Math.max(0, project.totalShares - project.soldShares)
     : 0;
+
+  // Project video, if any, arrives as a document titled "Project Video"
+  // (the backend stores an uploaded project video in documents, with a
+  // video MIME type). No video field exists on the project itself, and no
+  // fake or placeholder video is used — without such a document nothing renders.
+  const projectVideoDoc = project?.documents.find(
+    (doc) =>
+      doc.title === "Project Video" ||
+      (doc.fileType || "").toLowerCase().startsWith("video/") ||
+      /\.(mp4|webm|mov|m4v)(\?|$)/i.test(doc.url),
+  );
+  // Dates are display-only: in Bengali mode show Bengali digits + Bengali
+  // month (e.g. ৫ ডিসেম্বর, ২০২৬), in English mode 5 December, 2026.
+  // The underlying date values are never changed.
+  const formatDisplayDate = (iso: string) => {
+    const d = new Date(`${iso}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return iso;
+    return new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(d);
+  };
+
   const total = project ? project.pricePerShare * quantity : 0;
   const fee = Math.round(total * 0.01);
 
@@ -192,7 +212,9 @@ export default function ProjectDetailsClient() {
         setLoggedInUser(storedUser);
         const userEmail = String(storedUser.email || "").trim();
         const userName = String(storedUser.name || "").trim();
-        const userPhone = String(storedUser.phone || storedUser.mobileNo || "").trim();
+        const userPhone = String(
+          storedUser.phone || storedUser.mobileNo || "",
+        ).trim();
         if (userEmail || userName || userPhone) {
           setIndividualForm((prev) => ({
             name: prev.name || userName,
@@ -274,11 +296,15 @@ export default function ProjectDetailsClient() {
     const enteredName =
       investorType === "INDIVIDUAL"
         ? individualForm.name.trim()
-        : (orgForm.representativeName.trim() || orgForm.organizationName.trim());
+        : orgForm.representativeName.trim() || orgForm.organizationName.trim();
     const enteredEmail =
-      investorType === "INDIVIDUAL" ? individualForm.email.trim() : orgForm.email.trim();
+      investorType === "INDIVIDUAL"
+        ? individualForm.email.trim()
+        : orgForm.email.trim();
     const enteredPhone =
-      investorType === "INDIVIDUAL" ? individualForm.phone.trim() : orgForm.officePhone.trim();
+      investorType === "INDIVIDUAL"
+        ? individualForm.phone.trim()
+        : orgForm.officePhone.trim();
 
     const currentUser = getStoredUser();
     if (!currentUser) {
@@ -294,7 +320,10 @@ export default function ProjectDetailsClient() {
 
       if (!accountExists) {
         await showAlert.warning(
-          t({ bn: "বায়ার রেজিস্ট্রেশন প্রয়োজন", en: "Buyer Registration Required" }),
+          t({
+            bn: "বায়ার রেজিস্ট্রেশন প্রয়োজন",
+            en: "Buyer Registration Required",
+          }),
           t({
             bn: "এই প্রজেক্টে ইনভেস্ট করতে চাইলে আপনার বায়ার হিসেবে রেজিস্ট্রেশন করতে হবে কারণ উক্ত তথ্য দিয়ে ইতিপূর্বে আপনি রেজিস্ট্রেশন করেননি।",
             en: "To invest in this project, please register as a Buyer since no Buyer account was found with these details.",
@@ -419,16 +448,26 @@ export default function ProjectDetailsClient() {
           <div className="mb-5 h-5 w-24 animate-pulse rounded bg-slate-200" />
 
           <div className="overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-sm">
-            {/* Banner skeleton */}
-            <div className="relative h-[280px] sm:h-[420px] w-full animate-pulse bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200">
-              <div className="absolute bottom-0 left-0 p-6 sm:p-10 space-y-3">
-                <div className="h-6 w-32 rounded-full bg-slate-300" />
-                <div className="h-10 w-72 sm:w-96 rounded-xl bg-slate-300" />
-                <div className="h-4 w-48 rounded bg-slate-300" />
+            {/* Hero skeleton: image on one side, 2x2 stat cards on the other */}
+            <div className="grid lg:grid-cols-[1.35fr_1fr]">
+              <div className="relative h-[220px] w-full animate-pulse bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200 sm:h-[280px] lg:min-h-[300px]">
+                <div className="absolute bottom-0 left-0 p-6 space-y-3">
+                  <div className="h-6 w-32 rounded-full bg-slate-300" />
+                  <div className="h-10 w-72 sm:w-96 rounded-xl bg-slate-300" />
+                  <div className="h-4 w-48 rounded bg-slate-300" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 content-center gap-3 p-4 sm:p-6">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="h-24 rounded-2xl bg-slate-100 animate-pulse p-4 space-y-2">
+                    <div className="h-3 w-16 rounded bg-slate-200" />
+                    <div className="h-6 w-20 rounded bg-slate-300" />
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="grid gap-8 p-6 lg:grid-cols-[1fr_420px] sm:p-10">
+            <div className="grid gap-6 p-4 sm:gap-8 sm:p-8 lg:grid-cols-[1fr_420px] lg:p-10">
               {/* Left Column Skeleton */}
               <div className="space-y-6">
                 <div className="space-y-3">
@@ -436,15 +475,6 @@ export default function ProjectDetailsClient() {
                   <div className="h-4 w-full rounded bg-slate-100 animate-pulse" />
                   <div className="h-4 w-5/6 rounded bg-slate-100 animate-pulse" />
                   <div className="h-4 w-2/3 rounded bg-slate-100 animate-pulse" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="h-24 rounded-2xl bg-slate-100 animate-pulse p-4 space-y-2">
-                      <div className="h-3 w-16 rounded bg-slate-200" />
-                      <div className="h-6 w-20 rounded bg-slate-300" />
-                    </div>
-                  ))}
                 </div>
 
                 <div className="h-40 rounded-3xl bg-slate-100 animate-pulse" />
@@ -477,59 +507,95 @@ export default function ProjectDetailsClient() {
         </button>
 
         <div className="overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-sm">
-          {/* Banner */}
-          <div className="relative h-[280px] sm:h-[420px]">
-            <Image
-              src={project.image}
-              alt={t(project.name)}
-              fill
-              sizes="100vw"
-              className="object-cover"
-              priority
-              onError={() =>
-                setProject((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        image: getProjectDefaultImage(prev.category.en),
-                      }
-                    : prev,
-                )
-              }
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
-            <button
-              type="button"
-              onClick={handleToggleFavorite}
-              disabled={favoriteLoading}
-              className={`absolute right-5 top-5 z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold shadow-md backdrop-blur-md transition cursor-pointer ${
-                favorited
-                  ? "bg-rose-600 text-white hover:bg-rose-700"
-                  : "bg-white/90 text-slate-800 hover:bg-white"
-              }`}
-            >
-              <Heart className={`h-4 w-4 ${favorited ? "fill-white" : "text-rose-500"}`} />
-              {favorited
-                ? t({ bn: "ফেবারিট করা হয়েছে", en: "Favorited" })
-                : t({ bn: "ফেবারিট", en: "Favorite" })}
-            </button>
-            <div className="absolute bottom-0 left-0 p-6 text-white sm:p-10">
-              <span className="rounded-full bg-emerald-500/90 px-3.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-md">
-                {t(project.category)}
-              </span>
-              <h1 className="mt-4 text-3xl font-extrabold sm:text-5xl">
-                {t(project.name)}
-              </h1>
-              <p className="mt-2 flex items-center gap-1.5 text-sm text-white/90">
-                <MapPin className="h-4 w-4 text-emerald-400" />
-                {t(project.location)}
-              </p>
+          {/* Hero: banner image on one side, 4 real stat cards on the
+              other — fills the full card width, no empty space left/right */}
+          <div className="grid lg:grid-cols-[1.35fr_1fr]">
+            <div className="relative h-[220px] w-full sm:h-[280px] lg:h-auto lg:min-h-[300px]">
+              <Image
+                src={project.image}
+                alt={t(project.name)}
+                fill
+                sizes="(max-width: 1024px) 100vw, 60vw"
+                className="object-cover"
+                priority
+                onError={() =>
+                  setProject((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          image: getProjectDefaultImage(prev.category.en),
+                        }
+                      : prev,
+                  )
+                }
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
+              <button
+                type="button"
+                onClick={handleToggleFavorite}
+                disabled={favoriteLoading}
+                className={`absolute right-5 top-5 z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold shadow-md backdrop-blur-md transition cursor-pointer ${
+                  favorited
+                    ? "bg-rose-600 text-white hover:bg-rose-700"
+                    : "bg-white/90 text-slate-800 hover:bg-white"
+                }`}
+              >
+                <Heart className={`h-4 w-4 ${favorited ? "fill-white" : "text-rose-500"}`} />
+                {favorited
+                  ? t({ bn: "ফেবারিট করা হয়েছে", en: "Favorited" })
+                  : t({ bn: "ফেবারিট", en: "Favorite" })}
+              </button>
+              <div className="absolute bottom-0 left-0 p-4 text-white sm:p-6">
+                <span className="rounded-full bg-emerald-500/90 px-3.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-md">
+                  {t(project.category)}
+                </span>
+                <h1 className="mt-3 text-xl font-extrabold leading-snug sm:text-3xl">
+                  {t(project.name)}
+                </h1>
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-white/90">
+                  <MapPin className="h-4 w-4 text-emerald-400" />
+                  {t(project.location)}
+                </p>
+              </div>
+            </div>
+
+            {/* 4 real stat cards (moved up from below) in a 2x2 grid */}
+            <div className="grid grid-cols-2 content-center gap-3 bg-white p-4 sm:p-6">
+              {[
+                {
+                  l: { bn: "শেয়ার মূল্য", en: "Share price" },
+                  v: taka(project.pricePerShare),
+                },
+                {
+                  l: { bn: "প্রত্যাশিত রিটার্ন", en: "Expected return" },
+                  v: `${num(project.returnRate)}%`,
+                },
+                {
+                  l: { bn: "মেয়াদ", en: "Duration" },
+                  v: (() => {
+                    const first = t(project.duration)?.split(" ")[0] || "";
+                    return first ? formatDisplayDate(first) : "—";
+                  })(),
+                },
+                {
+                  l: { bn: "উপলব্ধ শেয়ার", en: "Available shares" },
+                  v: num(available),
+                },
+              ].map((x) => (
+                <div
+                  key={x.l.en}
+                  className="flex flex-col justify-center rounded-2xl border border-slate-100 bg-slate-50 p-4"
+                >
+                  <p className="text-xs text-slate-400">{t(x.l)}</p>
+                  <p className="mt-2 break-words text-sm font-bold text-slate-900 sm:text-base">{x.v}</p>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="grid gap-8 p-6 lg:grid-cols-[1fr_420px] sm:p-10">
+          <div className="grid gap-6 p-4 sm:gap-8 sm:p-8 lg:grid-cols-[1fr_420px] lg:p-10">
             {/* Left Column: Details & Documents */}
-            <div>
+            <div className="flex min-w-0 flex-col">
               <h2 className="text-xl font-bold text-slate-900">
                 {t({ bn: "প্রজেক্ট পরিচিতি", en: "Project overview" })}
               </h2>
@@ -537,179 +603,24 @@ export default function ProjectDetailsClient() {
                 {stripLegacyEntityBlock(t(project.description))}
               </p>
 
-              {(projectMeta.ownerId && ["organization", "organisation"].includes((projectMeta.userType || "").toLowerCase())) ||
-              (projectMeta.approxSizeSqFt || 0) > 0 ||
-              (projectMeta.perSqFtRate || 0) > 0 ||
-              (projectMeta.totalApproxCost || 0) > 0 ? (
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  {projectMeta.ownerId &&
-                    ["organization", "organisation"].includes((projectMeta.userType || "").toLowerCase()) && (
-                      <Link
-                        href={`/organizations/${projectMeta.ownerId}`}
-                        className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
-                      >
-                        <Building2 className="h-4 w-4 text-emerald-600" />
-                        {projectMeta.companyName || "Organization Channel"} — Visit Channel &amp; Follow
-                      </Link>
-                    )}
-                  {(projectMeta.approxSizeSqFt || 0) > 0 && (
-                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Approx. Size / Share: {num(projectMeta.approxSizeSqFt || 0)} sq.ft
-                    </span>
-                  )}
-                  {(projectMeta.perSqFtRate || 0) > 0 && (
-                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Construction Cost / Sq.Ft: {taka(projectMeta.perSqFtRate || 0)}
-                    </span>
-                  )}
-                  {(projectMeta.totalApproxCost || 0) > 0 && (
-                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Approx. Construction Cost / Share: {taka(projectMeta.totalApproxCost || 0)}
-                    </span>
-                  )}
+              {/* Project video — only when the project actually has one */}
+              {projectVideoDoc ? (
+                <div className="mt-6 w-full">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {t({ bn: "প্রজেক্ট ভিডিও", en: "Project video" })}
+                  </h3>
+                  <video
+                    src={projectVideoDoc.url}
+                    controls
+                    preload="metadata"
+                    playsInline
+                    className="mt-2 aspect-video w-full rounded-2xl border border-slate-200 bg-slate-900 object-cover"
+                  />
                 </div>
               ) : null}
 
-              <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {[
-                  {
-                    l: { bn: "শেয়ার মূল্য", en: "Share price" },
-                    v: taka(project.pricePerShare),
-                  },
-                  {
-                    l: { bn: "প্রত্যাশিত রিটার্ন", en: "Expected return" },
-                    v: `${num(project.returnRate)}%`,
-                  },
-                  {
-                    l: { bn: "মেয়াদ", en: "Duration" },
-                    v: t(project.duration)?.split(" ")[0] || "১ বছর",
-                  },
-                  {
-                    l: { bn: "উপলব্ধ শেয়ার", en: "Available shares" },
-                    v: num(available),
-                  },
-                ].map((x) => (
-                  <div
-                    key={x.l.en}
-                    className="rounded-2xl border border-slate-100 bg-slate-50 p-4"
-                  >
-                    <p className="text-xs text-slate-400">{t(x.l)}</p>
-                    <p className="mt-2 font-bold text-slate-900">{x.v}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Investment Highlights & Investor Benefits */}
-              <div className="mt-10 border-t border-slate-100 pt-8">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                      <Sparkles className="h-5 w-5 text-emerald-600" />
-                      {t({
-                        bn: "বিনিয়োগ সুবিধা ও প্রজেক্ট হাইলাইটস",
-                        en: "Investment Highlights & Benefits",
-                      })}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1">
-                      {t({
-                        bn: "নিরাপদ বিনিয়োগ, নিয়মিত লভ্যাংশ বণ্টন ও নিশ্চিত মূলধন সুরক্ষা সুবিধা",
-                        en: "Secured ownership, regular dividend yield & capital safety highlights",
-                      })}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 transition hover:border-emerald-200 hover:bg-emerald-50/20">
-                    <div className="flex items-center gap-2.5">
-                      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
-                        <ShieldCheck className="h-4.5 w-4.5" />
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900">
-                          {t({ bn: "আইনি শেয়ার মালিকানা", en: "Legal Share Ownership" })}
-                        </h4>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          {t({
-                            bn: "চুক্তিপত্র ও সার্টিফিকেট দ্বারা প্রতিটি শেয়ারের আইনি স্বত্ব নিশ্চিত।",
-                            en: "Legally binding deed & official share allocation certificate.",
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 transition hover:border-emerald-200 hover:bg-emerald-50/20">
-                    <div className="flex items-center gap-2.5">
-                      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
-                        <TrendingUp className="h-4.5 w-4.5" />
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900">
-                          {t({ bn: "বার্ষিক ডিভিডেন্ড রিটার্ন", en: "Annual Dividend Yield" })}
-                        </h4>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          {t({
-                            bn: "প্রজেক্টের মুনাফা থেকে নিয়মিত আকর্ষণীয় ডিভিডেন্ড ব্যাংক অ্যাকাউন্টে জমা।",
-                            en: "Direct profit share distributed periodically into your bank account.",
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 transition hover:border-emerald-200 hover:bg-emerald-50/20">
-                    <div className="flex items-center gap-2.5">
-                      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
-                        <Coins className="h-4.5 w-4.5" />
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900">
-                          {t({ bn: "মূলধনী প্রবৃদ্ধি", en: "Capital Appreciation" })}
-                        </h4>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          {t({
-                            bn: "সম্পদের বাজারমূল্য বৃদ্ধির সাথে সাথে আপনার শেয়ারের ক্যাপিটাল বৃদ্ধি।",
-                            en: "Asset value increment boosts the secondary value of your share.",
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 transition hover:border-emerald-200 hover:bg-emerald-50/20">
-                    <div className="flex items-center gap-2.5">
-                      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
-                        <CheckCircle2 className="h-4.5 w-4.5" />
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900">
-                          {t({ bn: "স্বচ্ছ নিরীক্ষা ও ট্র্যাকিং", en: "Audited & Transparent" })}
-                        </h4>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          {t({
-                            bn: "নিয়মিত আর্থিক বিবরণী এবং বিনিয়োগকারী ড্যাশবোর্ডে সার্বক্ষণিক হিসাব।",
-                            en: "Periodic audit reports & real-time updates on investor dashboard.",
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center gap-2 rounded-2xl bg-emerald-50/60 border border-emerald-100 p-3 text-xs text-emerald-800">
-                  <Lock className="h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>
-                    {t({
-                      bn: "রিয়েলবিজ প্রো এনক্রিপ্টেড প্লাটফর্ম দ্বারা প্রতিটি লেনদেন ও বিনিয়োগ সুরক্ষিত।",
-                      en: "All transactions and share allocations are verified and secured via RealBiz Pro.",
-                    })}
-                  </span>
-                </div>
-              </div>
-
               {/* Project Documents (Login Required) */}
-              <div className="mt-10 border-t border-slate-100 pt-8">
+              <div className="mt-6">
                 <div className="mb-4 flex items-center justify-between gap-2">
                   <div>
                     <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -763,7 +674,7 @@ export default function ProjectDetailsClient() {
                     {project.documents.map((doc, idx) => (
                       <div
                         key={`${doc.url}-${idx}`}
-                        className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:border-emerald-200 hover:bg-emerald-50/20"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:border-emerald-200 hover:bg-emerald-50/20"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
@@ -805,10 +716,53 @@ export default function ProjectDetailsClient() {
                   </div>
                 )}
               </div>
+
+              {(projectMeta.ownerId &&
+                ["organization", "organisation"].includes(
+                  (projectMeta.userType || "").toLowerCase(),
+                )) ||
+              (projectMeta.approxSizeSqFt || 0) > 0 ||
+              (projectMeta.perSqFtRate || 0) > 0 ||
+              (projectMeta.totalApproxCost || 0) > 0 ? (
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  {projectMeta.ownerId &&
+                    ["organization", "organisation"].includes(
+                      (projectMeta.userType || "").toLowerCase(),
+                    ) && (
+                      <Link
+                        href={`/organizations/${projectMeta.ownerId}`}
+                        className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
+                      >
+                        <Building2 className="h-4 w-4 text-emerald-600" />
+                        {projectMeta.companyName || "Organization Channel"} —
+                        Visit Channel &amp; Follow
+                      </Link>
+                    )}
+                  {(projectMeta.approxSizeSqFt || 0) > 0 && (
+                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                      Approx. Size / Share:{" "}
+                      {num(projectMeta.approxSizeSqFt || 0)} sq.ft
+                    </span>
+                  )}
+                  {(projectMeta.perSqFtRate || 0) > 0 && (
+                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                      Construction Cost / Sq.Ft:{" "}
+                      {taka(projectMeta.perSqFtRate || 0)}
+                    </span>
+                  )}
+                  {(projectMeta.totalApproxCost || 0) > 0 && (
+                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                      Approx. Construction Cost / Share:{" "}
+                      {taka(projectMeta.totalApproxCost || 0)}
+                    </span>
+                  )}
+                </div>
+              ) : null}
+
             </div>
 
             {/* Right Aside: Investment Form */}
-            <aside className="h-fit rounded-[28px] border border-slate-200 bg-slate-50 p-6 shadow-sm">
+            <aside className="h-fit rounded-[28px] border border-slate-200 bg-slate-50 p-6 shadow-sm lg:sticky lg:top-28">
               <div className="flex justify-between text-xs">
                 <span className="text-slate-500">
                   {t({
@@ -1013,7 +967,9 @@ export default function ProjectDetailsClient() {
                             })
                           }
                           className={`w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 ${
-                            loggedInUser?.email ? "bg-slate-100 cursor-not-allowed" : "bg-white"
+                            loggedInUser?.email
+                              ? "bg-slate-100 cursor-not-allowed"
+                              : "bg-white"
                           }`}
                         />
                       </div>
@@ -1262,7 +1218,7 @@ export default function ProjectDetailsClient() {
                   <span className="text-slate-500">
                     {t({ bn: "প্রজেক্ট:", en: "Project:" })}
                   </span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="min-w-0 break-words text-right font-semibold text-slate-800">
                     {submittedData.projectName}
                   </span>
                 </div>
@@ -1326,8 +1282,12 @@ export default function ProjectDetailsClient() {
           <div className="max-h-[92vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
               <div className="min-w-0">
-                <h3 className="truncate text-sm font-bold text-slate-900">{previewDoc.title}</h3>
-                <p className="text-[11px] text-slate-500 uppercase">{previewDoc.fileType || "Document"}</p>
+                <h3 className="truncate text-sm font-bold text-slate-900">
+                  {previewDoc.title}
+                </h3>
+                <p className="text-[11px] text-slate-500 uppercase">
+                  {previewDoc.fileType || "Document"}
+                </p>
               </div>
               <div className="flex items-center gap-2">
                 <a
@@ -1373,3 +1333,4 @@ export default function ProjectDetailsClient() {
     </main>
   );
 }
+

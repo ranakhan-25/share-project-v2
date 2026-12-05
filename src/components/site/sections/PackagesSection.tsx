@@ -16,6 +16,8 @@ import {
   X,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { motion } from "motion/react";
+import { Reveal } from "@/components/ui/Reveal";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import {
   getPublicPackages,
@@ -204,18 +206,22 @@ export function PackagesSection({
 
       <div className={compact ? "" : "relative mx-auto w-full px-4 sm:px-6 lg:px-8"}>
         <div className={`${compact ? "mb-6 flex flex-wrap items-end justify-between gap-4" : "mb-12 text-center"}`}>
+          <Reveal variant="up" duration={2}>
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 md:whitespace-nowrap">
             {t({ bn: "আপনার পছন্দের", en: "Choose Your" })}{" "}
             <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">
               {t({ bn: "প্রিমিয়াম প্যাকেজ", en: "Perfect Plan" })}
             </span>
           </h2>
+          </Reveal>
+          <Reveal variant="fade" duration={1} delay={0.2}>
           <p className="mt-2 text-sm text-slate-500">
             {t({
               bn: "প্যাকেজ নিলে ফেভারিট, তুলনা, এবং কে কে প্রজেক্ট ভিউ ও কমপেয়ার করেছে তা অটোমেটিক দেখতে পারবেন।",
               en: "Unlock favorites, side-by-side comparisons, and instant viewer/comparer analytics automatically.",
             })}
           </p>
+          </Reveal>
 
           {activeSub && (
             <div className={`${compact ? "" : "mt-4"} inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white shadow-sm`}>
@@ -265,9 +271,14 @@ export function PackagesSection({
             const theme = isFeatured ? themes[1] : themes[idx % 3];
 
             return (
-              <div
+              <motion.div
                 key={pkg.uuid}
-                className={`group relative flex flex-col justify-between overflow-hidden rounded-lg p-7 transition duration-300 hover:-translate-y-1 ${theme.card}`}
+                initial={{ opacity: 0, x: idx % 2 === 0 ? -40 : 40, y: 40, scale: 0.97 }}
+                whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 0.25 }}
+                whileHover={{ y: -6, scale: 1.01 }}
+                transition={{ duration: 1, delay: idx * 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-lg p-7 transition duration-300 hover:-translate-y-1 ${theme.card}`}
               >
                 <div className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${theme.topBar}`} />
 
@@ -376,7 +387,7 @@ export function PackagesSection({
                       ? t({ bn: "ফ্রি ট্রায়াল শুরু করুন", en: "Start Free Trial" })
                       : t({ bn: "প্যাকেজ কিনুন", en: "Purchase Package" })}
                 </button>
-              </div>
+              </motion.div>
             );
           })}
         </div>

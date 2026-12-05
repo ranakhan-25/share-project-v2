@@ -1,12 +1,14 @@
 "use client";
 
 import { motion, type Variants } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { Building2, ClipboardList, Layers, Wrench } from "lucide-react";
 import Image from "next/image";
 import { useLang } from "@/lib/i18n";
 
 const experiences = [
   {
+    icon: Building2,
+    iconColor: "bg-orange-500",
     title: {
       bn: "আর্কিটেকচার এক্সপেরিয়েন্স",
       en: "ARCHITECTURE EXPERIENCE",
@@ -21,6 +23,8 @@ const experiences = [
     },
   },
   {
+    icon: ClipboardList,
+    iconColor: "bg-amber-400",
     title: {
       bn: "প্রজেক্ট ম্যানেজিং এক্সপেরিয়েন্স",
       en: "PROJECT MANAGING EXPERIENCE",
@@ -35,6 +39,8 @@ const experiences = [
     },
   },
   {
+    icon: Wrench,
+    iconColor: "bg-teal-600",
     title: {
       bn: "কনস্ট্রাকশন এক্সপেরিয়েন্স",
       en: "CONSTRUCTION EXPERIENCE",
@@ -49,6 +55,8 @@ const experiences = [
     },
   },
   {
+    icon: Layers,
+    iconColor: "bg-violet-600",
     title: {
       bn: "সমন্বিত সেবা",
       en: "INTEGRATED SERVICES",
@@ -113,46 +121,63 @@ const container: Variants = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.08 },
+    transition: { staggerChildren: 0.2, delayChildren: 0.1 },
   },
 };
 
 const item: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+  hidden: { opacity: 0, y: 40, scale: 0.96 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 1, ease: [0.22, 1, 0.36, 1] } },
 };
 
 export default function ArchitectureServices() {
   const { t } = useLang();
 
   return (
-    <section className="bg-white py-4 text-ink-950 md:py-10">
-      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-        {/* Experience Stats */}
+    <section className="relative isolate overflow-hidden py-14 text-ink-950 sm:py-16 md:py-20">
+      <div aria-hidden="true" className="absolute inset-0">
+        <Image
+          src="/image/images8.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          className="scale-105 object-cover grayscale blur-[2px]"
+        />
+        <div className="absolute inset-0 bg-white/80 backdrop-blur-[1px]" />
+      </div>
+      <div className="relative mx-auto w-full px-4 sm:px-6 lg:px-8">
+        <h2 className="mb-6 text-center text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          {t({ bn: "আমাদের অভিজ্ঞতা", en: "Our Experience" })}
+        </h2>
         <motion.div
           variants={container}
           initial="hidden"
           whileInView="show"
-          viewport={{ margin: "-80px" }}
-          className="mb-5 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-8"
+          viewport={{ once: false, amount: 0.3, margin: "-60px" }}
+          className="grid grid-cols-2 items-center gap-6 md:grid-cols-4 md:gap-8"
         >
-          {experiences.map((exp) => (
+          {experiences.map((exp) => {
+            const Icon = exp.icon;
+            return (
             <motion.div
               key={exp.title.en}
               variants={item}
-              className="text-left"
+              whileHover={{ y: -4, scale: 1.02 }}
+              className="text-center"
             >
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-950/50">
-                {t(exp.title)}
-              </p>
-              <h3 className="text-2xl font-light tracking-tight text-ink-950 sm:text-3xl md:text-4xl">
+              <span className={`mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-md ${exp.iconColor}`}>
+                <Icon className="h-5 w-5" />
+              </span>
+              <h3 className="text-2xl font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl">
                 {t(exp.highlight)}
               </h3>
+              <p className="mt-1 text-[11px] font-medium text-slate-600 sm:text-xs">
+                {t(exp.title)}
+              </p>
             </motion.div>
-          ))}
+            );
+          })}
         </motion.div>
-
-       
       </div>
     </section>
   );

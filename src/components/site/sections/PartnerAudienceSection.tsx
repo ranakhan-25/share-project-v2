@@ -36,12 +36,13 @@ export function PartnerAudienceSection() {
     <section className="bg-[#f5f5f4] py-8 sm:py-10">
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, x: -28 }}
+          initial={{ opacity: 0, x: -48 }}
           whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
+          viewport={{ once: false, amount: 0.3 }}
+          transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-lg lg:self-center"
         >
-          <h2 className="text-5xl font-medium leading-[0.98] tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">
+          <h2 className="text-5xl font-medium leading-[1.28] tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">
             {t({
               bn: "আমাদের অংশীদার হিসেবে যোগ দিন",
               en: "Join us as a partner",
@@ -59,10 +60,12 @@ export function PartnerAudienceSection() {
           {audiences.map((audience, index) => (
             <motion.div
               key={audience.href}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.12, ease: "easeOut" }}
-              className={`h-[400px] sm:h-[440px] lg:h-[480px] ${index === 1 ? "lg:mt-9" : ""}`}
+              initial={{ opacity: 0, y: 40, scale: 0.94 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 0.25 }}
+              whileHover={{ y: -6, scale: 1.02 }}
+              transition={{ duration: 1, delay: index * 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className={`h-[360px] sm:h-[400px] lg:h-[440px] ${index === 1 ? "lg:mt-9" : ""}`}
             >
               <Link
                 href={audience.href}
