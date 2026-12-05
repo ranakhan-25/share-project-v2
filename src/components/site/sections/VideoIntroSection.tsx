@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Play, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { Reveal, MotionButton } from "@/components/ui/Reveal";
 
 /**
  * Intro video section (landing + /intro).
@@ -48,7 +49,7 @@ export function VideoIntroSection() {
       <div className="mx-auto max-w-7xl">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
           {/* Left: video thumbnail (green background, white play button) */}
-          <div className="relative h-[320px] w-full overflow-hidden rounded-2xl bg-emerald-700 shadow-xl sm:h-[420px] lg:h-[460px]">
+          <Reveal variant="zoom" duration={2} className="relative h-[320px] w-full overflow-hidden rounded-2xl bg-emerald-700 shadow-xl sm:h-[420px] lg:h-[460px]">
             {playing && embed ? (
               embed.kind === "video" ? (
                 <video
@@ -123,10 +124,11 @@ export function VideoIntroSection() {
                 </span>
               </button>
             )}
-          </div>
+          </Reveal>
 
           {/* Right: small logo + content */}
           <div>
+            <Reveal variant="fade" duration={1}>
             {logoOk && (
               <Image
                 src="/image/logo.jpeg"
@@ -137,22 +139,29 @@ export function VideoIntroSection() {
                 onError={() => setLogoOk(false)}
               />
             )}
+            </Reveal>
+            <Reveal variant="up" duration={2} delay={0.2}>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
               {t({ bn: "শেয়ার প্রজেক্ট কী?", en: "What is Share Project?" })}
             </h2>
+            </Reveal>
+            <Reveal variant="up" duration={1} delay={0.4}>
             <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
               {t({
                 bn: "শেয়ার প্রজেক্ট একটি ডিজিটাল রিয়েল এস্টেট প্ল্যাটফর্ম, যা সম্পত্তির মালিকানা সবার জন্য সহজ করে। বড় রিয়েল এস্টেট ক্রয়কে ছোট ছোট সাশ্রয়ী শেয়ারে ভাগ করা হয়, যাতে যেকোনো ব্যক্তি যাচাই করা প্রজেক্টে মাত্র ১,০০০ টাকা থেকে শেয়ার কিনতে পারেন। আপনার সম্পত্তির হোল্ডিং পরিচালনা করুন, আর্থিক তথ্য দেখুন, আর স্বচ্ছভাবে সম্পদ গড়ুন।",
                 en: "Share Project is a digital real estate purchase platform that makes property ownership accessible. We break down large real estate purchases into affordable shares, allowing anyone to buy shares in trusted projects, starting from 1,000 BDT. Manage your property holdings, track financial insights, and build wealth transparently.",
               })}
             </p>
+            </Reveal>
+            <MotionButton delay={0.6} className="mt-6 inline-block">
             <Link
               href="/projects"
-              className="mt-6 inline-flex items-center gap-2 text-base font-bold text-emerald-700 transition hover:text-emerald-800"
+              className="inline-flex items-center gap-2 text-base font-bold text-emerald-700 transition hover:text-emerald-800"
             >
               {t({ bn: "প্রজেক্ট দেখুন", en: "View Projects" })}
               <ArrowRight className="h-5 w-5" />
             </Link>
+            </MotionButton>
           </div>
         </div>
       </div>
