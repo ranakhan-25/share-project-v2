@@ -13,6 +13,7 @@ import { BusinessCategoriesSection } from "@/components/site/sections/BusinessCa
 import { GallerySection } from "@/components/site/sections/GallerySection";
 import { InvestIntroSection } from "@/components/site/sections/InvestIntroSection";
 import { InquiryFormSection } from "@/components/site/sections/InquiryFormSection";
+import { VideoIntroSection } from "@/components/site/sections/VideoIntroSection";
 import {
   BenefitsBento,
   FeaturedProjects,
@@ -34,19 +35,20 @@ export default function HomePage() {
       <GallerySection />
       <InvestIntroSection />
       <InquiryFormSection />
+      <VideoIntroSection />
       <InvestorBenefitsSection />
       <TopOrganizationsSection />
       <ArchitectureServices />
       <PartnerAudienceSection />
       <BuyerAudienceSection />
-      
-      
+
+
       <RentalIncomeSection />
-      
+
       <PackagesSection placement="landing" />
       <ShareProjectFeatures />
-      
-      
+
+
       <BusinessFeature />
       {/* <BenefitsBento /> */}
       {/* <ReturnsCalculator /> */}
