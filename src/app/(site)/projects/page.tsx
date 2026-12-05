@@ -4,21 +4,17 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
   Building2,
-  Coins,
-  FileCheck2,
   MapPin,
   PlusCircle,
   Search,
   Share2,
-  ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
-  TrendingUp,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { PageHero } from "@/components/site/sections/PageHero";
@@ -65,7 +61,9 @@ export default function ProjectsPage() {
   const [categoryMetaList, setCategoryMetaList] = useState<
     Array<{ id: number; name: string; code: string; coverImageUrl?: string | null; defaultImageUrl?: string | null }>
   >([]);
-  const [projectsBannerImage, setProjectsBannerImage] = useState<string>("/image/images1.jpg");
+  const [bannerSlides, setBannerSlides] = useState<string[]>(["/image/images1.jpg"]);
+  const [bannerSlideIndex, setBannerSlideIndex] = useState(0);
+  const [bannerSlideDirection, setBannerSlideDirection] = useState<1 | -1>(1);
   const pageSize = 8;
   const hasFilter = Boolean(query.trim()) || category !== "all";
   const requestPage = hasFilter ? 1 : currentPage;
@@ -90,9 +88,12 @@ export default function ProjectsPage() {
     let active = true;
     const loadBanner = (force = false) => {
       void getPublicSiteSettings(force).then((res) => {
-        if (active && res?.projectsBannerImageUrl) {
-          setProjectsBannerImage(res.projectsBannerImageUrl);
-        }
+        if (!active) return;
+        const slides = Array.isArray(res?.heroSliderImages) && res.heroSliderImages.length > 0
+          ? res.heroSliderImages.slice(0, 5)
+          : [res?.projectsBannerImageUrl || res?.heroImageUrl || "/image/images1.jpg"];
+        setBannerSlides(slides);
+        setBannerSlideIndex(0);
       });
     };
     loadBanner(false);
@@ -103,6 +104,15 @@ export default function ProjectsPage() {
       window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onSettingsChanged);
     };
   }, []);
+
+  useEffect(() => {
+    if (bannerSlides.length <= 1) return;
+    const id = setInterval(() => {
+      setBannerSlideDirection(1);
+      setBannerSlideIndex((previous) => (previous + 1) % bannerSlides.length);
+    }, 4000);
+    return () => clearInterval(id);
+  }, [bannerSlides.length, bannerSlideIndex]);
 
   useEffect(() => {
     let active = true;
@@ -312,126 +322,81 @@ export default function ProjectsPage() {
 
   return (
     <div className="flex flex-col">
-      {/* ───────────────── HERO BANNER (Below Projects Section) ───────────────── */}
-      <section className="order-2 relative isolate overflow-hidden bg-gradient-to-br from-white via-slate-50/60 to-emerald-50/40 py-10 lg:py-14 border-t border-slate-200/80">
-        <div className="bg-grid absolute inset-0 -z-10 opacity-[0.1]" />
-        <div className="pointer-events-none absolute -top-24 -left-24 -z-10 h-96 w-96 rounded-full bg-emerald-400/10 blur-[120px]" />
-        <div className="pointer-events-none absolute -bottom-24 right-0 -z-10 h-96 w-96 rounded-full bg-sky-400/10 blur-[120px]" />
+      {/* ───────────────── PROJECTS HERO BANNER ───────────────── */}
+      <section className="order-1 relative isolate mt-[68px] flex min-h-[360px] flex-col justify-center overflow-hidden bg-slate-950 py-8 sm:min-h-[400px] sm:py-10">
+        <div className="absolute inset-0 -z-20 bg-slate-900">
+          <AnimatePresence mode="sync" custom={bannerSlideDirection} initial={false}>
+            <motion.img
+              key={`${bannerSlideIndex}-${bannerSlides[bannerSlideIndex]}`}
+              custom={bannerSlideDirection}
+              src={bannerSlides[bannerSlideIndex] || "/image/images1.jpg"}
+              alt=""
+              aria-hidden="true"
+              variants={{
+                enter: (direction: number) => ({ x: direction > 0 ? "100%" : "-100%", opacity: 1 }),
+                center: { x: 0, opacity: 1 },
+                exit: (direction: number) => ({ x: direction > 0 ? "-100%" : "100%", opacity: 1 }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.65, ease: "easeInOut" }}
+              onError={(event) => {
+                event.currentTarget.src = "/image/images1.jpg";
+              }}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </AnimatePresence>
+        </div>
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-slate-950/85 via-slate-950/60 to-slate-950/35 backdrop-blur-[2px]" />
 
-        <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
-            {/* Left Side: Content & CTA */}
-            <div className="lg:col-span-6">
-              {/* <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1.5 text-xs font-bold text-emerald-800 shadow-sm">
-                <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
-                {t({
-                  bn: "১০০% যাচাইকৃত বাণিজ্যিক প্রজেক্ট",
-                  en: "100% Vetted Commercial Projects",
-                })}
-              </div> */}
+        <div className="relative mx-auto w-full max-w-7xl px-5 text-center sm:px-8">
+            <div className="mx-auto w-full max-w-4xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/40 bg-emerald-300/15 px-3.5 py-1.5 text-xs font-bold text-emerald-100 backdrop-blur-sm">
+                {t({ bn: "যাচাইকৃত বিনিয়োগের সুযোগ", en: "Verified investment opportunities" })}
+              </div>
 
-              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl leading-[1.18]">
-                {t({
-                  bn: "সেরা বাণিজ্যিক প্রজেক্টে ",
-                  en: "Invest in Verified ",
-                })}
-                <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 bg-clip-text text-transparent">
-                  {t({
-                    bn: "নিরাপদে বিনিয়োগ করুন",
-                    en: "Commercial Assets",
-                  })}
+              <h1 className="mx-auto mt-5 max-w-4xl text-3xl font-extrabold leading-[1.18] tracking-tight text-white sm:text-4xl lg:text-5xl">
+                {t({ bn: "সেরা বাণিজ্যিক প্রজেক্টে", en: "Invest in verified" })}{" "}
+                <span className="text-emerald-300">
+                  {t({ bn: "নিরাপদে বিনিয়োগ করুন", en: "commercial projects" })}
                 </span>
               </h1>
 
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
+              <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
                 {t({
                   bn: "প্রতিটি প্রজেক্ট আইনি অডিট ও আর্থিক যাচাইয়ের পর লাইভ করা হয়। স্বচ্ছ হিসাব ও নিয়মিত রিটার্নের মাধ্যমে সহজেই যৌথ মালিকানায় যুক্ত হোন।",
                   en: "Every project is legally audited and financially vetted before going live. Co-own commercial assets with transparent reporting and steady returns.",
                 })}
               </p>
 
-              {/* Compact, Readable Highlights */}
-              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-xl">
-                {[
-                  {
-                    icon: ShieldCheck,
-                    text: { bn: "আইনি চুক্তি ও সুরক্ষা", en: "Legally Backed Deeds" },
-                  },
-                  {
-                    icon: TrendingUp,
-                    text: { bn: "নিয়মিত ভাড়া ও লভ্যাংশ", en: "Predictable Rental Yields" },
-                  },
-                  {
-                    icon: Coins,
-                    text: { bn: "স্বল্প পুঁজিতে শেয়ার মালিকানা", en: "Low-Entry Fractional Shares" },
-                  },
-                  {
-                    icon: FileCheck2,
-                    text: { bn: "অডিটকৃত আর্থিক রিপোর্ট", en: "Audited Financial Reports" },
-                  },
-                ].map((item, idx) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={idx}
-                      className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-white/80 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-700 shadow-xs"
-                    >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <span>{t(item.text)}</span>
-                    </div>
-                  );
-                })}
-              </div>
             </div>
 
-            {/* Right Side: Banner Image */}
-            <div className="lg:col-span-6">
-              <div className="relative h-[340px] sm:h-[420px] lg:h-[460px] w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-100 shadow-lg">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={projectsBannerImage}
-                  alt={t({ bn: "বাণিজ্যিক প্রজেক্ট ব্যানার", en: "Commercial Projects Banner" })}
-                  onError={(e) => {
-                    if (!e.currentTarget.src.endsWith("/image/images1.jpg")) {
-                      e.currentTarget.src = "/image/images1.jpg";
-                    }
+          {bannerSlides.length > 1 && (
+            <div className="mt-7 flex items-center justify-center gap-2">
+              {bannerSlides.map((_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  aria-label={`Banner slide ${index + 1}`}
+                  aria-current={index === bannerSlideIndex}
+                  onClick={() => {
+                    if (index === bannerSlideIndex) return;
+                    setBannerSlideDirection(index > bannerSlideIndex ? 1 : -1);
+                    setBannerSlideIndex(index);
                   }}
-                  className="h-full w-full object-cover"
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    index === bannerSlideIndex
+                      ? "w-7 bg-emerald-300 shadow-sm"
+                      : "w-2.5 bg-white/60 hover:bg-white"
+                  }`}
                 />
-
-                {/* Subtle bottom summary overlay */}
-                <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/80 bg-white/90 px-4 py-3 shadow-md backdrop-blur-md">
-                  <div className="grid grid-cols-3 divide-x divide-slate-200 text-center">
-                    <div>
-                      <p className="text-base font-extrabold text-slate-900">
-                        {loading ? "..." : totalProjects > 0 ? `${totalProjects}+` : "10+"}
-                      </p>
-                      <p className="text-[11px] font-medium text-slate-500">
-                        {t({ bn: "লাইভ প্রজেক্ট", en: "Live Projects" })}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-base font-extrabold text-emerald-600">১৫–২৫%</p>
-                      <p className="text-[11px] font-medium text-slate-500">
-                        {t({ bn: "বার্ষিক রিটার্ন", en: "Annual ROI" })}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-base font-extrabold text-slate-900">১০০%</p>
-                      <p className="text-[11px] font-medium text-slate-500">
-                        {t({ bn: "যাচাইকৃত", en: "Audited" })}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              ))}
             </div>
-          </div>
+          )}
         </div>
       </section>
-      <section className="order-1 bg-slate-50 pt-24 sm:pt-28 pb-12">
+      <section id="project-list" className="order-2 bg-slate-50 pt-10 pb-12 sm:pt-12">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           {/* Header Title & Showing Count above Search */}
           <div className="mb-4 flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
