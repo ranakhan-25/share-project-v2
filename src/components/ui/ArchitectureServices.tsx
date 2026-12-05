@@ -113,13 +113,13 @@ const container: Variants = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.08 },
+    transition: { staggerChildren: 0.2, delayChildren: 0.1 },
   },
 };
 
 const item: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+  hidden: { opacity: 0, y: 40, scale: 0.96 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 1, ease: [0.22, 1, 0.36, 1] } },
 };
 
 export default function ArchitectureServices() {
@@ -133,13 +133,14 @@ export default function ArchitectureServices() {
           variants={container}
           initial="hidden"
           whileInView="show"
-          viewport={{ margin: "-80px" }}
+          viewport={{ once: false, amount: 0.3, margin: "-60px" }}
           className="mb-5 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-8"
         >
           {experiences.map((exp) => (
             <motion.div
               key={exp.title.en}
               variants={item}
+              whileHover={{ y: -4 }}
               className="text-left"
             >
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-950/50">
