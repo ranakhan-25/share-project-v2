@@ -14,6 +14,7 @@ import { GallerySection } from "@/components/site/sections/GallerySection";
 import { InvestIntroSection } from "@/components/site/sections/InvestIntroSection";
 import { InquiryFormSection } from "@/components/site/sections/InquiryFormSection";
 import { VideoIntroSection } from "@/components/site/sections/VideoIntroSection";
+import { TrustedDeveloperSection } from "@/components/site/sections/TrustedDeveloperSection";
 import {
   BenefitsBento,
   FeaturedProjects,
@@ -54,6 +55,7 @@ export default function HomePage() {
       {/* <ReturnsCalculator /> */}
       <TestimonialsCta />
       <HowItWorks />
+      <TrustedDeveloperSection />
     </div>
   );
 }
