@@ -110,8 +110,12 @@ export function VideoIntroSection() {
                 />
                 <span className="absolute inset-0 bg-emerald-900/25 transition group-hover:bg-emerald-900/35" />
                 <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-2xl transition group-hover:scale-110 sm:h-20 sm:w-20">
-                    <Play className="ml-1 h-7 w-7 fill-emerald-700 text-emerald-700 sm:h-8 sm:w-8" />
+                  <span className="relative flex h-16 w-16 items-center justify-center sm:h-20 sm:w-20">
+                    <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-white/50" />
+                    <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-white/30 [animation-delay:750ms]" />
+                    <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-2xl transition group-hover:scale-110 sm:h-20 sm:w-20">
+                      <Play className="ml-1 h-7 w-7 fill-emerald-700 text-emerald-700 sm:h-8 sm:w-8" />
+                    </span>
                   </span>
                 </span>
                 <span className="absolute bottom-4 left-4 rounded-full bg-black/50 px-3 py-1 text-xs font-semibold text-white">
@@ -155,3 +159,4 @@ export function VideoIntroSection() {
     </section>
   );
 }
+
