@@ -32,7 +32,7 @@ export function BusinessFeature() {
 
   return (
     <section
-      className="w-full py-4 sm:py-6"
+      className="w-full py-4 sm:py-6 sm:pb-10"
       style={{ backgroundColor: sectionColors.businessFeature }}
     >
       <div className="mx-auto grid w-full items-start gap-14 px-4 sm:px-6 lg:px-8 lg:grid-cols-2">

@@ -22,6 +22,7 @@ import {
   X,
   Download,
   Loader2,
+  Video,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { useLang } from "@/lib/i18n";
@@ -46,6 +47,8 @@ interface UploadedFileItem {
   fileName: string;
   fileType?: string;
 }
+
+const MAX_PROJECT_VIDEO_SIZE = 200 * 1024 * 1024;
 
 type EntityPattern = "individual" | "community" | "organization";
 
@@ -102,6 +105,7 @@ export function ProjectSubmissionForm({
   const [submitted, setSubmitted] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [previewItem, setPreviewItem] = useState<UploadedFileItem | null>(null);
+  const [projectVideo, setProjectVideo] = useState<File | null>(null);
 
   const [form, setForm] = useState({
     name: "",
@@ -366,6 +370,21 @@ export function ProjectSubmissionForm({
     });
   };
 
+  const handleProjectVideoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("video/")) {
+      toast.error(t({ bn: "অনুগ্রহ করে একটি ভিডিও ফাইল নির্বাচন করুন", en: "Please select a video file." }));
+      return;
+    }
+    if (file.size > MAX_PROJECT_VIDEO_SIZE) {
+      toast.error(t({ bn: "ভিডিও ফাইলের সর্বোচ্চ সাইজ ২০০ এমবি", en: "The video must be 200 MB or smaller." }));
+      return;
+    }
+    setProjectVideo(file);
+  };
+
   const removeSingleSlotFile = (slotKey: string, index: number) => {
     setSlotFiles((prev) => {
       const current = prev[slotKey] || [];
@@ -499,7 +518,7 @@ export function ProjectSubmissionForm({
         toast.success(t({ bn: "প্রজেক্ট সফলভাবে আপডেট হয়েছে!", en: "Project updated successfully!" }));
         router.push(`/dashboard/owner/projects/${editProjectId}`);
       } else {
-        await createPublicShareProject(payload);
+        await createPublicShareProject(payload, projectVideo || undefined);
         setSubmitted(true);
         toast.success(t({ bn: "প্রজেক্ট সাবমিট হয়েছে ও পর্যালোচনার জন্য জমা হয়েছে", en: "Project submitted for Admin review" }));
       }
@@ -1329,14 +1348,14 @@ export function ProjectSubmissionForm({
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
                   {t({
-                    bn: "সব ফাইল (PDF) এবং ইমেজ (JPEG, PNG, JFIF, JPG) আপলোডের সাথে সাথেই Preview দেখতে পারবেন।",
-                    en: "Upload and preview PDF files and images (JPEG, PNG, JFIF, JPG).",
+                    bn: "PDF, ছবি এবং ঐচ্ছিক ২০০ এমবি পর্যন্ত ভিডিও আপলোড করতে পারবেন।",
+                    en: "Upload PDFs, images, and an optional video up to 200 MB.",
                   })}
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-100">
                 <FileCheck className="h-3.5 w-3.5 text-emerald-600" />
-                <span>{t({ bn: "মোট ৪টি কার্ড", en: "Total 4 Cards" })}</span>
+                <span>{t({ bn: isEditMode ? "মোট ৪টি কার্ড" : "মোট ৫টি কার্ড", en: isEditMode ? "Total 4 Cards" : "Total 5 Cards" })}</span>
               </span>
             </div>
 
@@ -1390,6 +1409,51 @@ export function ProjectSubmissionForm({
                 <Briefcase className="h-4 w-4" />,
                 "application/pdf,.pdf,image/jpeg,image/png,image/jpg,.jfif",
                 true
+              )}
+
+              {!isEditMode && (
+                <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-5 transition hover:border-slate-300 hover:bg-slate-50/50">
+                  <div className="mb-3 flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="grid h-8 w-8 place-items-center rounded-xl bg-slate-100 text-slate-600">
+                        <Video className="h-4 w-4" />
+                      </span>
+                      <h3 className="text-sm font-bold text-slate-900">
+                        {t({ bn: "প্রজেক্ট ভিডিও", en: "Project Video" })}
+                      </h3>
+                    </div>
+                    <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                      {t({ bn: "ঐচ্ছিক", en: "Optional" })}
+                    </span>
+                  </div>
+                  <p className="mb-4 text-[11px] leading-relaxed text-slate-500">
+                    {t({
+                      bn: "ভিডিও ফাইল আপলোড করুন (সর্বোচ্চ ২০০ এমবি)।",
+                      en: "Upload a video file (maximum 200 MB).",
+                    })}
+                  </p>
+                  <input
+                    type="file"
+                    accept="video/*"
+                    onChange={handleProjectVideoChange}
+                    className="block w-full text-xs text-slate-500 file:mr-2.5 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
+                  />
+                  {projectVideo && (
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-200/60 pt-2.5">
+                      <span className="flex min-w-0 items-center gap-1 truncate text-[11px] font-semibold text-emerald-700">
+                        <Check className="h-3 w-3 shrink-0" />
+                        <span className="truncate">{projectVideo.name}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setProjectVideo(null)}
+                        className="shrink-0 text-[11px] font-semibold text-rose-500 hover:underline"
+                      >
+                        {t({ bn: "মুছুন", en: "Remove" })}
+                      </button>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           </div>

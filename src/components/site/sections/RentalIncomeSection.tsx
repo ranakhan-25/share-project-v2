@@ -23,7 +23,7 @@ const properties: {
     alt: { bn: "আবাসিক বাড়ি", en: "Residential home" },
     amount: { bn: "৳১৪,০০০/মাস", en: "৳14,000/month" },
     growth: { bn: "+৬% ↑", en: "+6% ↑" },
-    position: "left-[52%] top-[34%]",
+    position: "left-[45%] sm:left-[52%] top-[34%]",
   },
   {
     image: "/image/images6.jpg",
@@ -55,7 +55,7 @@ export function RentalIncomeSection() {
               viewport={{ once: false, amount: 0.25 }}
               whileHover={{ scale: 1.05 }}
               transition={{ duration: 1, delay: 0.2 * index, ease: [0.22, 1, 0.36, 1] }}
-              className={`absolute ${property.position} h-36 w-36 sm:h-40 sm:w-40`}
+              className={`absolute ${property.position} h-44 w-44 sm:h-52 sm:w-52 lg:h-56 lg:w-56`}
             >
               <div
                 className="absolute inset-0 overflow-hidden bg-slate-700"
@@ -68,7 +68,7 @@ export function RentalIncomeSection() {
                   src={property.image}
                   alt={t(property.alt)}
                   fill
-                  sizes="(max-width: 640px) 144px, 160px"
+                  sizes="(max-width: 640px) 176px, (max-width: 1024px) 208px, 224px"
                   className="object-cover"
                 />
               </div>

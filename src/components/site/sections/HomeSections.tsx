@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion } from "motion/react";
 import {
@@ -100,7 +101,7 @@ export function HowItWorks() {
             <ol className="mt-8 space-y-6">
               {steps.map((s, i) => (
                 <motion.li
-                  key={s.en}
+                  key={s.title.en}
                   initial={{ opacity: 0, x: -32 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: false, amount: 0.3 }}
@@ -202,8 +203,20 @@ type FeaturedProject = {
   availableShares?: number;
 };
 
+const PROJECT_CARD_SURFACE_CLASSES = [
+  "bg-[#f8fcff] group-hover:bg-[#f1f9ff]",
+  "bg-[#f7fdf9] group-hover:bg-[#effaf4]",
+  "bg-[#fffdf8] group-hover:bg-[#fff9ed]",
+  "bg-[#fcfaff] group-hover:bg-[#f6f2ff]",
+  "bg-[#fffafb] group-hover:bg-[#fff3f6]",
+  "bg-[#f7fdff] group-hover:bg-[#effaff]",
+  "bg-[#fcfff8] group-hover:bg-[#f5fbea]",
+  "bg-[#f9faff] group-hover:bg-[#f1f3ff]",
+];
+
 export function FeaturedProjects() {
   const { t, taka, num } = useLang();
+  const router = useRouter();
 
   const [projects, setProjects] = useState<FeaturedProject[]>([]);
   const [loading, setLoading] = useState(true);
@@ -339,7 +352,7 @@ export function FeaturedProjects() {
   }, []);
 
   return (
-    <section className="bg-slate-50 py-3 sm:py-4">
+    <section className="bg-slate-50 py-3 sm:py-10">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
 
         {/* Section Heading */}
@@ -374,62 +387,82 @@ export function FeaturedProjects() {
           {!loading &&
             projects.map((p, i) => (
               <Reveal key={p.id} variant={i % 2 === 0 ? "left" : "right"} duration={1} delay={i * 0.2}>
-                <ImageTintedCard
-                  imageUrl={p.thumbnail || getProjectDefaultImage(p.category, i)}
-                  seed={p.id || i}
-                  className="group overflow-hidden rounded-lg border shadow-sm transition duration-500 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-slate-900/10"
+                <div
+                  role="link"
+                  tabIndex={0}
+                  aria-label={t({
+                    bn: `${p.name} বিস্তারিত দেখুন`,
+                    en: `View details for ${p.name}`,
+                  })}
+                  onClick={() => router.push(`/projects/${p.id}`)}
+                  onKeyDown={(event) => {
+                    if (
+                      event.target === event.currentTarget &&
+                      (event.key === "Enter" || event.key === " ")
+                    ) {
+                      event.preventDefault();
+                      router.push(`/projects/${p.id}`);
+                    }
+                  }}
+                  className="group h-full cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
                 >
+                  <ImageTintedCard
+                    imageUrl={p.thumbnail || getProjectDefaultImage(p.category, i)}
+                    seed={p.id || i}
+                    className="h-full overflow-hidden rounded-lg border shadow-sm transition duration-300 group-hover:shadow-md group-hover:shadow-slate-900/10"
+                  >
+                    {/* Project Thumbnail */}
+                    <div className="relative h-32 overflow-hidden bg-slate-200">
+                      <ProjectCardImageSlider
+                        images={p.images}
+                        alt={p.name}
+                        fallback={getProjectDefaultImage(p.category, i)}
+                      />
 
-                  {/* Project Thumbnail */}
-                  <div className="relative h-32 overflow-hidden bg-slate-200">
-                    <ProjectCardImageSlider
-                      images={p.images}
-                      alt={p.name}
-                      fallback={getProjectDefaultImage(p.category, i)}
-                    />
+                      {/* Category */}
+                      {p.category && (
+                        <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800 backdrop-blur shadow-xs">
+                          {p.category}
+                        </span>
+                      )}
 
-                    {/* Category */}
-                    {p.category && (
-                      <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800 backdrop-blur shadow-xs">
-                        {p.category}
-                      </span>
-                    )}
+                      {/* Share Button on Image */}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSharingProject({
+                            id: p.id,
+                            name: p.name,
+                            location: p.location,
+                          });
+                        }}
+                        title={t({ bn: "প্রজেক্ট শেয়ার করুন", en: "Share project" })}
+                        className="absolute right-2.5 top-2.5 z-10 grid h-7.5 w-7.5 place-items-center rounded-full bg-white/90 backdrop-blur-md text-slate-700 hover:bg-white hover:text-emerald-600 shadow-sm transition cursor-pointer"
+                      >
+                        <Share2 className="h-3.5 w-3.5" />
+                      </button>
 
-                    {/* Share Button on Image */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setSharingProject({
-                          id: p.id,
-                          name: p.name,
-                          location: p.location,
-                        });
-                      }}
-                      title={t({ bn: "প্রজেক্ট শেয়ার করুন", en: "Share project" })}
-                      className="absolute right-2.5 top-2.5 z-10 grid h-7.5 w-7.5 place-items-center rounded-full bg-white/90 backdrop-blur-md text-slate-700 hover:bg-white hover:text-emerald-600 shadow-sm transition cursor-pointer"
+                      {/* Annual Return */}
+                      {p.expectedAnnualReturn > 0 && (
+                        <span className="absolute right-2.5 bottom-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-500/95 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
+                          <Sparkles className="h-3 w-3" />
+                          {num(p.expectedAnnualReturn)}%{" "}
+                          {t({
+                            bn: "রিটার্ন",
+                            en: "return",
+                          })}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Project Information */}
+                    <div
+                      className={`p-3.5 transition-colors duration-200 ${PROJECT_CARD_SURFACE_CLASSES[i % PROJECT_CARD_SURFACE_CLASSES.length]}`}
                     >
-                      <Share2 className="h-3.5 w-3.5" />
-                    </button>
-
-                    {/* Annual Return */}
-                    {p.expectedAnnualReturn > 0 && (
-                      <span className="absolute right-2.5 bottom-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-emerald-500/95 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-bold text-white shadow-xs">
-                        <Sparkles className="h-3 w-3" />
-                        {num(p.expectedAnnualReturn)}%{" "}
-                        {t({
-                          bn: "রিটার্ন",
-                          en: "return",
-                        })}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Project Information */}
-                  <div className="p-3.5">
-                    <h3 className="text-base font-bold text-slate-900 line-clamp-1">
-                      {p.name}
-                    </h3>
+                      <h3 className="text-base font-bold text-slate-900 line-clamp-1">
+                        {p.name}
+                      </h3>
 
                     {p.location && (
                       <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500 line-clamp-1">
@@ -471,20 +504,9 @@ export function FeaturedProjects() {
                       )}
                     </div>
 
-                    {/* View Details Button */}
-                    <div className="mt-2.5">
-                      <Link
-                        href={`/projects/${p.id}`}
-                        className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 py-2 text-xs font-semibold text-slate-800 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white"
-                      >
-                        {t({
-                          bn: "বিস্তারিত দেখুন",
-                          en: "View details",
-                        })}
-                      </Link>
                     </div>
-                  </div>
-                </ImageTintedCard>
+                  </ImageTintedCard>
+                </div>
               </Reveal>
             ))}
 

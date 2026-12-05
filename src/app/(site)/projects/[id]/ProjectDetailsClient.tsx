@@ -212,7 +212,9 @@ export default function ProjectDetailsClient() {
         setLoggedInUser(storedUser);
         const userEmail = String(storedUser.email || "").trim();
         const userName = String(storedUser.name || "").trim();
-        const userPhone = String(storedUser.phone || storedUser.mobileNo || "").trim();
+        const userPhone = String(
+          storedUser.phone || storedUser.mobileNo || "",
+        ).trim();
         if (userEmail || userName || userPhone) {
           setIndividualForm((prev) => ({
             name: prev.name || userName,
@@ -294,11 +296,15 @@ export default function ProjectDetailsClient() {
     const enteredName =
       investorType === "INDIVIDUAL"
         ? individualForm.name.trim()
-        : (orgForm.representativeName.trim() || orgForm.organizationName.trim());
+        : orgForm.representativeName.trim() || orgForm.organizationName.trim();
     const enteredEmail =
-      investorType === "INDIVIDUAL" ? individualForm.email.trim() : orgForm.email.trim();
+      investorType === "INDIVIDUAL"
+        ? individualForm.email.trim()
+        : orgForm.email.trim();
     const enteredPhone =
-      investorType === "INDIVIDUAL" ? individualForm.phone.trim() : orgForm.officePhone.trim();
+      investorType === "INDIVIDUAL"
+        ? individualForm.phone.trim()
+        : orgForm.officePhone.trim();
 
     const currentUser = getStoredUser();
     if (!currentUser) {
@@ -314,7 +320,10 @@ export default function ProjectDetailsClient() {
 
       if (!accountExists) {
         await showAlert.warning(
-          t({ bn: "বায়ার রেজিস্ট্রেশন প্রয়োজন", en: "Buyer Registration Required" }),
+          t({
+            bn: "বায়ার রেজিস্ট্রেশন প্রয়োজন",
+            en: "Buyer Registration Required",
+          }),
           t({
             bn: "এই প্রজেক্টে ইনভেস্ট করতে চাইলে আপনার বায়ার হিসেবে রেজিস্ট্রেশন করতে হবে কারণ উক্ত তথ্য দিয়ে ইতিপূর্বে আপনি রেজিস্ট্রেশন করেননি।",
             en: "To invest in this project, please register as a Buyer since no Buyer account was found with these details.",
@@ -708,34 +717,43 @@ export default function ProjectDetailsClient() {
                 )}
               </div>
 
-              {(projectMeta.ownerId && ["organization", "organisation"].includes((projectMeta.userType || "").toLowerCase())) ||
+              {(projectMeta.ownerId &&
+                ["organization", "organisation"].includes(
+                  (projectMeta.userType || "").toLowerCase(),
+                )) ||
               (projectMeta.approxSizeSqFt || 0) > 0 ||
               (projectMeta.perSqFtRate || 0) > 0 ||
               (projectMeta.totalApproxCost || 0) > 0 ? (
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   {projectMeta.ownerId &&
-                    ["organization", "organisation"].includes((projectMeta.userType || "").toLowerCase()) && (
+                    ["organization", "organisation"].includes(
+                      (projectMeta.userType || "").toLowerCase(),
+                    ) && (
                       <Link
                         href={`/organizations/${projectMeta.ownerId}`}
                         className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
                       >
                         <Building2 className="h-4 w-4 text-emerald-600" />
-                        {projectMeta.companyName || "Organization Channel"} — Visit Channel &amp; Follow
+                        {projectMeta.companyName || "Organization Channel"} —
+                        Visit Channel &amp; Follow
                       </Link>
                     )}
                   {(projectMeta.approxSizeSqFt || 0) > 0 && (
                     <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Approx. Size / Share: {num(projectMeta.approxSizeSqFt || 0)} sq.ft
+                      Approx. Size / Share:{" "}
+                      {num(projectMeta.approxSizeSqFt || 0)} sq.ft
                     </span>
                   )}
                   {(projectMeta.perSqFtRate || 0) > 0 && (
                     <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Construction Cost / Sq.Ft: {taka(projectMeta.perSqFtRate || 0)}
+                      Construction Cost / Sq.Ft:{" "}
+                      {taka(projectMeta.perSqFtRate || 0)}
                     </span>
                   )}
                   {(projectMeta.totalApproxCost || 0) > 0 && (
                     <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Approx. Construction Cost / Share: {taka(projectMeta.totalApproxCost || 0)}
+                      Approx. Construction Cost / Share:{" "}
+                      {taka(projectMeta.totalApproxCost || 0)}
                     </span>
                   )}
                 </div>
@@ -949,7 +967,9 @@ export default function ProjectDetailsClient() {
                             })
                           }
                           className={`w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 ${
-                            loggedInUser?.email ? "bg-slate-100 cursor-not-allowed" : "bg-white"
+                            loggedInUser?.email
+                              ? "bg-slate-100 cursor-not-allowed"
+                              : "bg-white"
                           }`}
                         />
                       </div>
@@ -1262,8 +1282,12 @@ export default function ProjectDetailsClient() {
           <div className="max-h-[92vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
               <div className="min-w-0">
-                <h3 className="truncate text-sm font-bold text-slate-900">{previewDoc.title}</h3>
-                <p className="text-[11px] text-slate-500 uppercase">{previewDoc.fileType || "Document"}</p>
+                <h3 className="truncate text-sm font-bold text-slate-900">
+                  {previewDoc.title}
+                </h3>
+                <p className="text-[11px] text-slate-500 uppercase">
+                  {previewDoc.fileType || "Document"}
+                </p>
               </div>
               <div className="flex items-center gap-2">
                 <a

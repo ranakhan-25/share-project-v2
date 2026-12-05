@@ -56,7 +56,7 @@ export function ShareProjectFeatures() {
 
   return (
     <section
-      className="relative w-full overflow-hidden py-2 text-ink-950 sm:py-3"
+      className="relative w-full overflow-hidden py-2 text-ink-950 sm:pb-3 sm:pt-10"
       style={{ backgroundColor: sectionColors.features }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">

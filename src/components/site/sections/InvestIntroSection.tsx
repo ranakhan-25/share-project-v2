@@ -42,7 +42,7 @@ export function InvestIntroSection() {
   }, []);
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <section className="mx-auto w-full max-w-7xl ">
       <div className="rounded-none border-y border-slate-900/10 bg-[#F4F8FB] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
             {/* Left: image with teal badge */}

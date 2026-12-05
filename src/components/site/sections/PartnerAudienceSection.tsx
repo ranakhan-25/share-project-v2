@@ -42,7 +42,7 @@ export function PartnerAudienceSection() {
           transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-lg lg:self-center"
         >
-          <h2 className="text-5xl font-medium leading-[0.98] tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">
+          <h2 className="text-5xl font-medium leading-[1.28] tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">
             {t({
               bn: "আমাদের অংশীদার হিসেবে যোগ দিন",
               en: "Join us as a partner",
@@ -65,7 +65,7 @@ export function PartnerAudienceSection() {
               viewport={{ once: false, amount: 0.25 }}
               whileHover={{ y: -6, scale: 1.02 }}
               transition={{ duration: 1, delay: index * 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className={`h-[400px] sm:h-[440px] lg:h-[480px] ${index === 1 ? "lg:mt-9" : ""}`}
+              className={`h-[360px] sm:h-[400px] lg:h-[440px] ${index === 1 ? "lg:mt-9" : ""}`}
             >
               <Link
                 href={audience.href}

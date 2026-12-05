@@ -103,7 +103,7 @@ export function InquiryFormSection() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <section className="mx-auto w-full max-w-7xl">
       <motion.div
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}

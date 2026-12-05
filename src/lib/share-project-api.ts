@@ -153,9 +153,29 @@ export async function getPublicCategories() {
   }
 }
 
-export async function createOwnerProject(dto: Record<string, unknown>) {
+function createProjectFormData(dto: Record<string, unknown>, projectVideo: File) {
+  const formData = new FormData();
+  Object.entries(dto).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+    formData.append(
+      key,
+      typeof value === "object" ? JSON.stringify(value) : String(value),
+    );
+  });
+  formData.append("projectVideo", projectVideo);
+  return formData;
+}
+
+export async function createPublicShareProject(dto: Record<string, unknown>, projectVideo?: File) {
+  const body = projectVideo ? createProjectFormData(dto, projectVideo) : dto;
+  const response = await api.post(`${ROOT}/public/projects`, body);
+  return unwrap<ShareApiProject>(response.data);
+}
+
+export async function createOwnerProject(dto: Record<string, unknown>, projectVideo?: File) {
   clearClientProjectCache();
-  const response = await api.post(`${ROOT}/owner/projects`, dto);
+  const body = projectVideo ? createProjectFormData(dto, projectVideo) : dto;
+  const response = await api.post(`${ROOT}/owner/projects`, body);
   return unwrap<ShareApiProject>(response.data);
 }
 
@@ -310,11 +330,6 @@ export async function getShareProjectNotifications() {
 export async function prepareShareProjectInvestment(projectUuid: string, quantity: number) {
   const response = await api.post(`${ROOT}/user/investments/prepare`, { projectUuid, quantity });
   return unwrap<Record<string, unknown>>(response.data);
-}
-
-export async function createPublicShareProject(dto: Record<string, unknown>) {
-  const response = await api.post(`${ROOT}/public/projects`, dto);
-  return unwrap<ShareApiProject>(response.data);
 }
 
 export async function requestPublicInvestment(dto: {
