@@ -11,15 +11,18 @@ import {
   getPublicSiteSettings,
 } from "@/lib/share-project-api";
 
-const TILE_CLASSES = [
-  "col-span-2 row-span-2",
-  "col-span-1 row-span-1",
-  "col-span-1 row-span-1",
-  "col-span-1 row-span-2",
-  "col-span-1 row-span-1",
-  "col-span-1 row-span-1",
-  "col-span-1 row-span-1",
-  "col-span-1 row-span-1",
+// Unique "arch window" cards: each image sits in a different arched /
+// rounded window, staggered down the page like a row of property windows.
+// No black background — the section is warm ivory with soft emerald light.
+const CARD_CLASSES = [
+  "col-span-2 row-span-2 rounded-t-[11rem] rounded-b-[2rem] md:-rotate-1",
+  "col-span-1 row-span-1 rounded-[2rem] md:rotate-1 md:mt-10",
+  "col-span-1 row-span-1 rounded-t-[6rem] rounded-b-[2rem] md:-rotate-1",
+  "col-span-1 row-span-2 rounded-t-[9rem] rounded-b-[2rem] md:rotate-1 md:mt-14",
+  "col-span-1 row-span-1 rounded-[2.5rem] md:-rotate-1",
+  "col-span-1 row-span-1 rounded-t-full rounded-b-[2rem] md:mt-8",
+  "col-span-1 row-span-1 rounded-[2rem] md:rotate-[1.5deg] md:mt-6",
+  "col-span-1 row-span-1 rounded-t-[7rem] rounded-b-[2rem] md:-rotate-1",
 ];
 
 export function GallerySection() {
@@ -59,24 +62,30 @@ export function GallerySection() {
   }, [selected, images.length]);
 
   return (
-    <section className="w-full py-10 sm:py-14">
-      <div className="overflow-hidden rounded-3xl bg-slate-950 px-4 py-10 text-white shadow-xl ring-1 ring-slate-900/10 sm:px-8 lg:px-12">
+    <section className="relative w-full overflow-hidden bg-[#FBF8F1] py-12 sm:py-16">
+      {/* Soft light washes — no black anywhere in the section */}
+      <span aria-hidden className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl" />
+      <span aria-hidden className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-amber-200/50 blur-3xl" />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mb-8 text-center"
+          className="mb-10 flex flex-col gap-5 md:mb-12 md:flex-row md:items-end md:justify-between"
         >
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-400 ring-1 ring-emerald-400/30">
-            {t({ bn: "আমাদের গ্যালারি", en: "Our Gallery" })}
-          </span>
-          <h2 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">
-            {t({ bn: "প্রিমিয়াম প্রপার্টির ", en: "Premium Properties, " })}
-            <span className="text-emerald-400">
-              {t({ bn: "ঝলক দেখুন", en: "Up Close" })}
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-emerald-600/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-700 ring-1 ring-emerald-600/25">
+              {t({ bn: "আমাদের গ্যালারি", en: "Our Gallery" })}
             </span>
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+              {t({ bn: "প্রিমিয়াম প্রপার্টির ", en: "Premium Properties, " })}
+              <span className="text-emerald-600">
+                {t({ bn: "ঝলক দেখুন", en: "Up Close" })}
+              </span>
+            </h2>
+          </div>
+          <p className="max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
             {t({
               bn: "আবাসিক অ্যাপার্টমেন্ট, রিসোর্ট ও বাণিজ্যিক প্রজেক্ট — আমাদের সেরা প্রপার্টিগুলোর ছবি এক নজরে দেখুন। ছবিতে ক্লিক করলে বড় করে দেখা যাবে।",
               en: "Apartments, resorts and commercial projects — take a look at our finest properties at a glance. Click any image to view it larger.",
@@ -84,16 +93,16 @@ export function GallerySection() {
           </p>
         </motion.div>
 
-        <div className="grid auto-rows-[140px] grid-cols-2 gap-3 sm:auto-rows-[180px] sm:gap-4 md:grid-cols-4">
+        <div className="grid auto-rows-[150px] grid-cols-2 gap-4 sm:auto-rows-[190px] sm:gap-5 md:grid-cols-4">
           {images.map((src, idx) => (
             <motion.button
               key={`${idx}-${src.slice(0, 32)}`}
               type="button"
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: (idx % 4) * 0.06 }}
+              transition={{ duration: 0.45, delay: (idx % 4) * 0.07 }}
               onClick={() => setSelected(idx)}
-              className={`group relative overflow-hidden rounded-2xl bg-slate-800 ring-1 ring-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${TILE_CLASSES[idx % TILE_CLASSES.length]}`}
+              className={`group relative overflow-hidden bg-white shadow-[0_18px_40px_-18px_rgba(15,23,42,0.35)] ring-4 ring-white transition-all duration-300 hover:-translate-y-1.5 hover:rotate-0 hover:shadow-[0_28px_50px_-18px_rgba(15,23,42,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${CARD_CLASSES[idx % CARD_CLASSES.length]}`}
               aria-label={t({ bn: `গ্যালারি ছবি ${idx + 1}`, en: `Gallery image ${idx + 1}` })}
             >
               <Image
@@ -106,8 +115,11 @@ export function GallerySection() {
                   e.currentTarget.src = "/image/images1.jpg";
                 }}
               />
-              <span className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/0 to-slate-950/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-              <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-slate-950/70 px-2.5 py-1 text-[11px] font-bold text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100">
+              <span className="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              <span className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-emerald-700 shadow-sm">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-slate-900 opacity-0 shadow-sm transition-opacity duration-300 group-hover:opacity-100">
                 <Expand className="h-3 w-3" />
                 {t({ bn: `গ্যালারি ${idx + 1}`, en: `Gallery ${idx + 1}` })}
               </span>
