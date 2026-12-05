@@ -11,18 +11,19 @@ import {
   getPublicSiteSettings,
 } from "@/lib/share-project-api";
 
-// Unique "arch window" cards: each image sits in a different arched /
-// rounded window, staggered down the page like a row of property windows.
+// Unique sharp cards: the image itself is NEVER rounded — straight
+// square corners only. Uniqueness comes from the staggered heights,
+// slight rotations, thick white frame and solid offset shadow.
 // No black background — the section is warm ivory with soft emerald light.
 const CARD_CLASSES = [
-  "col-span-2 row-span-2 rounded-t-[11rem] rounded-b-[2rem] md:-rotate-1",
-  "col-span-1 row-span-1 rounded-[2rem] md:rotate-1 md:mt-10",
-  "col-span-1 row-span-1 rounded-t-[6rem] rounded-b-[2rem] md:-rotate-1",
-  "col-span-1 row-span-2 rounded-t-[9rem] rounded-b-[2rem] md:rotate-1 md:mt-14",
-  "col-span-1 row-span-1 rounded-[2.5rem] md:-rotate-1",
-  "col-span-1 row-span-1 rounded-t-full rounded-b-[2rem] md:mt-8",
-  "col-span-1 row-span-1 rounded-[2rem] md:rotate-[1.5deg] md:mt-6",
-  "col-span-1 row-span-1 rounded-t-[7rem] rounded-b-[2rem] md:-rotate-1",
+  "col-span-2 row-span-2 md:-rotate-1",
+  "col-span-1 row-span-1 md:rotate-1 md:mt-10",
+  "col-span-1 row-span-1 md:-rotate-1",
+  "col-span-1 row-span-2 md:rotate-1 md:mt-14",
+  "col-span-1 row-span-1 md:-rotate-1",
+  "col-span-1 row-span-1 md:mt-8",
+  "col-span-1 row-span-1 md:rotate-[1.5deg] md:mt-6",
+  "col-span-1 row-span-1 md:-rotate-1",
 ];
 
 export function GallerySection() {
@@ -102,7 +103,7 @@ export function GallerySection() {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: (idx % 4) * 0.07 }}
               onClick={() => setSelected(idx)}
-              className={`group relative overflow-hidden bg-white shadow-[0_18px_40px_-18px_rgba(15,23,42,0.35)] ring-4 ring-white transition-all duration-300 hover:-translate-y-1.5 hover:rotate-0 hover:shadow-[0_28px_50px_-18px_rgba(15,23,42,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${CARD_CLASSES[idx % CARD_CLASSES.length]}`}
+              className={`group relative overflow-hidden rounded-none bg-white shadow-[10px_10px_0_rgba(16,185,129,0.18)] ring-4 ring-white transition-all duration-300 hover:-translate-y-1.5 hover:rotate-0 hover:shadow-[14px_14px_0_rgba(16,185,129,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${CARD_CLASSES[idx % CARD_CLASSES.length]}`}
               aria-label={t({ bn: `গ্যালারি ছবি ${idx + 1}`, en: `Gallery image ${idx + 1}` })}
             >
               <Image
@@ -116,10 +117,10 @@ export function GallerySection() {
                 }}
               />
               <span className="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-              <span className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-emerald-700 shadow-sm">
+              <span className="absolute left-3 top-3 bg-emerald-600 px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-white shadow-sm">
                 {String(idx + 1).padStart(2, "0")}
               </span>
-              <span className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-slate-900 opacity-0 shadow-sm transition-opacity duration-300 group-hover:opacity-100">
+              <span className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-white/95 px-2.5 py-1 text-[11px] font-bold text-slate-900 opacity-0 shadow-sm transition-opacity duration-300 group-hover:opacity-100">
                 <Expand className="h-3 w-3" />
                 {t({ bn: `গ্যালারি ${idx + 1}`, en: `Gallery ${idx + 1}` })}
               </span>
@@ -155,7 +156,7 @@ export function GallerySection() {
             <ChevronLeft className="h-5 w-5" />
           </button>
           <div
-            className="relative h-[70vh] w-full max-w-4xl overflow-hidden rounded-2xl bg-slate-900 ring-1 ring-white/20"
+            className="relative h-[70vh] w-full max-w-4xl overflow-hidden bg-slate-900 ring-1 ring-white/20"
             onClick={(e) => e.stopPropagation()}
           >
             <Image
