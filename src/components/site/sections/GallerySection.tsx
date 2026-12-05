@@ -70,9 +70,10 @@ export function GallerySection() {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          viewport={{ once: false, amount: 0.3 }}
+          transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
           className="mb-10 flex flex-col gap-5 md:mb-12 md:flex-row md:items-end md:justify-between"
         >
           <div>
@@ -99,9 +100,11 @@ export function GallerySection() {
             <motion.button
               key={`${idx}-${src.slice(0, 32)}`}
               type="button"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: (idx % 4) * 0.07 }}
+              initial={{ opacity: 0, y: 40, scale: 0.94 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 0.25 }}
+              whileHover={{ scale: 1.03, y: -6 }}
+              transition={{ duration: 1, delay: (idx % 4) * 0.2, ease: [0.22, 1, 0.36, 1] }}
               onClick={() => setSelected(idx)}
               className={`group relative overflow-hidden rounded-none bg-white shadow-[10px_10px_0_rgba(16,185,129,0.18)] ring-4 ring-white transition-all duration-300 hover:-translate-y-1.5 hover:rotate-0 hover:shadow-[14px_14px_0_rgba(16,185,129,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${CARD_CLASSES[idx % CARD_CLASSES.length]}`}
               aria-label={t({ bn: `গ্যালারি ছবি ${idx + 1}`, en: `Gallery image ${idx + 1}` })}

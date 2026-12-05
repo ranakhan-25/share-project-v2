@@ -8,6 +8,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import { getPublicCategories } from "@/lib/share-project-api";
 import { useLandingSectionColors } from "@/lib/use-landing-colors";
+import { Reveal, MotionButton } from "@/components/ui/Reveal";
 
 export function BusinessCategoriesSection() {
   const { t, num } = useLang();
@@ -45,7 +46,7 @@ export function BusinessCategoriesSection() {
       style={{ backgroundColor: sectionColors.businessCategories }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
+        <Reveal variant="up" duration={2} className="text-center">
           <SectionHeading
             align="center"
             eyebrow={{
@@ -57,7 +58,7 @@ export function BusinessCategoriesSection() {
               en: "Browse by business category",
             }}
           />
-        </div>
+        </Reveal>
 
         <div className="mt-3.5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {categories.map((cat) => {
@@ -66,10 +67,10 @@ export function BusinessCategoriesSection() {
             ).length;
             const cardImg = cat.defaultImageUrl || cat.coverImageUrl || getProjectDefaultImage(cat.name);
             return (
+              <Reveal key={cat.id || cat.name} variant="zoom" duration={1} delay={(categories.indexOf(cat) % 5) * 0.2} className="h-full">
               <Link
-                key={cat.id || cat.name}
                 href={`/projects/category/${encodeURIComponent(cat.name)}`}
-                className="group overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
+                className="group block h-full w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg"
               >
                 <div className="relative h-28 w-full overflow-hidden bg-slate-100">
                   <img
@@ -91,11 +92,12 @@ export function BusinessCategoriesSection() {
                   <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
                 </div>
               </Link>
+              </Reveal>
             );
           })}
         </div>
 
-        <div className="mt-4 flex justify-center">
+        <MotionButton delay={0.2} className="mt-4 flex justify-center">
           <Link
             href="/organizations"
             className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
@@ -104,7 +106,7 @@ export function BusinessCategoriesSection() {
             {t({ bn: "অর্গানাইজেশন অনুযায়ী প্রজেক্ট", en: "Organization Wise Project" })}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
-        </div>
+        </MotionButton>
       </div>
     </section>
   );

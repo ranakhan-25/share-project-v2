@@ -24,38 +24,39 @@ import {
 } from "@/components/site/sections/HomeSections";
 
 import ArchitectureServices from "@/components/ui/ArchitectureServices";
+import { Reveal } from "@/components/ui/Reveal";
 
 export default function HomePage() {
   return (
     <div className="max-w-7xl mx-auto">
-      <Hero />
-      <StatsStrip />
+      <Reveal variant="zoom" duration={2} className="w-full"><Hero /></Reveal>
+      <Reveal variant="up" duration={1} className="w-full"><StatsStrip /></Reveal>
       {/* <PartnerNetworkSection /> */}
-      <BusinessCategoriesSection />
-      <FeaturedProjects />
-      <GallerySection />
-      <InvestIntroSection />
-      <InquiryFormSection />
-      <VideoIntroSection />
-      <InvestorBenefitsSection />
-      <TopOrganizationsSection />
-      <ArchitectureServices />
-      <PartnerAudienceSection />
-      <BuyerAudienceSection />
+      <Reveal variant="left" duration={2} className="w-full"><BusinessCategoriesSection /></Reveal>
+      <Reveal variant="up" duration={2} className="w-full"><FeaturedProjects /></Reveal>
+      <Reveal variant="right" duration={2} className="w-full"><GallerySection /></Reveal>
+      <Reveal variant="left" duration={2} className="w-full"><InvestIntroSection /></Reveal>
+      <Reveal variant="right" duration={2} className="w-full"><InquiryFormSection /></Reveal>
+      <Reveal variant="zoom" duration={2} className="w-full"><VideoIntroSection /></Reveal>
+      <Reveal variant="up" duration={2} className="w-full"><InvestorBenefitsSection /></Reveal>
+      <Reveal variant="left" duration={2} className="w-full"><TopOrganizationsSection /></Reveal>
+      <Reveal variant="fade" duration={2} className="w-full"><ArchitectureServices /></Reveal>
+      <Reveal variant="right" duration={2} className="w-full"><PartnerAudienceSection /></Reveal>
+      <Reveal variant="left" duration={2} className="w-full"><BuyerAudienceSection /></Reveal>
 
 
-      <RentalIncomeSection />
+      <Reveal variant="zoom" duration={2} className="w-full"><RentalIncomeSection /></Reveal>
 
-      <PackagesSection placement="landing" />
-      <ShareProjectFeatures />
+      <Reveal variant="up" duration={2} className="w-full"><PackagesSection placement="landing" /></Reveal>
+      <Reveal variant="right" duration={2} className="w-full"><ShareProjectFeatures /></Reveal>
 
 
-      <BusinessFeature />
+      <Reveal variant="left" duration={2} className="w-full"><BusinessFeature /></Reveal>
       {/* <BenefitsBento /> */}
       {/* <ReturnsCalculator /> */}
-      <TestimonialsCta />
-      <HowItWorks />
-      <TrustedDeveloperSection />
+      <Reveal variant="up" duration={2} className="w-full"><TestimonialsCta /></Reveal>
+      <Reveal variant="zoom" duration={2} className="w-full"><HowItWorks /></Reveal>
+      <Reveal variant="up" duration={2} className="w-full"><TrustedDeveloperSection /></Reveal>
     </div>
   );
 }
