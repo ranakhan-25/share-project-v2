@@ -116,6 +116,17 @@ export default function ProjectDetailsClient() {
   const available = project
     ? Math.max(0, project.totalShares - project.soldShares)
     : 0;
+
+  // Project video, if any, arrives as a document titled "Project Video"
+  // (the backend stores an uploaded project video in documents, with a
+  // video MIME type). No video field exists on the project itself, and no
+  // fake or placeholder video is used — without such a document nothing renders.
+  const projectVideoDoc = project?.documents.find(
+    (doc) =>
+      doc.title === "Project Video" ||
+      (doc.fileType || "").toLowerCase().startsWith("video/") ||
+      /\.(mp4|webm|mov|m4v)(\?|$)/i.test(doc.url),
+  );
   const total = project ? project.pricePerShare * quantity : 0;
   const fee = Math.round(total * 0.01);
 
@@ -420,7 +431,7 @@ export default function ProjectDetailsClient() {
 
           <div className="overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-sm">
             {/* Banner skeleton */}
-            <div className="relative h-[280px] sm:h-[420px] w-full animate-pulse bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200">
+            <div className="relative h-[180px] sm:h-[260px] w-full animate-pulse bg-gradient-to-br from-slate-200 via-slate-100 to-slate-200">
               <div className="absolute bottom-0 left-0 p-6 sm:p-10 space-y-3">
                 <div className="h-6 w-32 rounded-full bg-slate-300" />
                 <div className="h-10 w-72 sm:w-96 rounded-xl bg-slate-300" />
@@ -478,7 +489,7 @@ export default function ProjectDetailsClient() {
 
         <div className="overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-sm">
           {/* Banner */}
-          <div className="relative h-[280px] sm:h-[420px]">
+          <div className="relative h-[180px] sm:h-[260px]">
             <Image
               src={project.image}
               alt={t(project.name)}
@@ -513,11 +524,11 @@ export default function ProjectDetailsClient() {
                 ? t({ bn: "ফেবারিট করা হয়েছে", en: "Favorited" })
                 : t({ bn: "ফেবারিট", en: "Favorite" })}
             </button>
-            <div className="absolute bottom-0 left-0 p-6 text-white sm:p-10">
+            <div className="absolute bottom-0 left-0 p-5 text-white sm:p-8">
               <span className="rounded-full bg-emerald-500/90 px-3.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-md">
                 {t(project.category)}
               </span>
-              <h1 className="mt-4 text-3xl font-extrabold sm:text-5xl">
+              <h1 className="mt-3 text-2xl font-extrabold sm:text-4xl">
                 {t(project.name)}
               </h1>
               <p className="mt-2 flex items-center gap-1.5 text-sm text-white/90">
@@ -536,6 +547,120 @@ export default function ProjectDetailsClient() {
               <p className="mt-3 max-w-3xl leading-relaxed text-slate-600 whitespace-pre-line">
                 {stripLegacyEntityBlock(t(project.description))}
               </p>
+
+              {/* Project video — only when the project actually has one */}
+              {projectVideoDoc ? (
+                <div className="mt-6 max-w-md">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {t({ bn: "প্রজেক্ট ভিডিও", en: "Project video" })}
+                  </h3>
+                  <video
+                    src={projectVideoDoc.url}
+                    controls
+                    preload="metadata"
+                    playsInline
+                    className="mt-2 aspect-video w-full rounded-2xl border border-slate-200 bg-slate-900 object-cover"
+                  />
+                </div>
+              ) : null}
+
+              {/* Project Documents (Login Required) */}
+              <div className="mt-6">
+                <div className="mb-4 flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                      <FileText className="h-5 w-5 text-emerald-600" />
+                      {t({
+                        bn: "প্রজেক্ট ডকুমেন্টস",
+                        en: "Project Documents",
+                      })}
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1">
+                      {t({
+                        bn: "প্রজেক্ট সম্পর্কিত অনুমোদিত কাগজপত্র ও ডকুমেন্টস",
+                        en: "Verified project documents and downloadable files.",
+                      })}
+                    </p>
+                  </div>
+                </div>
+
+                {!loggedInUser ? (
+                  <div className="rounded-2xl border border-dashed border-amber-200 bg-amber-50/70 p-6 text-center">
+                    <Lock className="mx-auto h-8 w-8 text-amber-500" />
+                    <h4 className="mt-2.5 text-sm font-bold text-slate-900">
+                      {t({
+                        bn: "ডকুমেন্ট দেখতে ও ডাউনলোড করতে লগইন করুন",
+                        en: "Login First to View & Download Documents",
+                      })}
+                    </h4>
+                    <p className="mx-auto mt-1 max-w-md text-xs text-slate-600">
+                      {t({
+                        bn: "লগইন ছাড়া আপনি শুধুমাত্র প্রজেক্টটি দেখতে পারবেন। প্রজেক্টের ডকুমেন্ট দেখতে ও ডাউনলোড করতে অনুগ্রহ করে লগইন করুন।",
+                        en: "Guests can view project details only. Please log in as a Buyer or Seller to view and download project documents.",
+                      })}
+                    </p>
+                    <Link
+                      href="/login"
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
+                    >
+                      <LogIn className="h-3.5 w-3.5" />
+                      {t({ bn: "লগইন করুন", en: "Log In" })}
+                    </Link>
+                  </div>
+                ) : project.documents.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
+                    {t({
+                      bn: "এই প্রজেক্টের জন্য কোনো ডকুমেন্ট আপলোড করা হয়নি।",
+                      en: "No documents have been uploaded for this project yet.",
+                    })}
+                  </div>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {project.documents.map((doc, idx) => (
+                      <div
+                        key={`${doc.url}-${idx}`}
+                        className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:border-emerald-200 hover:bg-emerald-50/20"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
+                            <FileText className="h-4 w-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-bold text-slate-900">
+                              {doc.title}
+                            </p>
+                            <p className="text-[11px] uppercase text-slate-400">
+                              {doc.fileType || "Document"}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewDoc(doc)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                            title="Preview Document"
+                          >
+                            <Eye className="h-3 w-3" />
+                            Preview
+                          </button>
+                          <a
+                            href={doc.url}
+                            download={doc.title || "document"}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                            title="Download Document"
+                          >
+                            <Download className="h-3 w-3" />
+                            Download
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               {(projectMeta.ownerId && ["organization", "organisation"].includes((projectMeta.userType || "").toLowerCase())) ||
               (projectMeta.approxSizeSqFt || 0) > 0 ||
@@ -708,103 +833,6 @@ export default function ProjectDetailsClient() {
                 </div>
               </div>
 
-              {/* Project Documents (Login Required) */}
-              <div className="mt-10 border-t border-slate-100 pt-8">
-                <div className="mb-4 flex items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                      <FileText className="h-5 w-5 text-emerald-600" />
-                      {t({
-                        bn: "প্রজেক্ট ডকুমেন্টস",
-                        en: "Project Documents",
-                      })}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1">
-                      {t({
-                        bn: "প্রজেক্ট সম্পর্কিত অনুমোদিত কাগজপত্র ও ডকুমেন্টস",
-                        en: "Verified project documents and downloadable files.",
-                      })}
-                    </p>
-                  </div>
-                </div>
-
-                {!loggedInUser ? (
-                  <div className="rounded-2xl border border-dashed border-amber-200 bg-amber-50/70 p-6 text-center">
-                    <Lock className="mx-auto h-8 w-8 text-amber-500" />
-                    <h4 className="mt-2.5 text-sm font-bold text-slate-900">
-                      {t({
-                        bn: "ডকুমেন্ট দেখতে ও ডাউনলোড করতে লগইন করুন",
-                        en: "Login First to View & Download Documents",
-                      })}
-                    </h4>
-                    <p className="mx-auto mt-1 max-w-md text-xs text-slate-600">
-                      {t({
-                        bn: "লগইন ছাড়া আপনি শুধুমাত্র প্রজেক্টটি দেখতে পারবেন। প্রজেক্টের ডকুমেন্ট দেখতে ও ডাউনলোড করতে অনুগ্রহ করে লগইন করুন।",
-                        en: "Guests can view project details only. Please log in as a Buyer or Seller to view and download project documents.",
-                      })}
-                    </p>
-                    <Link
-                      href="/login"
-                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-slate-800"
-                    >
-                      <LogIn className="h-3.5 w-3.5" />
-                      {t({ bn: "লগইন করুন", en: "Log In" })}
-                    </Link>
-                  </div>
-                ) : project.documents.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
-                    {t({
-                      bn: "এই প্রজেক্টের জন্য কোনো ডকুমেন্ট আপলোড করা হয়নি।",
-                      en: "No documents have been uploaded for this project yet.",
-                    })}
-                  </div>
-                ) : (
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {project.documents.map((doc, idx) => (
-                      <div
-                        key={`${doc.url}-${idx}`}
-                        className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:border-emerald-200 hover:bg-emerald-50/20"
-                      >
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
-                            <FileText className="h-4 w-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-bold text-slate-900">
-                              {doc.title}
-                            </p>
-                            <p className="text-[11px] uppercase text-slate-400">
-                              {doc.fileType || "Document"}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setPreviewDoc(doc)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
-                            title="Preview Document"
-                          >
-                            <Eye className="h-3 w-3" />
-                            Preview
-                          </button>
-                          <a
-                            href={doc.url}
-                            download={doc.title || "document"}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700"
-                            title="Download Document"
-                          >
-                            <Download className="h-3 w-3" />
-                            Download
-                          </a>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
             </div>
 
             {/* Right Aside: Investment Form */}
