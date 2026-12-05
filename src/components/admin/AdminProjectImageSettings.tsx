@@ -71,6 +71,10 @@ export function AdminProjectImageSettings() {
   const [heroSliderImages, setHeroSliderImages] = useState<string[]>([]);
   const [savingHeroImage, setSavingHeroImage] = useState(false);
 
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [galleryImageInput, setGalleryImageInput] = useState<string>("");
+  const [savingGalleryImages, setSavingGalleryImages] = useState(false);
+
   const [partnerLogos, setPartnerLogos] = useState<string[]>([]);
   const [partnerLogoInput, setPartnerLogoInput] = useState<string>("");
   const [savingPartnerLogos, setSavingPartnerLogos] = useState(false);
@@ -127,6 +131,7 @@ export function AdminProjectImageSettings() {
         setHeroImagePreview(url);
         setHeroImageInput("");
         setHeroSliderImages(Array.isArray(res?.heroSliderImages) ? res.heroSliderImages.slice(0, 5) : [url]);
+        setGalleryImages(Array.isArray(res?.galleryImages) ? res.galleryImages.slice(0, 12) : []);
         setPartnerLogos(Array.isArray(res?.partnerLogos) ? res.partnerLogos.slice(0, 30) : []);
         const logo = res?.siteLogoUrl || "/image/logo.jpeg";
         setSiteLogoPreview(logo);
@@ -242,6 +247,30 @@ export function AdminProjectImageSettings() {
       toast.error(err?.message || "Failed to update hero slider images");
     } finally {
       setSavingHeroImage(false);
+    }
+  }
+
+  async function handleSaveGalleryImages(nextImages: string[]) {
+    const cleaned = nextImages.map((s) => s.trim()).filter(Boolean).slice(0, 12);
+    setSavingGalleryImages(true);
+    try {
+      const res: any = await updateAdminSiteSettings({ galleryImages: cleaned });
+      const data = res?.data || res || {};
+      const updated = Array.isArray(data.galleryImages) ? data.galleryImages : [];
+      setGalleryImages(updated);
+      setGalleryImageInput("");
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "ল্যান্ডিং পেজের গ্যালারি ইমেজ আপডেট হয়েছে!",
+          en: "Landing page gallery images updated!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update gallery images");
+    } finally {
+      setSavingGalleryImages(false);
     }
   }
 
@@ -600,6 +629,124 @@ export function AdminProjectImageSettings() {
               {t({
                 bn: "সর্বোচ্চ ৫টি হিরো স্লাইডার ইমেজ যুক্ত করা আছে। নতুন ছবি যোগ করতে একটি রিমুভ করুন।",
                 en: "Maximum 5 hero slider images reached. Remove one to add another.",
+              })}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Admin Landing Page Gallery Images Settings (Max 12) */}
+      {isAdminUser() && (
+        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                <Sparkles className="h-3 w-3" />
+                {t({ bn: "ল্যান্ডিং পেজ গ্যালারি (সর্বোচ্চ ১২টি)", en: "Landing Page Gallery (Max 12)" })}
+              </span>
+              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+                {t({ bn: "গ্যালারি সেকশনের ছবি", en: "Gallery Section Images" })}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {t({
+                  bn: "এখানে যোগ করা ছবিগুলো ল্যান্ডিং পেজের গ্যালারি সেকশনে দেখাবে। কোনো ছবি না থাকলে ডিফল্ট ছবিগুলো দেখাবে।",
+                  en: "Images added here show in the Gallery section on the landing page. If none are set, default images are shown.",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingGalleryImages}
+              onClick={() => void handleSaveGalleryImages([])}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t({ bn: "ডিফল্ট ছবিতে ফিরুন", en: "Reset Gallery" })}
+            </button>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {galleryImages.map((imgUrl, idx) => (
+              <div key={`${idx}-${imgUrl.slice(0, 24)}`} className="group relative aspect-[16/10] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                <img
+                  src={imgUrl}
+                  alt={`Gallery image ${idx + 1}`}
+                  onError={(e) => {
+                    e.currentTarget.src = "/image/images1.jpg";
+                  }}
+                  className="h-full w-full object-cover"
+                />
+                <span className="absolute left-2 top-2 rounded-md bg-slate-900/75 px-2 py-0.5 text-[10px] font-bold text-white">
+                  #{idx + 1}
+                </span>
+                <button
+                  type="button"
+                  disabled={savingGalleryImages}
+                  onClick={() => {
+                    const next = galleryImages.filter((_, i) => i !== idx);
+                    void handleSaveGalleryImages(next);
+                  }}
+                  className="absolute right-2 top-2 rounded-lg bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white opacity-90 hover:bg-rose-700"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {galleryImages.length < 12 ? (
+            <div className="grid gap-4 sm:grid-cols-2 pt-2">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block">
+                  {t({ bn: `নতুন গ্যালারি URL যোগ করুন (${galleryImages.length}/12)`, en: `Add Gallery Image URL (${galleryImages.length}/12)` })}
+                </label>
+                <div className="mt-1.5 flex gap-2">
+                  <input
+                    type="text"
+                    value={galleryImageInput}
+                    onChange={(e) => setGalleryImageInput(e.target.value)}
+                    placeholder="https://... or /image/images1.jpg"
+                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white"
+                  />
+                  <button
+                    type="button"
+                    disabled={savingGalleryImages || !galleryImageInput.trim()}
+                    onClick={() => void handleSaveGalleryImages([...galleryImages, galleryImageInput.trim()])}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    {savingGalleryImages ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "যোগ করুন", en: "Add Image" })}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block">
+                  {t({ bn: `অথবা গ্যালারি ছবি আপলোড করুন (${galleryImages.length}/12)`, en: `Or Upload Gallery Image (${galleryImages.length}/12)` })}
+                </label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={savingGalleryImages}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const dataUrl = await compressImageFileToDataUrl(file);
+                      await handleSaveGalleryImages([...galleryImages, dataUrl]);
+                    } catch {
+                      toast.error("Could not process image");
+                    }
+                  }}
+                  className="mt-1.5 block w-full text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
+                />
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              {t({
+                bn: "সর্বোচ্চ ১২টি গ্যালারি ইমেজ যুক্ত করা আছে। নতুন ছবি যোগ করতে একটি রিমুভ করুন।",
+                en: "Maximum 12 gallery images reached. Remove one to add another.",
               })}
             </p>
           )}

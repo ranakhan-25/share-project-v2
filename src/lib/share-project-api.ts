@@ -730,6 +730,7 @@ export type PricingDisplayMode = "both" | "landing" | "pricing" | "none";
 export type PublicSiteSettings = {
   heroImageUrl: string;
   heroSliderImages: string[];
+  galleryImages: string[];
   partnerLogos: string[];
   siteLogoUrl: string;
   contactPhone: string;
@@ -742,9 +743,21 @@ export type PublicSiteSettings = {
   updatedAt?: string;
 };
 
+export const DEFAULT_GALLERY_IMAGES: string[] = [
+  "/image/images1.jpg",
+  "/image/images3.jpg",
+  "/image/images4.jpg",
+  "/image/images5.jpg",
+  "/image/image1.webp",
+  "/image/image2.webp",
+  "/image/agro1.jpg",
+  "/image/car1.jpg",
+];
+
 const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   heroImageUrl: "/image/images1.jpg",
   heroSliderImages: ["/image/images1.jpg"],
+  galleryImages: [...DEFAULT_GALLERY_IMAGES],
   partnerLogos: [],
   siteLogoUrl: "/image/logo.jpeg",
   contactPhone: "01897621295",
@@ -782,6 +795,9 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
       const resolvedPartners = Array.isArray(data?.partnerLogos)
         ? data.partnerLogos.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
         : [];
+      const resolvedGallery = Array.isArray(data?.galleryImages)
+        ? data.galleryImages.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
+        : [];
       const fallbackHero = resolveBackendAssetUrl(data?.heroImageUrl) || DEFAULT_SITE_SETTINGS.heroImageUrl;
       const mergedColors: Record<LandingSectionColorKey, string> = {
         ...DEFAULT_LANDING_SECTION_COLORS,
@@ -796,6 +812,7 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
       const merged: PublicSiteSettings = {
         heroImageUrl: resolvedSlides[0] || fallbackHero,
         heroSliderImages: resolvedSlides.length > 0 ? resolvedSlides : [fallbackHero],
+        galleryImages: resolvedGallery.length > 0 ? resolvedGallery : [...DEFAULT_GALLERY_IMAGES],
         partnerLogos: resolvedPartners,
         siteLogoUrl: resolveBackendAssetUrl(data?.siteLogoUrl) || DEFAULT_SITE_SETTINGS.siteLogoUrl,
         contactPhone: data?.contactPhone || DEFAULT_SITE_SETTINGS.contactPhone,
