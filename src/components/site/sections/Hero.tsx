@@ -12,9 +12,18 @@ import { Reveal } from "@/components/ui/Reveal";
 import { useLandingSectionColors } from "@/lib/use-landing-colors";
 import {
   getPublicCategories,
+  getPublicSiteSettings,
   getPublicStats,
+  SITE_SETTINGS_CHANGED_EVENT,
   type PublicPlatformStats,
 } from "@/lib/share-project-api";
+
+// Current hero banner image — fallback while the admin has set no hero image
+// in Admin Settings ("Landing Page Hero Slider"). The backend returns
+// "/image/images1.jpg" when nothing is stored, so that value is treated as
+// "not set" and the current image is kept.
+const DEFAULT_HERO_IMAGE = "/image/images6.jpg";
+const BACKEND_UNSET_HERO_IMAGE = "/image/images1.jpg";
 
 const DIVISIONS = [
   "Dhaka",
@@ -34,6 +43,9 @@ export function Hero() {
   const [keyword, setKeyword] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [categories, setCategories] = useState<Array<{ id: number; name: string }>>([]);
+
+  // Admin-managed hero banner image (first slide of the admin hero slider).
+  const [heroImage, setHeroImage] = useState(DEFAULT_HERO_IMAGE);
 
   const [divisionCounts, setDivisionCounts] = useState<Record<string, number>>({});
 
@@ -66,6 +78,31 @@ export function Hero() {
 
     return () => {
       active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force)
+        .then((res) => {
+          if (!active) return;
+          const adminUrl =
+            typeof res?.heroImageUrl === "string" ? res.heroImageUrl.trim() : "";
+          setHeroImage(
+            adminUrl && adminUrl !== BACKEND_UNSET_HERO_IMAGE
+              ? adminUrl
+              : DEFAULT_HERO_IMAGE,
+          );
+        })
+        .catch(() => {});
+    };
+    load(false);
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
     };
   }, []);
 
@@ -108,12 +145,15 @@ export function Hero() {
               <div className="absolute right-5 top-1/2 h-44 w-44 -translate-y-1/2 rounded-full bg-white/55 ring-1 ring-white/80 sm:h-52 sm:w-52 lg:right-10 lg:h-64 lg:w-64" />
               <div className="relative z-10 h-[200px] w-full max-w-[560px] overflow-hidden rounded-2xl border-4 border-white shadow-2xl shadow-slate-700/20 sm:h-[240px] md:h-[260px] lg:h-[290px]">
                 <Image
-                  src="/image/images6.jpg"
+                  src={heroImage}
                   alt=""
                   fill
                   priority
                   sizes="(max-width: 1024px) 45vw, 560px"
                   className="object-cover"
+                  onError={(e) => {
+                    e.currentTarget.src = DEFAULT_HERO_IMAGE;
+                  }}
                 />
               </div>
             </div>
@@ -254,3 +294,4 @@ export function StatsStrip() {
     </section>
   );
 }
+
