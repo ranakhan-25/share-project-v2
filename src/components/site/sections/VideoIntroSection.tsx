@@ -74,7 +74,7 @@ export function VideoIntroSection() {
   return (
     <section className="w-full px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-2 lg:gap-12">
           {/* Left: video thumbnail (green background, white play button) */}
           <Reveal variant="zoom" duration={2} className="relative h-[320px] w-full overflow-hidden rounded-2xl bg-emerald-700 shadow-xl sm:h-[420px] lg:h-[460px]">
             {playing && embed ? (
@@ -154,7 +154,7 @@ export function VideoIntroSection() {
           </Reveal>
 
           {/* Right: small logo + content */}
-          <div>
+          <div className="flex flex-col justify-center">
             <Reveal variant="fade" duration={1}>
             {logoOk && (
               <Image
@@ -175,8 +175,8 @@ export function VideoIntroSection() {
             <Reveal variant="fade" duration={1} delay={0.4}>
             <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
               {t({
-                bn: "মালিকানা একটি ডিজিটাল শেয়ার মালিকানা প্ল্যাটফর্ম, যা যেকোনো প্রজেক্টে মালিকানা সবার জন্য সহজ করে। বড় প্রজেক্টের মালিকানাকে ছোট ছোট সাশ্রয়ী শেয়ারে ভাগ করা হয়, যাতে যেকোনো ব্যক্তি যাচাই করা প্রজেক্টে মাত্র ১,০০০ টাকা থেকে শেয়ার কিনতে পারেন। আপনার শেয়ার হোল্ডিং পরিচালনা করুন, আর্থিক তথ্য দেখুন, আর স্বচ্ছভাবে সম্পদ গড়ুন।",
-                en: "Malikana is a digital share-ownership platform that makes owning a share in any project accessible. We break down ownership of large projects into affordable shares, allowing anyone to buy shares in trusted projects, starting from 1,000 BDT. Manage your share holdings, track financial insights, and build wealth transparently.",
+                bn: "মালিকানা একটি ডিজিটাল শেয়ার মালিকানা প্ল্যাটফর্ম, যা যেকোনো প্রজেক্টে মালিকানা সবার জন্য সহজ করে। বড় প্রজেক্টের মালিকানাকে ছোট ছোট সাশ্রয়ী শেয়ারে ভাগ করা হয়, যাতে যেকোনো ব্যক্তি যাচাই করা প্রজেক্টে মাত্র ১,০০০ টাকা থেকে শেয়ার কিনতে পারেন। আপনার শেয়ার হোল্ডিং পরিচালনা করুন, আর্থিক তথ্য দেখুন, আর স্বচ্ছভাবে সম্পদ গড়ুন। যাচাই করা যেকোনো প্রজেক্ট বা প্রতিষ্ঠানে আপনি সহজেই যুক্ত হতে পারেন, আর আপনার শেয়ার ও রিটার্ন এক জায়গা থেকে স্বচ্ছভাবে অনুসরণ করতে পারেন।",
+                en: "Malikana is a digital share-ownership platform that makes owning a share in any project accessible. We break down ownership of large projects into affordable shares, allowing anyone to buy shares in trusted projects, starting from 1,000 BDT. Manage your share holdings, track financial insights, and build wealth transparently. You can easily join any verified project or institution, and follow your shares and returns transparently from one place.",
               })}
             </p>
             </Reveal>
