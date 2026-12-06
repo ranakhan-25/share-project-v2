@@ -39,12 +39,14 @@ import {
 import {
   applyOwnerDefaultImageToEmptyApi,
   clearSiteSettingsClientCache,
+  DEFAULT_EXPERIENCE_STATS,
   DEFAULT_LANDING_SECTION_COLORS,
   getOwnerProjects,
   getPublicSiteSettings,
   HERO_IMAGE_CHANGED_EVENT,
   SITE_SETTINGS_CHANGED_EVENT,
   updateOwnerProjectThumbnailApi,
+  type ExperienceStat,
   type LandingSectionColorKey,
   type PricingDisplayMode,
 } from "@/lib/share-project-api";
@@ -82,6 +84,9 @@ export function AdminProjectImageSettings() {
   const [trustedDeveloperImage, setTrustedDeveloperImage] = useState<string>("");
   const [trustedDeveloperImageInput, setTrustedDeveloperImageInput] = useState<string>("");
   const [savingTrustedDeveloperImage, setSavingTrustedDeveloperImage] = useState(false);
+
+  const [experienceStats, setExperienceStats] = useState<ExperienceStat[]>([...DEFAULT_EXPERIENCE_STATS]);
+  const [savingExperienceStats, setSavingExperienceStats] = useState(false);
 
   const [partnerLogos, setPartnerLogos] = useState<string[]>([]);
   const [partnerLogoInput, setPartnerLogoInput] = useState<string>("");
@@ -144,6 +149,11 @@ export function AdminProjectImageSettings() {
         setIntroVideoInput(typeof res?.introVideo === "string" ? res.introVideo : "");
         setTrustedDeveloperImage(typeof res?.trustedDeveloperImage === "string" ? res.trustedDeveloperImage : "");
         setTrustedDeveloperImageInput(typeof res?.trustedDeveloperImage === "string" ? res.trustedDeveloperImage : "");
+        setExperienceStats(
+          Array.isArray(res?.experienceStats) && res.experienceStats.length > 0
+            ? res.experienceStats.slice(0, 4)
+            : [...DEFAULT_EXPERIENCE_STATS],
+        );
         setPartnerLogos(Array.isArray(res?.partnerLogos) ? res.partnerLogos.slice(0, 30) : []);
         const logo = res?.siteLogoUrl || "/image/logo.jpeg";
         setSiteLogoPreview(logo);
@@ -331,6 +341,37 @@ export function AdminProjectImageSettings() {
       toast.error(err?.message || "Failed to update trusted developer image");
     } finally {
       setSavingTrustedDeveloperImage(false);
+    }
+  }
+
+  async function handleSaveExperienceStats(nextStats: ExperienceStat[]) {
+    const cleaned = nextStats.slice(0, 4).map((s) => ({
+      valueBn: String(s.valueBn || "").trim(),
+      valueEn: String(s.valueEn || "").trim(),
+      labelBn: String(s.labelBn || "").trim(),
+      labelEn: String(s.labelEn || "").trim(),
+    }));
+    setSavingExperienceStats(true);
+    try {
+      const res: any = await updateAdminSiteSettings({ experienceStats: cleaned });
+      const data = res?.data || res || {};
+      const updated =
+        Array.isArray(data.experienceStats) && data.experienceStats.length > 0
+          ? (data.experienceStats as ExperienceStat[])
+          : cleaned;
+      setExperienceStats(updated.slice(0, 4));
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "অভিজ্ঞতা সেকশনের স্ট্যাট আপডেট হয়েছে!",
+          en: "Experience section stats updated!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update experience stats");
+    } finally {
+      setSavingExperienceStats(false);
     }
   }
 
@@ -948,6 +989,124 @@ export function AdminProjectImageSettings() {
               </div>
             ) : null}
           </div>
+        </div>
+      )}
+
+      {/* Admin Experience Stats Settings ("আমাদের অভিজ্ঞতা" — exactly 4 stats) */}
+      {isAdminUser() && (
+        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                <Building2 className="h-3 w-3" />
+                {t({ bn: "আমাদের অভিজ্ঞতা (স্ট্যাটস)", en: "Our Experience (Stats)" })}
+              </span>
+              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+                {t({ bn: "অভিজ্ঞতা সেকশনের স্ট্যাট", en: "Experience Section Stats" })}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {t({
+                  bn: "ল্যান্ডিং পেজের “আমাদের অভিজ্ঞতা” সেকশনের ৪টি স্ট্যাটের মান ও লেবেল এখানে বদলান। কোনো ঘর খালি রাখলে সেই ঘরের ডিফল্ট মান দেখাবে।",
+                  en: "Change the value and label of the 4 stats in the “Our Experience” section on the landing page. Leave a field empty to keep its default value.",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingExperienceStats}
+              onClick={() => void handleSaveExperienceStats([])}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t({ bn: "ডিফল্ট স্ট্যাটে ফিরুন", en: "Reset Stats" })}
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {experienceStats.map((stat, idx) => (
+              <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+                <p className="text-xs font-bold text-slate-700">
+                  {t({ bn: `স্ট্যাট ${idx + 1}`, en: `Stat ${idx + 1}` })}
+                </p>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "মান (বাংলা)", en: "Value (Bangla)" })}
+                    </label>
+                    <input
+                      type="text"
+                      value={stat.valueBn}
+                      onChange={(e) => {
+                        const next = [...experienceStats];
+                        next[idx] = { ...next[idx], valueBn: e.target.value };
+                        setExperienceStats(next);
+                      }}
+                      placeholder={DEFAULT_EXPERIENCE_STATS[idx]?.valueBn || ""}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "মান (English)", en: "Value (English)" })}
+                    </label>
+                    <input
+                      type="text"
+                      value={stat.valueEn}
+                      onChange={(e) => {
+                        const next = [...experienceStats];
+                        next[idx] = { ...next[idx], valueEn: e.target.value };
+                        setExperienceStats(next);
+                      }}
+                      placeholder={DEFAULT_EXPERIENCE_STATS[idx]?.valueEn || ""}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "লেবেল (বাংলা)", en: "Label (Bangla)" })}
+                    </label>
+                    <input
+                      type="text"
+                      value={stat.labelBn}
+                      onChange={(e) => {
+                        const next = [...experienceStats];
+                        next[idx] = { ...next[idx], labelBn: e.target.value };
+                        setExperienceStats(next);
+                      }}
+                      placeholder={DEFAULT_EXPERIENCE_STATS[idx]?.labelBn || ""}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "লেবেল (English)", en: "Label (English)" })}
+                    </label>
+                    <input
+                      type="text"
+                      value={stat.labelEn}
+                      onChange={(e) => {
+                        const next = [...experienceStats];
+                        next[idx] = { ...next[idx], labelEn: e.target.value };
+                        setExperienceStats(next);
+                      }}
+                      placeholder={DEFAULT_EXPERIENCE_STATS[idx]?.labelEn || ""}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            disabled={savingExperienceStats}
+            onClick={() => void handleSaveExperienceStats(experienceStats)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+          >
+            <Check className="h-3.5 w-3.5" />
+            {savingExperienceStats ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save" })}
+          </button>
         </div>
       )}
 

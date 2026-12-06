@@ -761,6 +761,7 @@ export type PublicSiteSettings = {
   galleryImages: string[];
   introVideo: string;
   trustedDeveloperImage: string;
+  experienceStats: ExperienceStat[];
   partnerLogos: string[];
   siteLogoUrl: string;
   contactPhone: string;
@@ -784,12 +785,49 @@ export const DEFAULT_GALLERY_IMAGES: string[] = [
   "/image/car1.jpg",
 ];
 
+export type ExperienceStat = {
+  valueBn: string;
+  valueEn: string;
+  labelBn: string;
+  labelEn: string;
+};
+
+// Current "আমাদের অভিজ্ঞতা" (Our Experience) stats — the defaults shown on
+// the landing page until the admin changes them in Admin Settings.
+export const DEFAULT_EXPERIENCE_STATS: ExperienceStat[] = [
+  {
+    valueBn: "২০+ বছর",
+    valueEn: "20+ Year",
+    labelBn: "আর্কিটেকচার এক্সপেরিয়েন্স",
+    labelEn: "ARCHITECTURE EXPERIENCE",
+  },
+  {
+    valueBn: "২৫+ বছর",
+    valueEn: "25+ Year",
+    labelBn: "প্রজেক্ট ম্যানেজিং এক্সপেরিয়েন্স",
+    labelEn: "PROJECT MANAGING EXPERIENCE",
+  },
+  {
+    valueBn: "১৫+ বছর",
+    valueEn: "15+ Year",
+    labelBn: "কনস্ট্রাকশন এক্সপেরিয়েন্স",
+    labelEn: "CONSTRUCTION EXPERIENCE",
+  },
+  {
+    valueBn: "একসাথে",
+    valueEn: "All in one place",
+    labelBn: "সমন্বিত সেবা",
+    labelEn: "INTEGRATED SERVICES",
+  },
+];
+
 const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   heroImageUrl: "/image/images1.jpg",
   heroSliderImages: ["/image/images1.jpg"],
   galleryImages: [...DEFAULT_GALLERY_IMAGES],
   introVideo: "",
   trustedDeveloperImage: "",
+  experienceStats: [...DEFAULT_EXPERIENCE_STATS],
   partnerLogos: [],
   siteLogoUrl: "/image/logo.jpeg",
   contactPhone: "01897621295",
@@ -830,6 +868,20 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
       const resolvedGallery = Array.isArray(data?.galleryImages)
         ? data.galleryImages.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
         : [];
+      const rawExperienceStats = Array.isArray(data?.experienceStats) ? data.experienceStats : [];
+      const sanitizedExperienceStats = rawExperienceStats.slice(0, 4).map((s: any) => ({
+        valueBn: typeof s?.valueBn === "string" ? s.valueBn : "",
+        valueEn: typeof s?.valueEn === "string" ? s.valueEn : "",
+        labelBn: typeof s?.labelBn === "string" ? s.labelBn : "",
+        labelEn: typeof s?.labelEn === "string" ? s.labelEn : "",
+      }));
+      // Per-field fallback: an empty admin field keeps its current default.
+      const mergedExperienceStats = DEFAULT_EXPERIENCE_STATS.map((def, i) => ({
+        valueBn: sanitizedExperienceStats[i]?.valueBn?.trim() ? sanitizedExperienceStats[i].valueBn : def.valueBn,
+        valueEn: sanitizedExperienceStats[i]?.valueEn?.trim() ? sanitizedExperienceStats[i].valueEn : def.valueEn,
+        labelBn: sanitizedExperienceStats[i]?.labelBn?.trim() ? sanitizedExperienceStats[i].labelBn : def.labelBn,
+        labelEn: sanitizedExperienceStats[i]?.labelEn?.trim() ? sanitizedExperienceStats[i].labelEn : def.labelEn,
+      }));
       const fallbackHero = resolveBackendAssetUrl(data?.heroImageUrl) || DEFAULT_SITE_SETTINGS.heroImageUrl;
       const mergedColors: Record<LandingSectionColorKey, string> = {
         ...DEFAULT_LANDING_SECTION_COLORS,
@@ -848,6 +900,7 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
         introVideo: typeof data?.introVideo === "string" ? data.introVideo : "",
         trustedDeveloperImage:
           resolveBackendAssetUrl(data?.trustedDeveloperImage) || "",
+        experienceStats: mergedExperienceStats,
         partnerLogos: resolvedPartners,
         siteLogoUrl: resolveBackendAssetUrl(data?.siteLogoUrl) || DEFAULT_SITE_SETTINGS.siteLogoUrl,
         contactPhone: data?.contactPhone || DEFAULT_SITE_SETTINGS.contactPhone,

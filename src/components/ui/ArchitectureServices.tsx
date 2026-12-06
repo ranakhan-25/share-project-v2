@@ -1,9 +1,16 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion, type Variants } from "framer-motion";
 import { Building2, ClipboardList, Layers, Wrench } from "lucide-react";
 import Image from "next/image";
 import { useLang } from "@/lib/i18n";
+import {
+  DEFAULT_EXPERIENCE_STATS,
+  SITE_SETTINGS_CHANGED_EVENT,
+  getPublicSiteSettings,
+  type ExperienceStat,
+} from "@/lib/share-project-api";
 
 const experiences = [
   {
@@ -132,6 +139,27 @@ const item: Variants = {
 
 export default function ArchitectureServices() {
   const { t } = useLang();
+  // Admin-set experience stats (from site settings); defaults until changed.
+  const [stats, setStats] = useState<ExperienceStat[]>([...DEFAULT_EXPERIENCE_STATS]);
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force).then((res) => {
+        if (!active) return;
+        if (Array.isArray(res?.experienceStats) && res.experienceStats.length > 0) {
+          setStats(res.experienceStats.slice(0, 4));
+        }
+      }).catch(() => {});
+    };
+    load(false);
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
 
   return (
     <section className="relative isolate overflow-hidden py-14 text-ink-950 sm:py-16 md:py-20">
@@ -156,8 +184,21 @@ export default function ArchitectureServices() {
           viewport={{ once: true, amount: 0.3, margin: "-60px" }}
           className="grid grid-cols-2 items-center gap-6 md:grid-cols-4 md:gap-8"
         >
-          {experiences.map((exp) => {
+          {experiences.map((exp, idx) => {
             const Icon = exp.icon;
+            const stat = stats[idx] || DEFAULT_EXPERIENCE_STATS[idx];
+            const highlight = stat
+              ? {
+                  bn: stat.valueBn || exp.highlight.bn,
+                  en: stat.valueEn || exp.highlight.en,
+                }
+              : exp.highlight;
+            const title = stat
+              ? {
+                  bn: stat.labelBn || exp.title.bn,
+                  en: stat.labelEn || exp.title.en,
+                }
+              : exp.title;
             return (
               <motion.div
                 key={exp.title.en}
@@ -169,10 +210,10 @@ export default function ArchitectureServices() {
                   <Icon className="h-5 w-5" />
                 </span>
                 <h3 className="text-2xl font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl">
-                  {t(exp.highlight)}
+                  {t(highlight)}
                 </h3>
                 <p className="mt-1 text-[11px] font-medium text-slate-600 sm:text-xs">
-                  {t(exp.title)}
+                  {t(title)}
                 </p>
               </motion.div>
             );
