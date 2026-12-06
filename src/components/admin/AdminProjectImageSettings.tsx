@@ -75,6 +75,10 @@ export function AdminProjectImageSettings() {
   const [galleryImageInput, setGalleryImageInput] = useState<string>("");
   const [savingGalleryImages, setSavingGalleryImages] = useState(false);
 
+  const [introVideo, setIntroVideo] = useState<string>("");
+  const [introVideoInput, setIntroVideoInput] = useState<string>("");
+  const [savingIntroVideo, setSavingIntroVideo] = useState(false);
+
   const [partnerLogos, setPartnerLogos] = useState<string[]>([]);
   const [partnerLogoInput, setPartnerLogoInput] = useState<string>("");
   const [savingPartnerLogos, setSavingPartnerLogos] = useState(false);
@@ -132,6 +136,8 @@ export function AdminProjectImageSettings() {
         setHeroImageInput("");
         setHeroSliderImages(Array.isArray(res?.heroSliderImages) ? res.heroSliderImages.slice(0, 5) : [url]);
         setGalleryImages(Array.isArray(res?.galleryImages) ? res.galleryImages.slice(0, 12) : []);
+        setIntroVideo(typeof res?.introVideo === "string" ? res.introVideo : "");
+        setIntroVideoInput(typeof res?.introVideo === "string" ? res.introVideo : "");
         setPartnerLogos(Array.isArray(res?.partnerLogos) ? res.partnerLogos.slice(0, 30) : []);
         const logo = res?.siteLogoUrl || "/image/logo.jpeg";
         setSiteLogoPreview(logo);
@@ -271,6 +277,30 @@ export function AdminProjectImageSettings() {
       toast.error(err?.message || "Failed to update gallery images");
     } finally {
       setSavingGalleryImages(false);
+    }
+  }
+
+  async function handleSaveIntroVideo(overrideUrl?: string) {
+    const val = overrideUrl !== undefined ? overrideUrl : introVideoInput.trim();
+    setSavingIntroVideo(true);
+    try {
+      const res: any = await updateAdminSiteSettings({ introVideo: val });
+      const data = res?.data || res || {};
+      const updated = typeof data?.introVideo === "string" ? data.introVideo : val;
+      setIntroVideo(updated);
+      setIntroVideoInput(updated);
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "পরিচিতি ভিডিও আপডেট হয়েছে!",
+          en: "Intro video updated!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update intro video");
+    } finally {
+      setSavingIntroVideo(false);
     }
   }
 
@@ -750,6 +780,70 @@ export function AdminProjectImageSettings() {
               })}
             </p>
           )}
+        </div>
+      )}
+
+      {/* Admin Intro Video Settings (single URL) */}
+      {isAdminUser() && (
+        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                <LinkIcon className="h-3 w-3" />
+                {t({ bn: "পরিচিতি ভিডিও (URL)", en: "Intro Video (URL)" })}
+              </span>
+              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+                {t({ bn: "পরিচিতি ভিডিও", en: "Intro Video" })}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {t({
+                  bn: "YouTube লিংক অথবা সরাসরি ভিডিও ফাইলের URL (mp4/webm/mov) দিন। এই ভিডিওটি ল্যান্ডিং পেজের পরিচিতি সেকশনে দেখাবে। খালি রাখলে ‘শীঘ্রই যুক্ত হবে’ দেখাবে।",
+                  en: "Enter a YouTube link or a direct video file URL (mp4/webm/mov). This video shows in the intro section on the landing page. Leave empty to show ‘coming soon’.",
+                })}
+              </p>
+            </div>
+            {introVideo ? (
+              <button
+                type="button"
+                disabled={savingIntroVideo}
+                onClick={() => void handleSaveIntroVideo("")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t({ bn: "ভিডিও সরান", en: "Remove Video" })}
+              </button>
+            ) : null}
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-700 block">
+              {t({ bn: "ভিডিও URL", en: "Video URL" })}
+            </label>
+            <div className="mt-1.5 flex gap-2">
+              <input
+                type="text"
+                value={introVideoInput}
+                onChange={(e) => setIntroVideoInput(e.target.value)}
+                placeholder="https://www.youtube.com/watch?v=... or https://.../video.mp4"
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white"
+              />
+              <button
+                type="button"
+                disabled={savingIntroVideo}
+                onClick={() => void handleSaveIntroVideo()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <Check className="h-3.5 w-3.5" />
+                {savingIntroVideo ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save" })}
+              </button>
+            </div>
+            {introVideo ? (
+              <p className="mt-2 break-all text-xs text-slate-500">
+                {t({ bn: "বর্তমান ভিডিও: ", en: "Current video: " })}
+                {introVideo}
+              </p>
+            ) : null}
+          </div>
         </div>
       )}
 

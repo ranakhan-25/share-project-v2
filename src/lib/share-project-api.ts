@@ -759,6 +759,7 @@ export type PublicSiteSettings = {
   heroImageUrl: string;
   heroSliderImages: string[];
   galleryImages: string[];
+  introVideo: string;
   partnerLogos: string[];
   siteLogoUrl: string;
   contactPhone: string;
@@ -786,6 +787,7 @@ const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   heroImageUrl: "/image/images1.jpg",
   heroSliderImages: ["/image/images1.jpg"],
   galleryImages: [...DEFAULT_GALLERY_IMAGES],
+  introVideo: "",
   partnerLogos: [],
   siteLogoUrl: "/image/logo.jpeg",
   contactPhone: "01897621295",
@@ -841,6 +843,7 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
         heroImageUrl: resolvedSlides[0] || fallbackHero,
         heroSliderImages: resolvedSlides.length > 0 ? resolvedSlides : [fallbackHero],
         galleryImages: resolvedGallery.length > 0 ? resolvedGallery : [...DEFAULT_GALLERY_IMAGES],
+        introVideo: typeof data?.introVideo === "string" ? data.introVideo : "",
         partnerLogos: resolvedPartners,
         siteLogoUrl: resolveBackendAssetUrl(data?.siteLogoUrl) || DEFAULT_SITE_SETTINGS.siteLogoUrl,
         contactPhone: data?.contactPhone || DEFAULT_SITE_SETTINGS.contactPhone,

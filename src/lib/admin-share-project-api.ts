@@ -534,6 +534,7 @@ export async function updateAdminSiteSettings(payload: {
   heroImageUrl?: string;
   heroSliderImages?: string[];
   galleryImages?: string[];
+  introVideo?: string;
   partnerLogos?: string[];
   siteLogoUrl?: string;
   contactPhone?: string;

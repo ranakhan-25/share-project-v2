@@ -2,22 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Play, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { Reveal, MotionButton } from "@/components/ui/Reveal";
+import {
+  SITE_SETTINGS_CHANGED_EVENT,
+  getPublicSiteSettings,
+} from "@/lib/share-project-api";
 
 /**
  * Intro video section (landing + /intro).
  *
- * NOTE: No real intro video file/URL exists in the repo yet, so the
- * thumbnail is a still image (public/image/images1.jpg, fallback
- * /image/image3.webp). Set NEXT_PUBLIC_INTRO_VIDEO_URL to a video file
- * URL (mp4/webm/mov) or a YouTube link and the play button will embed
- * it; until then it shows a "coming soon" message. No fake video URL
- * is hard-coded here.
+ * Video URL is admin-managed: Admin Settings > "পরিচিতি ভিডিও (URL)"
+ * saves it as the `intro_video` site setting, fetched here via
+ * getPublicSiteSettings(). NEXT_PUBLIC_INTRO_VIDEO_URL is only a
+ * fallback when no admin URL is set. The thumbnail is a still image
+ * (public/image/images1.jpg, fallback /image/image3.webp). Until a
+ * video URL is set it shows a "coming soon" message. No fake video
+ * URL is hard-coded here.
  */
-const VIDEO_URL = process.env.NEXT_PUBLIC_INTRO_VIDEO_URL ?? "";
+const ENV_VIDEO_URL = process.env.NEXT_PUBLIC_INTRO_VIDEO_URL ?? "";
 
 function toEmbed(raw: string): { kind: "video" | "iframe"; src: string } | null {
   const url = raw.trim();
@@ -42,7 +47,29 @@ export function VideoIntroSection() {
   const [playing, setPlaying] = useState(false);
   const [thumbSrc, setThumbSrc] = useState("/image/images1.jpg");
   const [logoOk, setLogoOk] = useState(true);
-  const embed = toEmbed(VIDEO_URL);
+  const [videoUrl, setVideoUrl] = useState(ENV_VIDEO_URL);
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force)
+        .then((res) => {
+          if (!active) return;
+          const adminUrl = typeof res?.introVideo === "string" ? res.introVideo.trim() : "";
+          setVideoUrl(adminUrl || ENV_VIDEO_URL);
+        })
+        .catch(() => {});
+    };
+    load(false);
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
+
+  const embed = toEmbed(videoUrl);
 
   return (
     <section className="w-full px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
@@ -148,8 +175,8 @@ export function VideoIntroSection() {
             <Reveal variant="fade" duration={1} delay={0.4}>
             <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
               {t({
-                bn: "মালিকানা একটি ডিজিটাল রিয়েল এস্টেট প্ল্যাটফর্ম, যা সম্পত্তির মালিকানা সবার জন্য সহজ করে। বড় রিয়েল এস্টেট ক্রয়কে ছোট ছোট সাশ্রয়ী শেয়ারে ভাগ করা হয়, যাতে যেকোনো ব্যক্তি যাচাই করা প্রজেক্টে মাত্র ১,০০০ টাকা থেকে শেয়ার কিনতে পারেন। আপনার সম্পত্তির হোল্ডিং পরিচালনা করুন, আর্থিক তথ্য দেখুন, আর স্বচ্ছভাবে সম্পদ গড়ুন।",
-                en: "Malikana is a digital real estate purchase platform that makes property ownership accessible. We break down large real estate purchases into affordable shares, allowing anyone to buy shares in trusted projects, starting from 1,000 BDT. Manage your property holdings, track financial insights, and build wealth transparently.",
+                bn: "মালিকানা একটি ডিজিটাল শেয়ার মালিকানা প্ল্যাটফর্ম, যা যেকোনো প্রজেক্টে মালিকানা সবার জন্য সহজ করে। বড় প্রজেক্টের মালিকানাকে ছোট ছোট সাশ্রয়ী শেয়ারে ভাগ করা হয়, যাতে যেকোনো ব্যক্তি যাচাই করা প্রজেক্টে মাত্র ১,০০০ টাকা থেকে শেয়ার কিনতে পারেন। আপনার শেয়ার হোল্ডিং পরিচালনা করুন, আর্থিক তথ্য দেখুন, আর স্বচ্ছভাবে সম্পদ গড়ুন।",
+                en: "Malikana is a digital share-ownership platform that makes owning a share in any project accessible. We break down ownership of large projects into affordable shares, allowing anyone to buy shares in trusted projects, starting from 1,000 BDT. Manage your share holdings, track financial insights, and build wealth transparently.",
               })}
             </p>
             </Reveal>
