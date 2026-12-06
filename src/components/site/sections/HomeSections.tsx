@@ -34,14 +34,12 @@ import { ProjectCardImageSlider } from "@/components/ui/ProjectCardImageSlider";
 
 /* ─────────────── 1. How it works ─────────────── */
 
-// NOTE: The user said the phone-mockup photo is in the public folder named
-// "IMG one", but no file with that name exists in GitHub public/ or
-// public/image/ (checked 2026-12-05 — only agro1.jpg, car1.jpg, filed1.jpg,
-// image1-3.webp, images1.jpg, images3-8.jpg, logo.jpeg). So this section
-// uses /image/image1.webp (onError fallback /image/images1.jpg) for now.
-// When the user pushes "IMG one" from local VS Code (or confirms its exact
-// filename + extension), change this one line to e.g. "/image/IMG one.png".
-const HOW_IT_WORKS_IMAGE = "/image/image1.webp";
+// NOTE (2026-12-06): the user said the phone-mockup image is in
+// public/image/ as "IMG1" (voice heard "IMG1.sbg" — misheard extension).
+// The real file in GitHub public/image/ on branch rana is
+// "img1.svg" (lowercase, 973,780 bytes — an SVG wrapping a 1024x1536 PNG),
+// so this section uses /image/img1.svg (onError fallback /image/images1.jpg).
+const HOW_IT_WORKS_IMAGE = "/image/img1.svg";
 
 export function HowItWorks() {
   const { t } = useLang();
@@ -76,7 +74,7 @@ export function HowItWorks() {
       <div className="pointer-events-none absolute -left-20 top-10 h-64 w-64 rounded-full bg-emerald-200/50 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-16 right-0 h-72 w-72 rounded-full bg-teal-200/40 blur-3xl" />
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+        <div className="grid items-stretch gap-10 lg:grid-cols-2 lg:gap-14">
           {/* Left: eyebrow, heading, steps, CTA */}
           <div>
             <Reveal variant="zoom" duration={0.7} className="inline-flex">
@@ -144,10 +142,16 @@ export function HowItWorks() {
             </Reveal>
           </div>
 
-          {/* Right: phone mockup with coin icons */}
-          <Reveal variant="zoom" duration={0.7} delay={0.08} className="relative mx-auto w-full max-w-sm">
-            <div className="relative overflow-hidden rounded-[2.5rem] border-[10px] border-slate-900 bg-slate-900 shadow-2xl shadow-emerald-900/20">
-              <div className="relative h-[520px] w-full sm:h-[560px]">
+          {/* Right: phone mockup with coin icons — stretches to the full
+              height of the grid row (same height as the left steps column) */}
+          <Reveal variant="zoom" duration={0.7} delay={0.08} className="relative mx-auto h-full w-full max-w-sm">
+            <div className="relative h-full overflow-hidden rounded-[2.5rem] border-[10px] border-slate-900 bg-slate-900 shadow-2xl shadow-emerald-900/20">
+              {/* No fixed pixel height: the wrapper fills the full column
+                  height (h-full) on desktop, and on mobile — where the
+                  columns stack and the parent height is auto — its
+                  aspect ratio (the img1.svg viewBox, 128x190) gives it a
+                  proportional height from its width instead. */}
+              <div className="relative aspect-[128/190] h-full w-full">
                 <Image
                   src={HOW_IT_WORKS_IMAGE}
                   alt={t({ bn: "শেয়ার প্রজেক্ট অ্যাপ", en: "Share Project app" })}
