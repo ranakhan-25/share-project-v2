@@ -12,7 +12,7 @@ const properties: {
   position: string;
 }[] = [
   {
-    image: "/image/images4.jpg",
+    image: "/image/agro4.jpg",
     alt: { bn: "আধুনিক রিসোর্ট প্রপার্টি", en: "Modern resort property" },
     amount: { bn: "৳২৯,০০০/মাস", en: "৳29,000/month" },
     growth: { bn: "+৮% ↑", en: "+8% ↑" },
@@ -26,7 +26,7 @@ const properties: {
     position: "left-[45%] sm:left-[52%] top-[34%]",
   },
   {
-    image: "/image/images6.jpg",
+    image: "/image/car2.jpg",
     alt: { bn: "বাণিজ্যিক ভবন", en: "Commercial building" },
     amount: { bn: "৳১৫,০০০/মাস", en: "৳15,000/month" },
     growth: { bn: "+১২% ↑", en: "+12% ↑" },

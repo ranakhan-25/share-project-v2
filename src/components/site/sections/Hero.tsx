@@ -130,10 +130,10 @@ export function Hero() {
           <div className="relative z-10 py-5 sm:py-6">
             <Reveal variant="left" duration={0.7}>
               <h1 className="max-w-[620px] text-[29px] font-extrabold leading-[1.35] tracking-tight text-[#264b7f] sm:text-4xl lg:text-[40px]">
-                <span className="block">{t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক ", en: "Bangladesh's trusted" })}</span>
+                <span className="block">{t({ bn: "আপনার পছন্দ অনুযায়ী  ", en: "Bangladesh's trusted" })}</span>
                 <span className="block">
                   {t({ bn: "", en: "investment opportunities, " })}
-                  <span className="text-[#f18a00]">{t({ bn: "মালিকানা ", en: "all in one place" })}</span>
+                  <span className="text-[#f18a00]">{t({ bn: "সঠিক মালিকানা ", en: "all in one place" })}</span>
                 </span>
                 <span className="block">{t({ bn: "খুজুন", en: "for confident investing" })}</span>
               </h1>

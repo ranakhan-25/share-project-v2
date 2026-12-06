@@ -17,7 +17,7 @@ const properties = [
     },
   },
   {
-    image: "/image/images4.jpg",
+    image: "/image/agro4.jpg",
     alt: { bn: "আধুনিক বিলাসবহুল বাড়ি", en: "Modern luxury home" },
     title: { bn: "এক্সক্লুসিভ হোম", en: "Exclusive homes" },
     description: {

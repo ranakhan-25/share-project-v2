@@ -26,27 +26,70 @@ import { Reveal } from "@/components/ui/Reveal";
 export default function HomePage() {
   return (
     <div className="max-w-7xl mx-auto">
-      <Reveal variant="zoom" duration={0.7} className="w-full"><Hero /></Reveal>
-      <Reveal variant="up" duration={0.7} className="w-full"><StatsStrip /></Reveal>
-      <Reveal variant="left" duration={0.7} className="w-full"><BusinessCategoriesSection /></Reveal>
-      <Reveal variant="right" duration={0.7} className="w-full"><PlatformStatsSection /></Reveal>
-      <Reveal variant="up" duration={0.7} className="w-full"><FeaturedProjects /></Reveal>
-      <Reveal variant="right" duration={0.7} className="w-full"><GallerySection /></Reveal>
-      <Reveal variant="left" duration={0.7} className="w-full"><InvestIntroSection /></Reveal>
-      <Reveal variant="right" duration={0.7} className="w-full"><InquiryFormSection /></Reveal>
-      <Reveal variant="zoom" duration={0.7} className="w-full"><VideoIntroSection /></Reveal>
-      <Reveal variant="up" duration={0.7} className="w-full"><InvestorBenefitsSection /></Reveal>
-      <Reveal variant="left" duration={0.7} className="w-full"><TopOrganizationsSection /></Reveal>
-      <Reveal variant="fade" duration={0.7} className="w-full"><ArchitectureServices /></Reveal>
-      <Reveal variant="right" duration={0.7} className="w-full"><PartnerAudienceSection /></Reveal>
-      <Reveal variant="left" duration={0.7} className="w-full"><BuyerAudienceSection /></Reveal>
-      <Reveal variant="zoom" duration={0.7} className="w-full"><RentalIncomeSection /></Reveal>
-      <Reveal variant="up" duration={0.7} className="w-full"><PackagesSection placement="landing" /></Reveal>
-      <Reveal variant="right" duration={0.7} className="w-full"><ShareProjectFeatures /></Reveal>
-      <Reveal variant="left" duration={0.7} className="w-full"><BusinessFeature /></Reveal>
-      <Reveal variant="zoom" duration={0.7} className="w-full"><HowItWorks /></Reveal>
-      <Reveal variant="up" duration={0.7} className="w-full"><TrustedDeveloperSection /></Reveal>
-      <Reveal variant="up" duration={0.7} className="w-full"><TestimonialsCta /></Reveal>
+      <Reveal variant="zoom" duration={0.7} className="w-full">
+        <Hero />
+      </Reveal>
+      <Reveal variant="up" duration={0.7} className="w-full">
+        <StatsStrip />
+      </Reveal>
+      <Reveal variant="left" duration={0.7} className="w-full">
+        <BusinessCategoriesSection />
+      </Reveal>
+      <Reveal variant="right" duration={0.7} className="w-full">
+        <PlatformStatsSection />
+      </Reveal>
+      <Reveal variant="up" duration={0.7} className="w-full">
+        <FeaturedProjects />
+      </Reveal>
+      <Reveal variant="left" duration={0.7} className="w-full">
+        <TopOrganizationsSection />
+      </Reveal>
+      <Reveal variant="right" duration={0.7} className="w-full">
+        <GallerySection />
+      </Reveal>
+      <Reveal variant="left" duration={0.7} className="w-full">
+        <InvestIntroSection />
+      </Reveal>
+      <Reveal variant="right" duration={0.7} className="w-full">
+        <InquiryFormSection />
+      </Reveal>
+      <Reveal variant="zoom" duration={0.7} className="w-full">
+        <VideoIntroSection />
+      </Reveal>
+      <Reveal variant="up" duration={0.7} className="w-full">
+        <InvestorBenefitsSection />
+      </Reveal>
+
+      <Reveal variant="fade" duration={0.7} className="w-full">
+        <ArchitectureServices />
+      </Reveal>
+      <Reveal variant="right" duration={0.7} className="w-full">
+        <PartnerAudienceSection />
+      </Reveal>
+      <Reveal variant="left" duration={0.7} className="w-full">
+        <BuyerAudienceSection />
+      </Reveal>
+      <Reveal variant="zoom" duration={0.7} className="w-full">
+        <RentalIncomeSection />
+      </Reveal>
+      <Reveal variant="up" duration={0.7} className="w-full">
+        <PackagesSection placement="landing" />
+      </Reveal>
+      <Reveal variant="right" duration={0.7} className="w-full">
+        <ShareProjectFeatures />
+      </Reveal>
+      <Reveal variant="left" duration={0.7} className="w-full">
+        <BusinessFeature />
+      </Reveal>
+      <Reveal variant="zoom" duration={0.7} className="w-full">
+        <HowItWorks />
+      </Reveal>
+      <Reveal variant="up" duration={0.7} className="w-full">
+        <TrustedDeveloperSection />
+      </Reveal>
+      <Reveal variant="up" duration={0.7} className="w-full">
+        <TestimonialsCta />
+      </Reveal>
     </div>
   );
 }
