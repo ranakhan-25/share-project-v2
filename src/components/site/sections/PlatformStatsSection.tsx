@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Building2, Coins, FolderKanban, LayoutGrid } from "lucide-react";
 import { useLang } from "@/lib/i18n";
@@ -16,8 +17,8 @@ import {
  * Platform stats strip, shown right after the Business Categories
  * section on the landing page — same soft-card style as the
  * screenshot (icon circle on the left, small label above a big
- * Bengali-digit number), 4 across on desktop, 2 on tablet, stacked
- * on mobile. All four numbers are REAL data from public APIs:
+ * Bengali-digit number), 4 across on desktop, 2 across on tablet
+ * and on mobile (2x2 grid). All four numbers are REAL data from public APIs:
  * - লাইভ প্রজেক্ট: getPublicStats().liveProjects (published projects)
  * - মোট শেয়ার: sum of totalShares across published projects
  *   (getPublicProjects, page 1, limit 100)
@@ -25,6 +26,17 @@ import {
  *   with at least one published project (endpoint caps at 24)
  * - ক্যাটাগরি: getPublicCategories().length
  * Nothing here is hardcoded: while the data loads the cards show "—".
+ *
+ * Clicking a card takes the user to the matching existing view
+ * (no new routes; this click behaviour did not exist before):
+ * - লাইভ প্রজেক্ট -> /projects (that page only ever lists
+ *   published / live projects — there is no status filter param)
+ * - মোট শেয়ার -> /projects (project cards show total / sold
+ *   shares and price per share; /shares is a login redirect, so
+ *   it is deliberately NOT used here)
+ * - অর্গানাইজেশন -> /organizations (existing organisations list)
+ * - ক্যাটাগরি -> /projects/categories (existing categories list;
+ *   each category links to its /projects/category/<name> view)
  *
  * Animation (same smooth scroll feel as the rest of the landing
  * page): each card slides in from alternating sides (left / right,
@@ -103,21 +115,25 @@ export function PlatformStatsSection() {
       icon: FolderKanban,
       value: stats.liveProjects,
       label: { bn: "লাইভ প্রজেক্ট", en: "Live projects" },
+      href: "/projects",
     },
     {
       icon: Coins,
       value: stats.totalShares,
       label: { bn: "মোট শেয়ার", en: "Total shares" },
+      href: "/projects",
     },
     {
       icon: Building2,
       value: stats.organizations,
       label: { bn: "অর্গানাইজেশন", en: "Organizations" },
+      href: "/organizations",
     },
     {
       icon: LayoutGrid,
       value: stats.categories,
       label: { bn: "ক্যাটাগরি", en: "Categories" },
+      href: "/projects/categories",
     },
   ];
 
@@ -133,8 +149,9 @@ export function PlatformStatsSection() {
               delay={i * 0.08}
               className="h-full"
             >
-              <div
-                className={`flex h-full items-center gap-4 rounded-xl border px-5 py-5 shadow-sm sm:px-6 sm:py-6 ${CARD_STYLES[i].card}`}
+              <Link
+                href={item.href}
+                className={`flex h-full cursor-pointer items-center gap-4 rounded-xl border px-5 py-5 shadow-sm sm:px-6 sm:py-6 ${CARD_STYLES[i].card}`}
               >
                 <Reveal
                   variant="zoom"
@@ -159,7 +176,7 @@ export function PlatformStatsSection() {
                     )}
                   </p>
                 </Reveal>
-              </div>
+              </Link>
             </Reveal>
           ))}
         </div>
