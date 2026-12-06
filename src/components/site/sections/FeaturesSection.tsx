@@ -59,7 +59,31 @@ export function ShareProjectFeatures() {
       className="relative w-full overflow-hidden py-2 text-ink-950 sm:pb-3 sm:pt-10"
       style={{ backgroundColor: sectionColors.features }}
     >
-      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+      {/* Designed background: the admin-set features colour stays as the
+          base; layered emerald/lime glows, a fine dot pattern and soft
+          outline rings sit on top so the section reads as designed
+          rather than a flat colour. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 85% 8%, rgba(16,185,129,0.18), transparent 42%), radial-gradient(circle at 6% 92%, rgba(190,242,100,0.40), transparent 46%), radial-gradient(circle at 50% 0%, rgba(255,255,255,0.60), transparent 55%)",
+          }}
+        />
+        <div
+          className="absolute inset-0 opacity-40"
+          style={{
+            backgroundImage: "radial-gradient(rgba(5,150,105,0.16) 1px, transparent 1px)",
+            backgroundSize: "22px 22px",
+          }}
+        />
+        <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full border-[28px] border-emerald-500/10" />
+        <div className="absolute -bottom-28 -left-20 h-80 w-80 rounded-full border-[36px] border-lime-400/25" />
+        <div className="absolute right-[12%] top-10 hidden h-3 w-3 rotate-45 bg-emerald-500/25 lg:block" />
+        <div className="absolute bottom-16 left-[6%] hidden h-2.5 w-2.5 rotate-45 bg-lime-500/30 lg:block" />
+      </div>
+      <div className="relative mx-auto w-full px-4 sm:px-6 lg:px-8">
         
         {/* Top Heading */}
         <div className="flex flex-col items-center text-center">

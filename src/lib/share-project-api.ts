@@ -362,7 +362,10 @@ export type ContactInquiryPayload = {
 
 export async function submitContactInquiry(dto: ContactInquiryPayload) {
   const response = await api.post(`${ROOT}/public/contact`, dto);
-  return unwrap<{ success?: boolean; message?: string }>(response.data);
+  // Backend saves the inquiry first, then tries email: the response may
+  // carry emailSent:false when mail env is missing — the submission is
+  // still saved, so callers treat a resolved response as receipt.
+  return unwrap<{ success?: boolean; saved?: boolean; emailSent?: boolean; inquiryUuid?: string; message?: string }>(response.data);
 }
 
 export type LocationDistrict = {
