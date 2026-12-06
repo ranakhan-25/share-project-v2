@@ -60,7 +60,7 @@ export function InvestorBenefitsSection() {
               <motion.div
                 initial={{ opacity: 0, y: 14, scale: 0.98 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: false, amount: 0.35 }}
+                viewport={{ once: true, amount: 0.35 }}
                 transition={{ duration: 0.7, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
                 whileHover={{ y: -2, transition: { duration: 0.25 } }}
                 className="relative mx-auto h-56 w-full max-w-[260px] sm:h-52 lg:h-60"
@@ -68,7 +68,7 @@ export function InvestorBenefitsSection() {
                 <motion.div
                   initial={{ opacity: 0.4, scale: 0.78 }}
                   whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: false, amount: 0.35 }}
+                  viewport={{ once: true, amount: 0.35 }}
                   transition={{ duration: 1.4, delay: index * 0.08 + 0.08, ease: "easeOut" }}
                   className="absolute left-1/2 top-[46%] h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-b from-sky-300 via-sky-100 to-violet-300 sm:h-40 sm:w-40 lg:h-48 lg:w-48"
                 />

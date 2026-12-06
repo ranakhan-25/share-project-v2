@@ -124,7 +124,7 @@ export function PlatformStatsSection() {
   return (
     <section className="w-full py-6 sm:py-8">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {items.map((item, i) => (
             <Reveal
               key={item.label.en}
