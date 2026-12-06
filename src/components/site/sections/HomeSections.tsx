@@ -7,8 +7,6 @@ import { motion } from "motion/react";
 import {
   ArrowRight,
   Award,
-  Banknote,
-  Coins,
   BarChart3,
   Building2,
   LineChart,
@@ -142,47 +140,29 @@ export function HowItWorks() {
             </Reveal>
           </div>
 
-          {/* Right: phone mockup with coin icons — stretches to the full
-              height of the grid row (same height as the left steps column) */}
-          <Reveal variant="zoom" duration={0.7} delay={0.08} className="relative mx-auto h-full w-full max-w-sm">
-            <div className="relative h-full overflow-hidden rounded-[2.5rem] border-[10px] border-slate-900 bg-slate-900 shadow-2xl shadow-emerald-900/20">
-              {/* No fixed pixel height: the wrapper fills the full column
-                  height (h-full) on desktop, and on mobile — where the
-                  columns stack and the parent height is auto — its
-                  aspect ratio (the img1.svg viewBox, 128x190) gives it a
-                  proportional height from its width instead. */}
-              <div className="relative aspect-[128/190] h-full w-full">
-                <Image
-                  src={HOW_IT_WORKS_IMAGE}
-                  alt={t({ bn: "শেয়ার প্রজেক্ট অ্যাপ", en: "Share Project app" })}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 400px"
-                  className="object-cover"
-                  onError={(e) => {
-                    e.currentTarget.src = "/image/images1.jpg";
-                  }}
-                />
-              </div>
-              <span className="absolute left-1/2 top-0 h-6 w-32 -translate-x-1/2 rounded-b-2xl bg-slate-900" />
+          {/* Right: image only (2026-12-06) — the black/dark phone-frame
+              container is removed entirely: no slate-900 background, border,
+              rounded frame, notch or floating coin badges. Only the image
+              remains, filling the whole right column. Height is the same as
+              the left steps column (grid items-stretch + h-full). */}
+          <Reveal variant="zoom" duration={0.7} delay={0.08} className="relative h-full w-full">
+            {/* No fixed pixel height: the wrapper fills the full column
+                height (h-full) on desktop, and on mobile — where the
+                columns stack and the parent height is auto — its
+                aspect ratio (the img1.svg viewBox, 128x190) gives it a
+                proportional height from its width instead. */}
+            <div className="relative aspect-[128/190] h-full w-full overflow-hidden">
+              <Image
+                src={HOW_IT_WORKS_IMAGE}
+                alt={t({ bn: "শেয়ার প্রজেক্ট অ্যাপ", en: "Share Project app" })}
+                fill
+                sizes="(max-width: 1024px) 100vw, 600px"
+                className="object-cover"
+                onError={(e) => {
+                  e.currentTarget.src = "/image/images1.jpg";
+                }}
+              />
             </div>
-            <span
-              aria-hidden
-              className="absolute -left-3 top-16 grid h-14 w-14 place-items-center rounded-full bg-white text-amber-500 shadow-xl ring-4 ring-amber-100 sm:-left-6"
-            >
-              <Coins className="h-7 w-7" />
-            </span>
-            <span
-              aria-hidden
-              className="absolute -right-2 bottom-28 grid h-12 w-12 place-items-center rounded-full bg-white text-emerald-600 shadow-xl ring-4 ring-emerald-100 sm:-right-5"
-            >
-              <Banknote className="h-6 w-6" />
-            </span>
-            <span
-              aria-hidden
-              className="absolute -top-3 right-10 grid h-10 w-10 place-items-center rounded-full bg-amber-400 text-white shadow-lg"
-            >
-              <Coins className="h-5 w-5" />
-            </span>
           </Reveal>
         </div>
       </div>
