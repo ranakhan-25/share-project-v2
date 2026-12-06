@@ -38,10 +38,10 @@ export function BusinessFeature() {
       <div className="mx-auto grid w-full items-start gap-14 px-4 sm:px-6 lg:px-8 lg:grid-cols-2">
         {/* Left Content */}
         <motion.div
-          initial={{ opacity: 0, x: -48 }}
+          initial={{ opacity: 0, x: -14 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: false, amount: 0.3 }}
-          transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
           <h2 className="font-serif text-6xl italic tracking-tight text-[#C8A265] sm:text-7xl">
             {t({ bn: "ব্যবসা", en: "Business" })}
@@ -58,10 +58,10 @@ export function BusinessFeature() {
             {features.map((item, i) => (
               <motion.li
                 key={i}
-                initial={{ opacity: 0, x: -24 }}
+                initial={{ opacity: 0, x: -12 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: false, amount: 0.3 }}
-                transition={{ duration: 1, delay: i * 0.2, ease: [0.22, 1, 0.36, 1] }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 className="flex items-start gap-3 text-slate-700"
               >
                 <Check
@@ -74,7 +74,7 @@ export function BusinessFeature() {
           </ul>
 
           {/* 🎯 বাটনটি rounded-full করা হয়েছে এবং শ্যাডো যোগ করা হয়েছে */}
-          <MotionButton delay={0.6} className="mt-10 inline-block">
+          <MotionButton delay={0.08} className="mt-10 inline-block">
           <button className="flex items-center gap-2 rounded-full bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition hover:scale-[1.02] hover:bg-emerald-700 active:scale-95">
             {t({ bn: "ফ্রি ট্রায়াল শুরু করুন", en: "Start Free Trial" })}
             <ArrowRight className="h-4 w-4" />
@@ -84,10 +84,10 @@ export function BusinessFeature() {
 
         {/* Right Image */}
         <motion.div
-          initial={{ opacity: 0, x: 48, scale: 0.96 }}
+          initial={{ opacity: 0, x: 14, scale: 0.98 }}
           whileInView={{ opacity: 1, x: 0, scale: 1 }}
-          viewport={{ once: false, amount: 0.25 }}
-          transition={{ duration: 2, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="relative"
         >
           {/* মেইন ড্যাশবোর্ড ইমেজ */}
@@ -102,7 +102,7 @@ export function BusinessFeature() {
           </div>
 
           {/* ছোট ওভারল্যাপিং ইমেজ (ঐচ্ছিক) */}
-          <Reveal variant="zoom" duration={1} delay={0.6} className="absolute -bottom-6 -left-6 h-32 w-48 overflow-hidden rounded-lg border-4 border-white shadow-lg shadow-black/10 sm:h-40 sm:w-64">
+          <Reveal variant="zoom" duration={0.7} delay={0.08} className="absolute -bottom-6 -left-6 h-32 w-48 overflow-hidden rounded-lg border-4 border-white shadow-lg shadow-black/10 sm:h-40 sm:w-64">
             <Image
               src="/image/images7.jpg" // আপনার ইমেজের পাথ দিন
               alt="Team member"

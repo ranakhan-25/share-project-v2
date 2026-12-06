@@ -51,25 +51,68 @@ export function InvestorBenefitsSection() {
   return (
     <section
       aria-label={t({ bn: "সহজ, স্মার্ট ও বিশ্বস্ত বিনিয়োগ", en: "Easy, smart and trusted investing" })}
-      className="bg-white py-8 sm:py-10"
+      className="relative overflow-hidden py-8 sm:py-10"
+      style={{
+        background:
+          "radial-gradient(720px 340px at 8% -10%, rgba(16,185,129,0.16), transparent 62%), radial-gradient(640px 320px at 96% 108%, rgba(245,158,11,0.16), transparent 62%), linear-gradient(180deg, #FDFCF7 0%, #F2FAF5 50%, #FDF7E9 100%)",
+      }}
     >
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-10 px-4 sm:grid-cols-3 sm:gap-6 sm:px-6 lg:gap-10">
+      {/* হালকা ডট প্যাটার্ন — সেকশনটিকে অন্য সেকশন থেকে আলাদা লুক দেয় */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: "radial-gradient(rgba(16,185,129,0.13) 1px, transparent 1px)",
+          backgroundSize: "26px 26px",
+          maskImage:
+            "linear-gradient(180deg, transparent 0%, black 18%, black 82%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(180deg, transparent 0%, black 18%, black 82%, transparent 100%)",
+        }}
+      />
+      {/* সাজানো রিং — এমারাল্ড (উপরে-বামে) ও অ্যাম্বার (নিচে-ডানে) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border border-emerald-600/15"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-12 -top-12 h-48 w-48 rounded-full border border-emerald-600/10"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-28 -right-20 h-80 w-80 rounded-full border border-amber-500/15"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-16 -right-8 h-52 w-52 rounded-full border border-amber-500/10"
+      />
+      {/* নরম রঙের গ্লো */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-16 top-1/3 h-56 w-56 rounded-full bg-emerald-300/20 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-10 bottom-0 h-56 w-56 rounded-full bg-amber-300/20 blur-3xl"
+      />
+      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 gap-10 px-4 sm:grid-cols-3 sm:gap-6 sm:px-6 lg:gap-10">
         {benefits.map((benefit, index) => (
-          <Reveal key={benefit.badge} variant={index % 2 === 0 ? "left" : "right"} duration={1} delay={index * 0.2} y={24}>
+          <Reveal key={benefit.badge} variant={index % 2 === 0 ? "left" : "right"} duration={0.7} delay={index * 0.08} y={14}>
             <article className="text-center">
               <motion.div
-                initial={{ opacity: 0, y: 18, scale: 0.96 }}
+                initial={{ opacity: 0, y: 14, scale: 0.98 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: false, amount: 0.35 }}
-                transition={{ duration: 1.2, delay: index * 0.12, ease: [0.16, 1, 0.3, 1] }}
-                whileHover={{ y: -5, scale: 1.03, transition: { duration: 0.25 } }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ duration: 0.7, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                whileHover={{ y: -2, transition: { duration: 0.25 } }}
                 className="relative mx-auto h-56 w-full max-w-[260px] sm:h-52 lg:h-60"
               >
                 <motion.div
                   initial={{ opacity: 0.4, scale: 0.78 }}
                   whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: false, amount: 0.35 }}
-                  transition={{ duration: 1.4, delay: index * 0.12 + 0.08, ease: "easeOut" }}
+                  viewport={{ once: true, amount: 0.35 }}
+                  transition={{ duration: 1.4, delay: index * 0.08 + 0.08, ease: "easeOut" }}
                   className="absolute left-1/2 top-[46%] h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-b from-sky-300 via-sky-100 to-violet-300 sm:h-40 sm:w-40 lg:h-48 lg:w-48"
                 />
                 <Image
@@ -109,12 +152,12 @@ export function InvestorBenefitsSection() {
                 )}
               </motion.div>
 
-              <Reveal variant="up" duration={1} delay={0.2}>
+              <Reveal variant="up" duration={0.7} delay={0.08}>
               <h2 className="mt-4 text-lg font-bold text-slate-800">
                 {t(benefit.title)}
               </h2>
               </Reveal>
-              <Reveal variant="fade" duration={1} delay={0.4}>
+              <Reveal variant="fade" duration={0.7} delay={0.16}>
               <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-600">
                 {t(benefit.description)}
               </p>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion } from "motion/react";
 import {
   AlertCircle,
@@ -11,7 +12,7 @@ import {
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { Reveal, MotionButton } from "@/components/ui/Reveal";
-import { submitContactInquiry } from "@/lib/share-project-api";
+import { getPublicSiteSettings, SITE_SETTINGS_CHANGED_EVENT, submitContactInquiry } from "@/lib/share-project-api";
 
 type FormValues = {
   name: string;
@@ -36,6 +37,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INPUT_CLASS =
   "w-full rounded-none border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30";
 
+// Fallback image under the left text when the admin has set no inquiry
+// image (verified to exist in public/image/).
+const INQUIRY_IMAGE_FALLBACK = "/image/images1.jpg";
+
 export function InquiryFormSection() {
   const { t } = useLang();
   const formRef = useRef<HTMLFormElement>(null);
@@ -44,6 +49,34 @@ export function InquiryFormSection() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [serverMessage, setServerMessage] = useState("");
+
+  // Admin-managed image shown under the left text (fallback: repo image).
+  const [inquiryImage, setInquiryImage] = useState(INQUIRY_IMAGE_FALLBACK);
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force)
+        .then((res) => {
+          if (!active) return;
+          if (typeof res?.inquiryImage === "string" && res.inquiryImage.trim()) {
+            setInquiryImage(res.inquiryImage);
+          } else {
+            setInquiryImage(INQUIRY_IMAGE_FALLBACK);
+          }
+        })
+        .catch(() => {
+          if (active) setInquiryImage(INQUIRY_IMAGE_FALLBACK);
+        });
+    };
+    load(false);
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
 
   const scrollToForm = () => {
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -105,16 +138,16 @@ export function InquiryFormSection() {
   return (
     <section className="mx-auto w-full max-w-7xl">
       <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="relative overflow-hidden rounded-none border-y border-emerald-900/10 bg-[#F3F8F3] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12"
         >
-          <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
-            {/* Left: play button + heading + paragraph */}
-            <div>
-              <Reveal variant="zoom" duration={1}>
+          <div className="relative grid grid-cols-1 items-stretch gap-10 lg:grid-cols-2 lg:gap-14">
+            {/* Left: play button + heading + paragraph + image */}
+            <div className="flex flex-col">
+              <Reveal variant="zoom" duration={0.7}>
               <span className="relative inline-flex">
                 <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-emerald-500/40" />
                 <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-emerald-500/25 [animation-delay:750ms]" />
@@ -129,26 +162,43 @@ export function InquiryFormSection() {
               </span>
               </Reveal>
 
-              <Reveal variant="up" duration={2} delay={0.2}>
+              <Reveal variant="up" duration={0.7} delay={0.08}>
               <h2 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[2.5rem] lg:leading-[1.15]">
                 {t({
-                  bn: "শেয়ার প্রজেক্টের মাধ্যমে প্রজেক্টে বিনিয়োগ বা নিজের প্রজেক্ট জমা দিতে চান?",
-                  en: "Want to invest in a project or submit your own project through Share Project?",
+                  bn: "মালিকানার মাধ্যমে প্রজেক্টে বিনিয়োগ বা নিজের প্রজেক্ট জমা দিতে চান?",
+                  en: "Want to invest in a project or submit your own project through Malikana?",
                 })}
               </h2>
               </Reveal>
-              <Reveal variant="fade" duration={1} delay={0.4}>
+              <Reveal variant="fade" duration={0.7} delay={0.16}>
               <p className="mt-4 leading-relaxed text-slate-600">
                 {t({
-                  bn: "আপনি যদি যাচাই করা প্রজেক্টে শেয়ার কিনতে চান, অথবা আপনার নিজের প্রজেক্ট শেয়ার প্রজেক্টে তালিকাভুক্ত করতে চান, তাহলে ফর্মটি সঠিক তথ্য দিয়ে পূরণ করুন। আমাদের দল যাচাই করে আপনার সাথে যোগাযোগ করবে।",
-                  en: "If you want to buy shares in a verified project, or list your own project on Share Project, fill in the form with the correct information. Our team will verify it and get in touch with you.",
+                  bn: "আপনি যদি যাচাই করা প্রজেক্টে শেয়ার কিনতে চান, অথবা আপনার নিজের প্রজেক্ট মালিকানায় তালিকাভুক্ত করতে চান, তাহলে ফর্মটি সঠিক তথ্য দিয়ে পূরণ করুন। আমাদের দল যাচাই করে আপনার সাথে যোগাযোগ করবে।",
+                  en: "If you want to buy shares in a verified project, or list your own project on Malikana, fill in the form with the correct information. Our team will verify it and get in touch with you.",
                 })}
               </p>
+              </Reveal>
+
+              {/* Image under the left text: fills the remaining column height
+                  on desktop so the left column matches the form height. */}
+              <Reveal variant="fade" duration={0.7} delay={0.24} className="relative mt-8 aspect-[16/10] w-full flex-1 overflow-hidden lg:mt-10 lg:aspect-auto">
+                <Image
+                  src={inquiryImage}
+                  alt={t({ bn: "মালিকানা — অনুসন্ধান", en: "Malikana — Inquiry" })}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="rounded-none object-cover"
+                  onError={(e) => {
+                    if (!e.currentTarget.src.includes("images1.jpg")) {
+                      e.currentTarget.src = INQUIRY_IMAGE_FALLBACK;
+                    }
+                  }}
+                />
               </Reveal>
             </div>
 
             {/* Right: white form card */}
-            <Reveal variant="right" duration={2} delay={0.2} className="w-full">
+            <Reveal variant="right" duration={0.7} delay={0.08} className="w-full">
             <form
               ref={formRef}
               id="inquiry-form"

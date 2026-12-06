@@ -509,6 +509,40 @@ export async function getAdminProjectFavorites(projectUuid?: string) {
   return unwrap<any>(res);
 }
 
+export type InquiryStatus = "pending" | "approved" | "denied";
+
+export type InquiryRecord = {
+  id?: string | number;
+  uuid?: string;
+  name?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  message?: string;
+  status?: string;
+  submittedAt?: string | null;
+  decidedAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  [key: string]: unknown;
+};
+
+/* ==================== ADMIN INQUIRIES (contact form submissions) ==================== */
+
+export async function getAdminInquiries() {
+  const res = await request("/share-project/admin/inquiries", {
+    params: { limit: 100 },
+  });
+  return unwrap<InquiryRecord>(res);
+}
+
+export async function decideAdminInquiry(uuid: string, status: "approved" | "denied") {
+  return request(`/share-project/admin/inquiries/${encodeURIComponent(uuid)}/decision`, {
+    method: "PATCH",
+    body: { status },
+  });
+}
+
 export async function setProjectOwnerLeadPermit(uuid: string, allowOwnerLeadView: boolean) {
   return request(`/share-project/admin/projects/${encodeURIComponent(uuid)}/owner-lead-permit`, {
     method: "PATCH",
@@ -534,6 +568,21 @@ export async function updateAdminSiteSettings(payload: {
   heroImageUrl?: string;
   heroSliderImages?: string[];
   galleryImages?: string[];
+  introVideo?: string;
+  trustedDeveloperImage?: string;
+  investIntroImage?: string;
+  inquiryImage?: string;
+  experienceStats?: Array<{ valueBn?: string; valueEn?: string; labelBn?: string; labelEn?: string }>;
+  testimonials?: Array<{
+    nameBn?: string;
+    nameEn?: string;
+    roleBn?: string;
+    roleEn?: string;
+    quoteBn?: string;
+    quoteEn?: string;
+    rating?: number;
+    avatarGradient?: string;
+  }>;
   partnerLogos?: string[];
   siteLogoUrl?: string;
   contactPhone?: string;
@@ -549,6 +598,45 @@ export async function updateAdminSiteSettings(payload: {
     body: payload,
   });
 }
+
+/* Upload a site-setting image/video file (MinIO, via the backend).
+ * Returns { url (minio://...), publicUrl, fileName, mimeType, size }.
+ * The caller puts `publicUrl` into the URL field; Save then stores it
+ * exactly like a hand-typed URL. */
+export async function uploadSiteSettingFile(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  const token = getAuthToken();
+  const res = await fetch(
+    `${API_BASE}/realbizpro/api/v1/share-project/admin/site-settings/upload`,
+    {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+    },
+  );
+  const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!res.ok) {
+    const errorMsg =
+      (data && typeof data.message === "string" ? data.message : null) ||
+      (data && Array.isArray(data.message) ? data.message.join(", ") : null) ||
+      (data && typeof data.error === "string" ? data.error : null) ||
+      `Upload failed with status ${res.status}`;
+    throw new Error(errorMsg);
+  }
+  const body =
+    data && typeof data === "object" && "data" in data
+      ? ((data as Record<string, unknown>).data as Record<string, unknown>)
+      : data;
+  return {
+    url: typeof body?.url === "string" ? body.url : "",
+    publicUrl: typeof body?.publicUrl === "string" ? body.publicUrl : "",
+    fileName: typeof body?.fileName === "string" ? body.fileName : file.name,
+    mimeType: typeof body?.mimeType === "string" ? body.mimeType : file.type,
+    size: typeof body?.size === "number" ? body.size : file.size,
+  };
+}
+
 
 /* ==================== PACKAGES & SUBSCRIPTIONS ==================== */
 
@@ -616,3 +704,4 @@ export async function deleteAdminMouzaMap(uuid: string) {
     method: "DELETE",
   });
 }
+

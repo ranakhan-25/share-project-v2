@@ -362,7 +362,10 @@ export type ContactInquiryPayload = {
 
 export async function submitContactInquiry(dto: ContactInquiryPayload) {
   const response = await api.post(`${ROOT}/public/contact`, dto);
-  return unwrap<{ success?: boolean; message?: string }>(response.data);
+  // Backend saves the inquiry first, then tries email: the response may
+  // carry emailSent:false when mail env is missing — the submission is
+  // still saved, so callers treat a resolved response as receipt.
+  return unwrap<{ success?: boolean; saved?: boolean; emailSent?: boolean; inquiryUuid?: string; message?: string }>(response.data);
 }
 
 export type LocationDistrict = {
@@ -759,6 +762,12 @@ export type PublicSiteSettings = {
   heroImageUrl: string;
   heroSliderImages: string[];
   galleryImages: string[];
+  introVideo: string;
+  trustedDeveloperImage: string;
+  investIntroImage: string;
+  inquiryImage: string;
+  experienceStats: ExperienceStat[];
+  testimonials: Testimonial[];
   partnerLogos: string[];
   siteLogoUrl: string;
   contactPhone: string;
@@ -782,10 +791,98 @@ export const DEFAULT_GALLERY_IMAGES: string[] = [
   "/image/car1.jpg",
 ];
 
+export type ExperienceStat = {
+  valueBn: string;
+  valueEn: string;
+  labelBn: string;
+  labelEn: string;
+};
+
+// Current "আমাদের অভিজ্ঞতা" (Our Experience) stats — the defaults shown on
+// the landing page until the admin changes them in Admin Settings.
+export const DEFAULT_EXPERIENCE_STATS: ExperienceStat[] = [
+  {
+    valueBn: "২০+ বছর",
+    valueEn: "20+ Year",
+    labelBn: "আর্কিটেকচার এক্সপেরিয়েন্স",
+    labelEn: "ARCHITECTURE EXPERIENCE",
+  },
+  {
+    valueBn: "২৫+ বছর",
+    valueEn: "25+ Year",
+    labelBn: "প্রজেক্ট ম্যানেজিং এক্সপেরিয়েন্স",
+    labelEn: "PROJECT MANAGING EXPERIENCE",
+  },
+  {
+    valueBn: "১৫+ বছর",
+    valueEn: "15+ Year",
+    labelBn: "কনস্ট্রাকশন এক্সপেরিয়েন্স",
+    labelEn: "CONSTRUCTION EXPERIENCE",
+  },
+  {
+    valueBn: "একসাথে",
+    valueEn: "All in one place",
+    labelBn: "সমন্বিত সেবা",
+    labelEn: "INTEGRATED SERVICES",
+  },
+];
+
+export type Testimonial = {
+  nameBn: string;
+  nameEn: string;
+  roleBn: string;
+  roleEn: string;
+  quoteBn: string;
+  quoteEn: string;
+  rating: number;
+  avatarGradient: string;
+};
+
+// Current "যাঁরা আমাদের সঙ্গে পথ চলছেন" (Testimonials) — the defaults
+// shown on the landing page until the admin changes them in Admin Settings.
+export const DEFAULT_TESTIMONIALS: Testimonial[] = [
+  {
+    nameBn: "রাকিবুল ইসলাম",
+    nameEn: "Rakibul Islam",
+    roleBn: "ব্যবসায়ী, ঢাকা",
+    roleEn: "Businessman, Dhaka",
+    quoteBn: "প্রতিটি কিস্তির হিসাব ড্যাশবোর্ডে পরিষ্কার দেখতে পারি। এই স্বচ্ছতাই আমাকে সবচেয়ে বেশি আস্থা দিয়েছে।",
+    quoteEn: "I can see every instalment clearly on the dashboard. That transparency gives me the most confidence.",
+    rating: 5,
+    avatarGradient: "from-emerald-400 to-teal-500",
+  },
+  {
+    nameBn: "সাবরিনা আহমেদ",
+    nameEn: "Sabrina Ahmed",
+    roleBn: "ব্যাংকার, চট্টগ্রাম",
+    roleEn: "Banker, Chattogram",
+    quoteBn: "ছোট অংকে শুরু করে এখন আমার তিনটি প্রজেক্টে শেয়ার আছে। রিপোর্টগুলো সত্যিই পেশাদার।",
+    quoteEn: "I started small and now hold shares in three projects. The reports are truly professional.",
+    rating: 5,
+    avatarGradient: "from-sky-400 to-indigo-500",
+  },
+  {
+    nameBn: "তানভীর হোসেন",
+    nameEn: "Tanvir Hossain",
+    roleBn: "প্রবাসী বিনিয়োগকারী",
+    roleEn: "Expat investor",
+    quoteBn: "দেশের বাইরে থেকেও পুরো পোর্টফোলিও নিয়ন্ত্রণে রাখতে পারি — বাংলা ইন্টারফেসটা বড় সুবিধা।",
+    quoteEn: "I manage my whole portfolio from abroad — the Bangla interface is a big plus.",
+    rating: 5,
+    avatarGradient: "from-amber-300 to-orange-500",
+  },
+];
+
 const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   heroImageUrl: "/image/images1.jpg",
   heroSliderImages: ["/image/images1.jpg"],
   galleryImages: [...DEFAULT_GALLERY_IMAGES],
+  introVideo: "",
+  trustedDeveloperImage: "",
+  investIntroImage: "",
+  inquiryImage: "",
+  experienceStats: [...DEFAULT_EXPERIENCE_STATS],
+  testimonials: [...DEFAULT_TESTIMONIALS],
   partnerLogos: [],
   siteLogoUrl: "/image/logo.jpeg",
   contactPhone: "01897621295",
@@ -826,6 +923,50 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
       const resolvedGallery = Array.isArray(data?.galleryImages)
         ? data.galleryImages.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
         : [];
+      const rawExperienceStats = Array.isArray(data?.experienceStats) ? data.experienceStats : [];
+      const sanitizedExperienceStats = rawExperienceStats.slice(0, 4).map((s: any) => ({
+        valueBn: typeof s?.valueBn === "string" ? s.valueBn : "",
+        valueEn: typeof s?.valueEn === "string" ? s.valueEn : "",
+        labelBn: typeof s?.labelBn === "string" ? s.labelBn : "",
+        labelEn: typeof s?.labelEn === "string" ? s.labelEn : "",
+      }));
+      // Per-field fallback: an empty admin field keeps its current default.
+      const mergedExperienceStats = DEFAULT_EXPERIENCE_STATS.map((def, i) => ({
+        valueBn: sanitizedExperienceStats[i]?.valueBn?.trim() ? sanitizedExperienceStats[i].valueBn : def.valueBn,
+        valueEn: sanitizedExperienceStats[i]?.valueEn?.trim() ? sanitizedExperienceStats[i].valueEn : def.valueEn,
+        labelBn: sanitizedExperienceStats[i]?.labelBn?.trim() ? sanitizedExperienceStats[i].labelBn : def.labelBn,
+        labelEn: sanitizedExperienceStats[i]?.labelEn?.trim() ? sanitizedExperienceStats[i].labelEn : def.labelEn,
+      }));
+      const rawTestimonials = Array.isArray(data?.testimonials) ? data.testimonials : [];
+      const sanitizedTestimonials = rawTestimonials.slice(0, 6).map((s: any) => ({
+        nameBn: typeof s?.nameBn === "string" ? s.nameBn : "",
+        nameEn: typeof s?.nameEn === "string" ? s.nameEn : "",
+        roleBn: typeof s?.roleBn === "string" ? s.roleBn : "",
+        roleEn: typeof s?.roleEn === "string" ? s.roleEn : "",
+        quoteBn: typeof s?.quoteBn === "string" ? s.quoteBn : "",
+        quoteEn: typeof s?.quoteEn === "string" ? s.quoteEn : "",
+        rating: typeof s?.rating === "number" && Number.isFinite(s.rating) ? Math.min(5, Math.max(1, Math.round(s.rating))) : 5,
+        avatarGradient: typeof s?.avatarGradient === "string" ? s.avatarGradient : "",
+      }));
+      // Array-level fallback: a non-empty admin list is used as-is (with
+      // per-field fallback to the same-index default); otherwise the
+      // current defaults are shown.
+      const mergedTestimonials =
+        sanitizedTestimonials.length > 0
+          ? sanitizedTestimonials.map((s, i) => {
+              const def = DEFAULT_TESTIMONIALS[i];
+              return {
+                nameBn: s.nameBn.trim() ? s.nameBn : def?.nameBn || "",
+                nameEn: s.nameEn.trim() ? s.nameEn : def?.nameEn || "",
+                roleBn: s.roleBn.trim() ? s.roleBn : def?.roleBn || "",
+                roleEn: s.roleEn.trim() ? s.roleEn : def?.roleEn || "",
+                quoteBn: s.quoteBn.trim() ? s.quoteBn : def?.quoteBn || "",
+                quoteEn: s.quoteEn.trim() ? s.quoteEn : def?.quoteEn || "",
+                rating: s.rating,
+                avatarGradient: s.avatarGradient.trim() ? s.avatarGradient : def?.avatarGradient || "from-emerald-400 to-teal-500",
+              };
+            })
+          : [...DEFAULT_TESTIMONIALS];
       const fallbackHero = resolveBackendAssetUrl(data?.heroImageUrl) || DEFAULT_SITE_SETTINGS.heroImageUrl;
       const mergedColors: Record<LandingSectionColorKey, string> = {
         ...DEFAULT_LANDING_SECTION_COLORS,
@@ -841,6 +982,15 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
         heroImageUrl: resolvedSlides[0] || fallbackHero,
         heroSliderImages: resolvedSlides.length > 0 ? resolvedSlides : [fallbackHero],
         galleryImages: resolvedGallery.length > 0 ? resolvedGallery : [...DEFAULT_GALLERY_IMAGES],
+        introVideo: typeof data?.introVideo === "string" ? data.introVideo : "",
+        trustedDeveloperImage:
+          resolveBackendAssetUrl(data?.trustedDeveloperImage) || "",
+        investIntroImage:
+          resolveBackendAssetUrl(data?.investIntroImage) || "",
+        inquiryImage:
+          resolveBackendAssetUrl(data?.inquiryImage) || "",
+        experienceStats: mergedExperienceStats,
+        testimonials: mergedTestimonials,
         partnerLogos: resolvedPartners,
         siteLogoUrl: resolveBackendAssetUrl(data?.siteLogoUrl) || DEFAULT_SITE_SETTINGS.siteLogoUrl,
         contactPhone: data?.contactPhone || DEFAULT_SITE_SETTINGS.contactPhone,
@@ -1036,5 +1186,6 @@ export async function getPublicMouzaMaps(filters?: {
     fileUrl: resolveBackendAssetUrl(r.fileUrl),
   }));
 }
+
 
 

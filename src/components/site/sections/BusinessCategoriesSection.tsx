@@ -55,7 +55,7 @@ export function BusinessCategoriesSection() {
       style={{ backgroundColor: sectionColors.businessCategories }}
     >
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <Reveal variant="up" duration={2} className="text-center">
+        <Reveal variant="up" duration={0.7} className="text-center">
           <SectionHeading
             align="center"
             eyebrow={{
@@ -79,16 +79,16 @@ export function BusinessCategoriesSection() {
               <Reveal
                 key={cat.id || cat.name}
                 variant={index % 2 === 0 ? "left" : "right"}
-                duration={1}
-                delay={(index % 5) * 0.2}
+                duration={0.7}
+                delay={(index % 5) * 0.08}
                 className="h-full"
               >
                 <motion.div
-                initial={{ opacity: 0, y: 40, scale: 0.94 }}
+                initial={{ opacity: 0, y: 14, scale: 0.98 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: false, amount: 0.25 }}
-                transition={{ duration: 1, delay: index * 0.2, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -6, scale: 1.02 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.7, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 className="h-full"
               >
@@ -122,7 +122,7 @@ export function BusinessCategoriesSection() {
           })}
         </div>
 
-        <MotionButton delay={0.2} className="mt-4 flex justify-center">
+        <MotionButton delay={0.08} className="mt-4 flex justify-center">
           <Link
             href="/organizations"
             className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"

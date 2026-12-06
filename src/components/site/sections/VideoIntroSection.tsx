@@ -2,22 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Play, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { Reveal, MotionButton } from "@/components/ui/Reveal";
+import {
+  SITE_SETTINGS_CHANGED_EVENT,
+  getPublicSiteSettings,
+} from "@/lib/share-project-api";
 
 /**
  * Intro video section (landing + /intro).
  *
- * NOTE: No real intro video file/URL exists in the repo yet, so the
- * thumbnail is a still image (public/image/images1.jpg, fallback
- * /image/image3.webp). Set NEXT_PUBLIC_INTRO_VIDEO_URL to a video file
- * URL (mp4/webm/mov) or a YouTube link and the play button will embed
- * it; until then it shows a "coming soon" message. No fake video URL
- * is hard-coded here.
+ * Video URL is admin-managed: Admin Settings > "পরিচিতি ভিডিও (URL)"
+ * saves it as the `intro_video` site setting, fetched here via
+ * getPublicSiteSettings(). NEXT_PUBLIC_INTRO_VIDEO_URL is only a
+ * fallback when no admin URL is set. The thumbnail is a still image
+ * (public/image/images1.jpg, fallback /image/image3.webp). Until a
+ * video URL is set it shows a "coming soon" message. No fake video
+ * URL is hard-coded here.
  */
-const VIDEO_URL = process.env.NEXT_PUBLIC_INTRO_VIDEO_URL ?? "";
+const ENV_VIDEO_URL = process.env.NEXT_PUBLIC_INTRO_VIDEO_URL ?? "";
 
 function toEmbed(raw: string): { kind: "video" | "iframe"; src: string } | null {
   const url = raw.trim();
@@ -42,12 +47,34 @@ export function VideoIntroSection() {
   const [playing, setPlaying] = useState(false);
   const [thumbSrc, setThumbSrc] = useState("/image/images1.jpg");
   const [logoOk, setLogoOk] = useState(true);
-  const embed = toEmbed(VIDEO_URL);
+  const [videoUrl, setVideoUrl] = useState(ENV_VIDEO_URL);
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force)
+        .then((res) => {
+          if (!active) return;
+          const adminUrl = typeof res?.introVideo === "string" ? res.introVideo.trim() : "";
+          setVideoUrl(adminUrl || ENV_VIDEO_URL);
+        })
+        .catch(() => {});
+    };
+    load(false);
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
+
+  const embed = toEmbed(videoUrl);
 
   return (
     <section className="w-full px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-2 lg:gap-12">
           {/* Left: video thumbnail (green background, white play button) */}
           <Reveal variant="zoom" duration={2} className="relative h-[320px] w-full overflow-hidden rounded-2xl bg-emerald-700 shadow-xl sm:h-[420px] lg:h-[460px]">
             {playing && embed ? (
@@ -61,7 +88,7 @@ export function VideoIntroSection() {
               ) : (
                 <iframe
                   src={embed.src}
-                  title={t({ bn: "শেয়ার প্রজেক্ট পরিচিতি ভিডিও", en: "Share Project intro video" })}
+                  title={t({ bn: "মালিকানা পরিচিতি ভিডিও", en: "Malikana intro video" })}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   className="absolute inset-0 h-full w-full"
@@ -99,7 +126,7 @@ export function VideoIntroSection() {
               >
                 <Image
                   src={thumbSrc}
-                  alt={t({ bn: "শেয়ার প্রজেক্ট পরিচিতি", en: "Share Project introduction" })}
+                  alt={t({ bn: "মালিকানা পরিচিতি", en: "Malikana introduction" })}
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
@@ -127,12 +154,12 @@ export function VideoIntroSection() {
           </Reveal>
 
           {/* Right: small logo + content */}
-          <div>
+          <div className="flex flex-col justify-center">
             <Reveal variant="fade" duration={1}>
             {logoOk && (
               <Image
                 src="/image/logo.jpeg"
-                alt={t({ bn: "শেয়ার প্রজেক্ট লোগো", en: "Share Project logo" })}
+                alt={t({ bn: "মালিকানা লোগো", en: "Malikana logo" })}
                 width={120}
                 height={48}
                 className="h-12 w-auto object-contain"
@@ -142,14 +169,14 @@ export function VideoIntroSection() {
             </Reveal>
             <Reveal variant="up" duration={2} delay={0.2}>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
-              {t({ bn: "শেয়ার প্রজেক্ট কী?", en: "What is Share Project?" })}
+              {t({ bn: "মালিকানা কী?", en: "What is Malikana?" })}
             </h2>
             </Reveal>
             <Reveal variant="fade" duration={1} delay={0.4}>
             <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
               {t({
-                bn: "শেয়ার প্রজেক্ট একটি ডিজিটাল রিয়েল এস্টেট প্ল্যাটফর্ম, যা সম্পত্তির মালিকানা সবার জন্য সহজ করে। বড় রিয়েল এস্টেট ক্রয়কে ছোট ছোট সাশ্রয়ী শেয়ারে ভাগ করা হয়, যাতে যেকোনো ব্যক্তি যাচাই করা প্রজেক্টে মাত্র ১,০০০ টাকা থেকে শেয়ার কিনতে পারেন। আপনার সম্পত্তির হোল্ডিং পরিচালনা করুন, আর্থিক তথ্য দেখুন, আর স্বচ্ছভাবে সম্পদ গড়ুন।",
-                en: "Share Project is a digital real estate purchase platform that makes property ownership accessible. We break down large real estate purchases into affordable shares, allowing anyone to buy shares in trusted projects, starting from 1,000 BDT. Manage your property holdings, track financial insights, and build wealth transparently.",
+                bn: "মালিকানা একটি ডিজিটাল শেয়ার মালিকানা প্ল্যাটফর্ম, যা যেকোনো প্রজেক্টে মালিকানা সবার জন্য সহজ করে। বড় প্রজেক্টের মালিকানাকে ছোট ছোট সাশ্রয়ী শেয়ারে ভাগ করা হয়, যাতে যেকোনো ব্যক্তি যাচাই করা প্রজেক্টে মাত্র ১,০০০ টাকা থেকে শেয়ার কিনতে পারেন। আপনার শেয়ার হোল্ডিং পরিচালনা করুন, আর্থিক তথ্য দেখুন, আর স্বচ্ছভাবে সম্পদ গড়ুন। যাচাই করা যেকোনো প্রজেক্ট বা প্রতিষ্ঠানে আপনি সহজেই যুক্ত হতে পারেন, আর আপনার শেয়ার ও রিটার্ন এক জায়গা থেকে স্বচ্ছভাবে অনুসরণ করতে পারেন।",
+                en: "Malikana is a digital share-ownership platform that makes owning a share in any project accessible. We break down ownership of large projects into affordable shares, allowing anyone to buy shares in trusted projects, starting from 1,000 BDT. Manage your share holdings, track financial insights, and build wealth transparently. You can easily join any verified project or institution, and follow your shares and returns transparently from one place.",
               })}
             </p>
             </Reveal>
@@ -168,4 +195,3 @@ export function VideoIntroSection() {
     </section>
   );
 }
-

@@ -59,15 +59,39 @@ export function ShareProjectFeatures() {
       className="relative w-full overflow-hidden py-2 text-ink-950 sm:pb-3 sm:pt-10"
       style={{ backgroundColor: sectionColors.features }}
     >
-      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
+      {/* Designed background: the admin-set features colour stays as the
+          base; layered emerald/lime glows, a fine dot pattern and soft
+          outline rings sit on top so the section reads as designed
+          rather than a flat colour. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 85% 8%, rgba(16,185,129,0.18), transparent 42%), radial-gradient(circle at 6% 92%, rgba(190,242,100,0.40), transparent 46%), radial-gradient(circle at 50% 0%, rgba(255,255,255,0.60), transparent 55%)",
+          }}
+        />
+        <div
+          className="absolute inset-0 opacity-40"
+          style={{
+            backgroundImage: "radial-gradient(rgba(5,150,105,0.16) 1px, transparent 1px)",
+            backgroundSize: "22px 22px",
+          }}
+        />
+        <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full border-[28px] border-emerald-500/10" />
+        <div className="absolute -bottom-28 -left-20 h-80 w-80 rounded-full border-[36px] border-lime-400/25" />
+        <div className="absolute right-[12%] top-10 hidden h-3 w-3 rotate-45 bg-emerald-500/25 lg:block" />
+        <div className="absolute bottom-16 left-[6%] hidden h-2.5 w-2.5 rotate-45 bg-lime-500/30 lg:block" />
+      </div>
+      <div className="relative mx-auto w-full px-4 sm:px-6 lg:px-8">
         
         {/* Top Heading */}
         <div className="flex flex-col items-center text-center">
           <motion.h2
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.3 }}
-            transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl lg:whitespace-nowrap"
           >
             {t({
@@ -85,10 +109,10 @@ export function ShareProjectFeatures() {
 
         {/* Toggle Switch */}
         <motion.div
-          initial={{ opacity: 0, y: 24, scale: 0.97 }}
+          initial={{ opacity: 0, y: 12, scale: 0.97 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: false, amount: 0.3 }}
-          transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="mt-3 flex justify-center sm:mt-4"
         >
           <div className="inline-flex items-center rounded-full bg-black/[0.04] p-1.5 ring-1 ring-black/10">
@@ -122,10 +146,10 @@ export function ShareProjectFeatures() {
           
           {/* Left Side: Image Card */}
           <motion.div
-            initial={{ opacity: 0, x: -48, scale: 0.96 }}
+            initial={{ opacity: 0, x: -14, scale: 0.98 }}
             whileInView={{ opacity: 1, x: 0, scale: 1 }}
-            viewport={{ once: false, amount: 0.25 }}
-            transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="relative flex min-h-[400px] flex-col justify-end overflow-hidden rounded-lg bg-slate-200 p-8 shadow-sm"
           >
             <Image
@@ -153,10 +177,10 @@ export function ShareProjectFeatures() {
 
           {/* Right Side: Features List & Bottom Card */}
           <motion.div
-            initial={{ opacity: 0, x: 48 }}
+            initial={{ opacity: 0, x: 14 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: false, amount: 0.25 }}
-            transition={{ duration: 2, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col gap-6"
           >
             
@@ -168,7 +192,7 @@ export function ShareProjectFeatures() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                   className="flex flex-col gap-2"
                 >
                   {activeFeatures.map((feature, idx) => (
@@ -196,16 +220,16 @@ export function ShareProjectFeatures() {
 
             {/* Bottom Card - এখন হালকা ধূসর বা সাদা শ্যাডো যুক্ত */}
             <motion.div
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.3 }}
-              transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-1 flex-col justify-center rounded-lg bg-slate-50 p-8 ring-1 ring-black/5 shadow-sm"
             >
               <p className="text-sm leading-relaxed text-ink-950/70">
                 {t({
-                  bn: "Share Project-এর মাধ্যমে আপনার বিনিয়োগ সম্পূর্ণ ডিজিটাল এবং স্বচ্ছ। প্রতিটি টাকা কোথায় যাচ্ছে এবং কতটা রিটার্ন আসছে, তা জানুন মুহূর্তেই।",
-                  en: "Your investments are fully digital and transparent with Share Project. Know exactly where every penny goes and how much return is generated, instantly.",
+                  bn: "মালিকানার মাধ্যমে আপনার বিনিয়োগ সম্পূর্ণ ডিজিটাল এবং স্বচ্ছ। প্রতিটি টাকা কোথায় যাচ্ছে এবং কতটা রিটার্ন আসছে, তা জানুন মুহূর্তেই।",
+                  en: "Your investments are fully digital and transparent with Malikana. Know exactly where every penny goes and how much return is generated, instantly.",
                 })}
               </p>
             </motion.div>

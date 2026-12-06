@@ -7,8 +7,6 @@ import { motion } from "motion/react";
 import {
   ArrowRight,
   Award,
-  Banknote,
-  Coins,
   BarChart3,
   Building2,
   LineChart,
@@ -31,17 +29,21 @@ import { CountUp } from "@/components/ui/CountUp";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import { ProjectCardImageSlider } from "@/components/ui/ProjectCardImageSlider";
+import {
+  DEFAULT_TESTIMONIALS,
+  SITE_SETTINGS_CHANGED_EVENT,
+  getPublicSiteSettings,
+  type Testimonial,
+} from "@/lib/share-project-api";
 
 /* ─────────────── 1. How it works ─────────────── */
 
-// NOTE: The user said the phone-mockup photo is in the public folder named
-// "IMG one", but no file with that name exists in GitHub public/ or
-// public/image/ (checked 2026-12-05 — only agro1.jpg, car1.jpg, filed1.jpg,
-// image1-3.webp, images1.jpg, images3-8.jpg, logo.jpeg). So this section
-// uses /image/image1.webp (onError fallback /image/images1.jpg) for now.
-// When the user pushes "IMG one" from local VS Code (or confirms its exact
-// filename + extension), change this one line to e.g. "/image/IMG one.png".
-const HOW_IT_WORKS_IMAGE = "/image/image1.webp";
+// NOTE (2026-12-06): the user said the phone-mockup image is in
+// public/image/ as "IMG1" (voice heard "IMG1.sbg" — misheard extension).
+// The real file in GitHub public/image/ on branch rana is
+// "img1.svg" (lowercase, 973,780 bytes — an SVG wrapping a 1024x1536 PNG),
+// so this section uses /image/img1.svg (onError fallback /image/images1.jpg).
+const HOW_IT_WORKS_IMAGE = "/image/img1.svg";
 
 export function HowItWorks() {
   const { t } = useLang();
@@ -76,20 +78,20 @@ export function HowItWorks() {
       <div className="pointer-events-none absolute -left-20 top-10 h-64 w-64 rounded-full bg-emerald-200/50 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-16 right-0 h-72 w-72 rounded-full bg-teal-200/40 blur-3xl" />
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+        <div className="grid items-stretch gap-10 lg:grid-cols-2 lg:gap-14">
           {/* Left: eyebrow, heading, steps, CTA */}
           <div>
-            <Reveal variant="zoom" duration={1} className="inline-flex">
+            <Reveal variant="zoom" duration={0.7} className="inline-flex">
             <p className="inline-flex items-center rounded-full bg-emerald-600/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
               {t({ bn: "সহজ ধাপ", en: "Simple Steps" })}
             </p>
             </Reveal>
-            <Reveal variant="up" duration={2} delay={0.2}>
+            <Reveal variant="up" duration={0.7} delay={0.08}>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
-              {t({ bn: "শেয়ার প্রজেক্ট যেভাবে কাজ করে", en: "How Share Project Works" })}
+              {t({ bn: "মালিকানা যেভাবে কাজ করে", en: "How Malikana Works" })}
             </h2>
             </Reveal>
-            <Reveal variant="fade" duration={1} delay={0.4}>
+            <Reveal variant="fade" duration={0.7} delay={0.16}>
             <p className="mt-3 max-w-xl leading-relaxed text-slate-600">
               {t({
                 bn: "সহজ ও স্বচ্ছ ডিজিটাল প্রক্রিয়ায় রিয়েল এস্টেটের মালিক হোন।",
@@ -102,10 +104,10 @@ export function HowItWorks() {
               {steps.map((s, i) => (
                 <motion.li
                   key={s.title.en}
-                  initial={{ opacity: 0, x: -32 }}
+                  initial={{ opacity: 0, x: -14 }}
                   whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: false, amount: 0.3 }}
-                  transition={{ duration: 1, delay: i * 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
                   className="flex gap-4"
                 >
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-emerald-600 text-base font-extrabold text-white shadow-lg shadow-emerald-600/25">
@@ -122,7 +124,7 @@ export function HowItWorks() {
               ))}
             </ol>
 
-            <Reveal variant="up" duration={1} delay={0.2} className="mt-9 rounded-2xl bg-emerald-900 p-5 text-white shadow-xl shadow-emerald-900/20 sm:p-6">
+            <Reveal variant="up" duration={0.7} delay={0.08} className="mt-9 rounded-2xl bg-emerald-900 p-5 text-white shadow-xl shadow-emerald-900/20 sm:p-6">
               <h3 className="text-xl font-extrabold">
                 {t({ bn: "সম্পদ বাড়াতে প্রস্তুত?", en: "Ready to grow your wealth?" })}
               </h3>
@@ -132,7 +134,7 @@ export function HowItWorks() {
                   en: "Create your account in just 2 minutes.",
                 })}
               </p>
-              <Reveal variant="zoom" duration={1} delay={0.4} className="mt-4 inline-block">
+              <Reveal variant="zoom" duration={0.7} delay={0.16} className="mt-4 inline-block">
               <Link
                 href="/register"
                 className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-emerald-900 transition hover:bg-emerald-50"
@@ -144,41 +146,39 @@ export function HowItWorks() {
             </Reveal>
           </div>
 
-          {/* Right: phone mockup with coin icons */}
-          <Reveal variant="zoom" duration={2} delay={0.2} className="relative mx-auto w-full max-w-sm">
-            <div className="relative overflow-hidden rounded-[2.5rem] border-[10px] border-slate-900 bg-slate-900 shadow-2xl shadow-emerald-900/20">
-              <div className="relative h-[520px] w-full sm:h-[560px]">
-                <Image
-                  src={HOW_IT_WORKS_IMAGE}
-                  alt={t({ bn: "শেয়ার প্রজেক্ট অ্যাপ", en: "Share Project app" })}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 400px"
-                  className="object-cover"
-                  onError={(e) => {
-                    e.currentTarget.src = "/image/images1.jpg";
-                  }}
-                />
-              </div>
-              <span className="absolute left-1/2 top-0 h-6 w-32 -translate-x-1/2 rounded-b-2xl bg-slate-900" />
+          {/* Right: image only (2026-12-06) — the black/dark phone-frame
+              container is removed entirely: no slate-900 background, border,
+              rounded frame, notch or floating coin badges. Only the image
+              remains, filling the whole right column. Height is the same as
+              the left steps column (grid items-stretch + h-full). */}
+          <Reveal variant="zoom" duration={0.7} delay={0.08} className="relative h-full w-full">
+            {/* Height = the left text column height, exactly. CAUSE of
+                the two empty spaces (2026-12-06): the wrapper had
+                aspect-[128/190] AND h-full on desktop, so the 128:190
+                ratio set the wrapper height from its ~580px column
+                width (~861px) — taller than the left text column
+                (~690px). The grid row grew to 861px, leaving ~170px
+                of empty space below the left green card, and the
+                photo's own white top margin showed as empty space
+                above the phones. Fix: the aspect ratio applies on
+                mobile only (lg:aspect-auto); on desktop the wrapper
+                is h-full with no intrinsic height, so the grid row
+                height is set by the left column alone and the image
+                fills exactly that height (object-cover crops the
+                photo's white top/bottom margins instead of
+                stretching the section taller). No fixed pixel height. */}
+            <div className="relative aspect-[128/190] w-full overflow-hidden lg:aspect-auto lg:h-full">
+              <Image
+                src={HOW_IT_WORKS_IMAGE}
+                alt={t({ bn: "মালিকানা অ্যাপ", en: "Malikana app" })}
+                fill
+                sizes="(max-width: 1024px) 100vw, 600px"
+                className="object-cover"
+                onError={(e) => {
+                  e.currentTarget.src = "/image/images1.jpg";
+                }}
+              />
             </div>
-            <span
-              aria-hidden
-              className="absolute -left-3 top-16 grid h-14 w-14 place-items-center rounded-full bg-white text-amber-500 shadow-xl ring-4 ring-amber-100 sm:-left-6"
-            >
-              <Coins className="h-7 w-7" />
-            </span>
-            <span
-              aria-hidden
-              className="absolute -right-2 bottom-28 grid h-12 w-12 place-items-center rounded-full bg-white text-emerald-600 shadow-xl ring-4 ring-emerald-100 sm:-right-5"
-            >
-              <Banknote className="h-6 w-6" />
-            </span>
-            <span
-              aria-hidden
-              className="absolute -top-3 right-10 grid h-10 w-10 place-items-center rounded-full bg-amber-400 text-white shadow-lg"
-            >
-              <Coins className="h-5 w-5" />
-            </span>
           </Reveal>
         </div>
       </div>
@@ -356,7 +356,7 @@ export function FeaturedProjects() {
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
 
         {/* Section Heading */}
-        <Reveal variant="up" duration={2} className="text-center">
+        <Reveal variant="up" duration={0.7} className="text-center">
           <SectionHeading
             align="center"
             singleLine
@@ -386,7 +386,7 @@ export function FeaturedProjects() {
           {/* Project Cards */}
           {!loading &&
             projects.map((p, i) => (
-              <Reveal key={p.id} variant={i % 2 === 0 ? "left" : "right"} duration={1} delay={i * 0.2}>
+              <Reveal key={p.id} variant={i % 2 === 0 ? "left" : "right"} duration={0.7} delay={i * 0.08}>
                 <div
                   role="link"
                   tabIndex={0}
@@ -503,7 +503,6 @@ export function FeaturedProjects() {
                         </p>
                       )}
                     </div>
-
                     </div>
                   </ImageTintedCard>
                 </div>
@@ -533,7 +532,7 @@ export function FeaturedProjects() {
           )}
         </div>
 
-        <Reveal variant="up" duration={1} delay={0.2} className="mt-4 flex justify-center">
+        <Reveal variant="up" duration={0.7} delay={0.08} className="mt-4 flex justify-center">
           <Link
             href="/projects"
             className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
@@ -564,7 +563,7 @@ export function BenefitsBento() {
     <section className="relative overflow-hidden bg-white py-6 text-slate-900 sm:py-10">
       <div className="relative mx-auto w-full px-2 sm:px-3">
         <SectionHeading
-          eyebrow={{ bn: "কেন Share Project", en: "Why Share Project" }}
+          eyebrow={{ bn: "কেন মালিকানা", en: "Why Malikana" }}
           title={{
             bn: "শেয়ার মালিকানা হোক সহজ, স্বচ্ছ ও নিরাপদ",
             en: "Share ownership — simple, transparent, secure",
@@ -595,7 +594,7 @@ export function BenefitsBento() {
                     initial={{ height: 0 }}
                     whileInView={{ height: h }}
                     transition={{
-                      duration: 0.9,
+                      duration: 0.7,
                       delay: 0.1 * i,
                       ease: [0.16, 1, 0.3, 1],
                     }}
@@ -854,39 +853,33 @@ export function ReturnsCalculator() {
 /* ─────────────── 5. Testimonials + CTA ─────────────── */
 export function TestimonialsCta() {
   const { t } = useLang();
-  const items = [
-    {
-      name: { bn: "রাকিবুল ইসলাম", en: "Rakibul Islam" },
-      role: { bn: "ব্যবসায়ী, ঢাকা", en: "Businessman, Dhaka" },
-      text: {
-        bn: "প্রতিটি কিস্তির হিসাব ড্যাশবোর্ডে পরিষ্কার দেখতে পারি। এই স্বচ্ছতাই আমাকে সবচেয়ে বেশি আস্থা দিয়েছে।",
-        en: "I can see every instalment clearly on the dashboard. That transparency gives me the most confidence.",
-      },
-      g: "from-emerald-400 to-teal-500",
-    },
-    {
-      name: { bn: "সাবরিনা আহমেদ", en: "Sabrina Ahmed" },
-      role: { bn: "ব্যাংকার, চট্টগ্রাম", en: "Banker, Chattogram" },
-      text: {
-        bn: "ছোট অংকে শুরু করে এখন আমার তিনটি প্রজেক্টে শেয়ার আছে। রিপোর্টগুলো সত্যিই পেশাদার।",
-        en: "I started small and now hold shares in three projects. The reports are truly professional.",
-      },
-      g: "from-sky-400 to-indigo-500",
-    },
-    {
-      name: { bn: "তানভীর হোসেন", en: "Tanvir Hossain" },
-      role: { bn: "প্রবাসী বিনিয়োগকারী", en: "Expat investor" },
-      text: {
-        bn: "দেশের বাইরে থেকেও পুরো পোর্টফোলিও নিয়ন্ত্রণে রাখতে পারি — বাংলা ইন্টারফেসটা বড় সুবিধা।",
-        en: "I manage my whole portfolio from abroad — the Bangla interface is a big plus.",
-      },
-      g: "from-amber-300 to-orange-500",
-    },
-  ];
+  // Admin-managed via site settings; the current testimonials below are
+  // the fallback until the admin changes them in Admin Settings.
+  const [items, setItems] = useState<Testimonial[]>([...DEFAULT_TESTIMONIALS]);
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force).then((res) => {
+        if (!active) return;
+        if (Array.isArray(res?.testimonials) && res.testimonials.length > 0) {
+          setItems(res.testimonials.slice(0, 6));
+        }
+      }).catch(() => {});
+    };
+    load(false);
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
+
   return (
     <section className="bg-slate-50 py-4 sm:py-8">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <Reveal variant="up" duration={2}>
+        <Reveal variant="up" duration={0.7}>
         <SectionHeading
           eyebrow={{ bn: "শেয়ারহোল্ডারদের কথা", en: "Shareholder stories" }}
           title={{
@@ -897,24 +890,24 @@ export function TestimonialsCta() {
         </Reveal>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {items.map((it, i) => (
-            <Reveal key={i} variant={i % 2 === 0 ? "left" : "right"} duration={1} delay={i * 0.2}>
+            <Reveal key={i} variant={i % 2 === 0 ? "left" : "right"} duration={0.7} delay={i * 0.08}>
               <figure className="relative h-full rounded-lg border border-slate-200 bg-white p-8 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:shadow-xl">
                 <Quote className="absolute right-7 top-7 h-9 w-9 text-emerald-100" />
                 <div className="flex gap-0.5 text-gold-500">
-                  {Array.from({ length: 5 }).map((_, s) => (
+                  {Array.from({ length: Math.min(5, Math.max(0, it.rating ?? 5)) }).map((_, s) => (
                     <Star key={s} className="h-4 w-4 fill-current" />
                   ))}
                 </div>
                 <blockquote className="mt-5 text-[15px] leading-relaxed text-slate-700">
-                  “{t(it.text)}”
+                  “{t({ bn: it.quoteBn, en: it.quoteEn })}”
                 </blockquote>
                 <figcaption className="mt-7 flex items-center gap-3">
                   <span
-                    className={`h-11 w-11 rounded-full bg-gradient-to-br ${it.g}`}
+                    className={`h-11 w-11 rounded-full bg-gradient-to-br ${it.avatarGradient}`}
                   />
                   <span>
-                    <b className="block text-sm text-slate-900">{t(it.name)}</b>
-                    <span className="text-xs text-slate-500">{t(it.role)}</span>
+                    <b className="block text-sm text-slate-900">{t({ bn: it.nameBn, en: it.nameEn })}</b>
+                    <span className="text-xs text-slate-500">{t({ bn: it.roleBn, en: it.roleEn })}</span>
                   </span>
                 </figcaption>
               </figure>
@@ -923,7 +916,7 @@ export function TestimonialsCta() {
         </div>
 
         {/* CTA */}
-        <Reveal variant="up" duration={2} className="mt-12">
+        <Reveal variant="up" duration={0.7} className="mt-12">
           <div className="relative overflow-hidden rounded-lg bg-[#1F3E83] px-8 py-8 text-center text-white sm:px-16 sm:py-10">
             <div className="bg-grid absolute inset-0 opacity-60" />
             <motion.div

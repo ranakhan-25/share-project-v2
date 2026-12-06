@@ -12,9 +12,18 @@ import { Reveal } from "@/components/ui/Reveal";
 import { useLandingSectionColors } from "@/lib/use-landing-colors";
 import {
   getPublicCategories,
+  getPublicSiteSettings,
   getPublicStats,
+  SITE_SETTINGS_CHANGED_EVENT,
   type PublicPlatformStats,
 } from "@/lib/share-project-api";
+
+// Current hero banner image — fallback while the admin has set no hero image
+// in Admin Settings ("Landing Page Hero Slider"). The backend returns
+// "/image/images1.jpg" when nothing is stored, so that value is treated as
+// "not set" and the current image is kept.
+const DEFAULT_HERO_IMAGE = "/image/images6.jpg";
+const BACKEND_UNSET_HERO_IMAGE = "/image/images1.jpg";
 
 const DIVISIONS = [
   "Dhaka",
@@ -34,6 +43,9 @@ export function Hero() {
   const [keyword, setKeyword] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [categories, setCategories] = useState<Array<{ id: number; name: string }>>([]);
+
+  // Admin-managed hero banner image (first slide of the admin hero slider).
+  const [heroImage, setHeroImage] = useState(DEFAULT_HERO_IMAGE);
 
   const [divisionCounts, setDivisionCounts] = useState<Record<string, number>>({});
 
@@ -69,6 +81,31 @@ export function Hero() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force)
+        .then((res) => {
+          if (!active) return;
+          const adminUrl =
+            typeof res?.heroImageUrl === "string" ? res.heroImageUrl.trim() : "";
+          setHeroImage(
+            adminUrl && adminUrl !== BACKEND_UNSET_HERO_IMAGE
+              ? adminUrl
+              : DEFAULT_HERO_IMAGE,
+          );
+        })
+        .catch(() => {});
+    };
+    load(false);
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const qs = new URLSearchParams();
@@ -91,29 +128,32 @@ export function Hero() {
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid min-h-[230px] items-center md:grid-cols-[1.05fr_.95fr] md:min-h-[290px] lg:min-h-[315px]">
           <div className="relative z-10 py-5 sm:py-6">
-            <Reveal variant="left" duration={2}>
+            <Reveal variant="left" duration={0.7}>
               <h1 className="max-w-[620px] text-[29px] font-extrabold leading-[1.35] tracking-tight text-[#264b7f] sm:text-4xl lg:text-[40px]">
-                <span className="block">{t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক ", en: "Bangladesh's trusted" })}</span>
+                <span className="block">{t({ bn: "আপনার পছন্দ অনুযায়ী  ", en: "Bangladesh's trusted" })}</span>
                 <span className="block">
-                  {t({ bn: "মালিকানা, ", en: "investment opportunities, " })}
-                  <span className="text-[#f18a00]">{t({ bn: "শেয়ার প্রজেক্ট ", en: "all in one place" })}</span>
+                  {t({ bn: "", en: "investment opportunities, " })}
+                  <span className="text-[#f18a00]">{t({ bn: "সঠিক মালিকানা ", en: "all in one place" })}</span>
                 </span>
                 <span className="block">{t({ bn: "খুজুন", en: "for confident investing" })}</span>
               </h1>
             </Reveal>
           </div>
 
-          <Reveal variant="right" duration={2} className="relative flex h-[220px] w-full items-center justify-center sm:h-[260px] md:h-[290px] lg:h-[315px]">
+          <Reveal variant="right" duration={0.7} className="relative flex h-[220px] w-full items-center justify-center sm:h-[260px] md:h-[290px] lg:h-[315px]">
             <div aria-hidden="true" className="relative flex h-full w-full items-center justify-center">
               <div className="absolute right-5 top-1/2 h-44 w-44 -translate-y-1/2 rounded-full bg-white/55 ring-1 ring-white/80 sm:h-52 sm:w-52 lg:right-10 lg:h-64 lg:w-64" />
               <div className="relative z-10 h-[200px] w-full max-w-[560px] overflow-hidden rounded-2xl border-4 border-white shadow-2xl shadow-slate-700/20 sm:h-[240px] md:h-[260px] lg:h-[290px]">
                 <Image
-                  src="/image/images6.jpg"
+                  src={heroImage}
                   alt=""
                   fill
                   priority
                   sizes="(max-width: 1024px) 45vw, 560px"
                   className="object-cover"
+                  onError={(e) => {
+                    e.currentTarget.src = DEFAULT_HERO_IMAGE;
+                  }}
                 />
               </div>
             </div>
@@ -121,7 +161,7 @@ export function Hero() {
         </div>
 
         <div className="relative z-10 rounded-xl border border-white/80 bg-white/95 p-3 shadow-[0_12px_30px_-16px_rgba(30,41,59,0.35)] backdrop-blur-sm sm:p-4">
-          <Reveal variant="up" duration={2} delay={0.4} className="w-full">
+          <Reveal variant="up" duration={0.7} delay={0.16} className="w-full">
           <form onSubmit={handleSearch} className="flex items-center gap-2 rounded-lg border border-[#8da9e8] bg-white p-1 shadow-sm focus-within:ring-2 focus-within:ring-blue-200">
             <Tag className="ml-2 h-4 w-4 shrink-0 text-slate-400" />
             <input
@@ -141,7 +181,7 @@ export function Hero() {
           </form>
           </Reveal>
 
-          <Reveal variant="fade" duration={1} delay={0.6}>
+          <Reveal variant="fade" duration={0.7} delay={0.08}>
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
             <div className="relative inline-flex h-7 items-center rounded-md border border-blue-100 bg-blue-50 px-2 text-[10px] font-semibold text-blue-800 sm:text-[11px]">
               <Building2 className="mr-1.5 h-3 w-3 shrink-0 text-blue-600" />
@@ -236,11 +276,11 @@ export function StatsStrip() {
           {items.map((it, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 40, scale: 0.96 }}
+              initial={{ opacity: 0, y: 14, scale: 0.98 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: false, amount: 0.3 }}
-              whileHover={{ y: -6, scale: 1.02 }}
-              transition={{ duration: 1, delay: i * 0.2, ease: [0.22, 1, 0.36, 1] }}
+              viewport={{ once: true, amount: 0.3 }}
+              whileHover={{ y: -2 }}
+              transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
               className="rounded-lg border border-slate-200/80 bg-white/95 px-5 py-7 text-center shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md sm:px-6 sm:py-8"
             >
               <div className="text-2xl font-extrabold tracking-tight text-ink-950 sm:text-4xl">
@@ -254,3 +294,4 @@ export function StatsStrip() {
     </section>
   );
 }
+

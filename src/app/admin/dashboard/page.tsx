@@ -26,6 +26,7 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  Mail,
   Map as MapIcon,
   Menu,
   Plus,
@@ -61,9 +62,11 @@ import {
   blockShareUser,
   createCategory,
   createShareUser,
+  decideAdminInquiry,
   deleteCategory,
   deleteShareUser,
   getAdminProjectFavorites,
+  getAdminInquiries,
   getAdminProjectViews,
   getCategories,
   getInvestments,
@@ -83,6 +86,7 @@ import {
   unpublishProject,
   updateCategory,
   updateShareUser,
+  type InquiryRecord,
   type InvestmentRecord,
   type ProjectCategoryRecord,
   type ShareProjectRecord,
@@ -104,7 +108,7 @@ import { AdminPackagesPanel } from "@/components/admin/AdminPackagesPanel";
 import { AdminMouzaMapsPanel } from "@/components/admin/AdminMouzaMapsPanel";
 import { showAlert } from "@/lib/swal";
 
-type SidebarMenuKey = "dashboard" | "projects" | "investments" | "analytics" | "users" | "organizations" | "categories" | "packages" | "mouza-maps" | "settings";
+type SidebarMenuKey = "dashboard" | "projects" | "investments" | "inquiries" | "analytics" | "users" | "organizations" | "categories" | "packages" | "mouza-maps" | "settings";
 
 type ProjectFilterStatus =
   | "all"
@@ -226,6 +230,9 @@ export default function ShareProjectAdminDashboardPage() {
   const [trashProjects, setTrashProjects] = useState<ShareProjectRecord[]>([]);
   const [investments, setInvestments] = useState<InvestmentRecord[]>([]);
   const [trashInvestments, setTrashInvestments] = useState<InvestmentRecord[]>([]);
+  const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
+  const [inquiryPage, setInquiryPage] = useState(1);
+  const [inquiryStatusFilter, setInquiryStatusFilter] = useState<"all" | "pending" | "approved" | "denied">("all");
   const [users, setUsers] = useState<ShareUserRecord[]>([]);
   const [categories, setCategories] = useState<ProjectCategoryRecord[]>([]);
   const [viewLogs, setViewLogs] = useState<any[]>([]);
@@ -251,6 +258,10 @@ export default function ShareProjectAdminDashboardPage() {
   useEffect(() => {
     setInvestmentPage(1);
   }, [investmentTrashView]);
+
+  useEffect(() => {
+    setInquiryPage(1);
+  }, [inquiryStatusFilter]);
 
   // Modals
   const [rejectingProject, setRejectingProject] = useState<ShareProjectRecord | null>(null);
@@ -391,6 +402,10 @@ export default function ShareProjectAdminDashboardPage() {
       .then((list) => setFavoriteLogs(Array.isArray(list) ? list : []))
       .catch(() => {});
 
+    const loadInquiriesPromise = getAdminInquiries()
+      .then((list) => setInquiries(Array.isArray(list) ? list : []))
+      .catch(() => {});
+
     try {
       await Promise.allSettled([loadProjectsPromise, loadInvestmentsPromise]);
     } catch {
@@ -404,6 +419,7 @@ export default function ShareProjectAdminDashboardPage() {
         loadTrashInvestmentsPromise,
         loadViewsPromise,
         loadFavoritesPromise,
+        loadInquiriesPromise,
       ]);
     }
   }
@@ -575,6 +591,54 @@ export default function ShareProjectAdminDashboardPage() {
       await loadAllData();
     } catch (e: any) {
       await showAlert.error("Rejection Failed", e?.message || "Investment rejection failed");
+    } finally {
+      setActionLoadingUuid(null);
+    }
+  }
+
+  function formatInquiryDate(value?: string | null) {
+    if (!value) return "-";
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return "-";
+    return d.toLocaleString("bn-BD", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  // Inquiry Actions — one endpoint decides both ways; denying only sets
+  // status='denied' and never deletes the submission. Once decided, the
+  // buttons are hidden in the list (the backend still accepts a
+  // re-decision through the same endpoint if ever needed).
+  async function handleDecideInquiry(uuid: string | undefined, status: "approved" | "denied") {
+    if (!uuid) return;
+    const isApprove = status === "approved";
+    const confirmed = await showAlert.confirm(
+      isApprove ? "Approve Inquiry?" : "Deny Inquiry?",
+      isApprove
+        ? "Confirm and approve this inquiry submission?"
+        : "Deny this inquiry? It will stay listed as denied and will not be deleted.",
+      isApprove ? "Yes, Approve" : "Yes, Deny",
+      isApprove ? "#059669" : "#e11d48",
+    );
+    if (!confirmed) return;
+    setActionLoadingUuid(uuid);
+    try {
+      await decideAdminInquiry(uuid, status);
+      const list = await getAdminInquiries().catch(() => []);
+      setInquiries(Array.isArray(list) ? list : []);
+      await showAlert.success(
+        isApprove ? "Approved!" : "Denied",
+        isApprove ? "Inquiry approved." : "Inquiry denied. It remains listed as denied.",
+      );
+    } catch (e: any) {
+      await showAlert.error(
+        isApprove ? "Approval Failed" : "Denial Failed",
+        e?.message || "Failed to update inquiry status",
+      );
     } finally {
       setActionLoadingUuid(null);
     }
@@ -975,6 +1039,29 @@ export default function ShareProjectAdminDashboardPage() {
     return investments.slice(start, start + 10);
   }, [investments, dashboardInvestmentPage]);
 
+  const inquiryCounts = useMemo(() => {
+    const counts = { all: inquiries.length, pending: 0, approved: 0, denied: 0 };
+    for (const item of inquiries) {
+      const status = String(item.status || "pending").toLowerCase();
+      if (status === "approved") counts.approved += 1;
+      else if (status === "denied") counts.denied += 1;
+      else counts.pending += 1;
+    }
+    return counts;
+  }, [inquiries]);
+
+  const filteredInquiries = useMemo(() => {
+    if (inquiryStatusFilter === "all") return inquiries;
+    return inquiries.filter(
+      (item) => String(item.status || "pending").toLowerCase() === inquiryStatusFilter,
+    );
+  }, [inquiries, inquiryStatusFilter]);
+
+  const paginatedInquiries = useMemo(() => {
+    const start = (inquiryPage - 1) * 10;
+    return filteredInquiries.slice(start, start + 10);
+  }, [filteredInquiries, inquiryPage]);
+
   // Recharts Chart 1: Monthly investment flow
   const monthlyChartData = useMemo(() => {
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -1057,6 +1144,7 @@ export default function ShareProjectAdminDashboardPage() {
     { key: "dashboard", label: t({ bn: "ড্যাশবোর্ড", en: "Dashboard" }), icon: LayoutDashboard },
     { key: "projects", label: t({ bn: "সব প্রজেক্ট", en: "All Project" }), icon: Building2, count: projects.length },
     { key: "investments", label: t({ bn: "ইনভেস্টমেন্ট", en: "Investments" }), icon: Landmark, count: investments.length },
+    { key: "inquiries", label: t({ bn: "অনুরোধ", en: "Inquiries" }), icon: Mail, count: inquiries.length },
     { key: "analytics", label: t({ bn: "ভিউ ও ফেভারিট", en: "Views & Favorites" }), icon: Heart, count: viewLogs.length },
     { key: "users", label: t({ bn: "শেয়ার ইউজার", en: "Share User" }), icon: Users, count: users.length },
     { key: "organizations", label: t({ bn: "অর্গানাইজেশন", en: "Organizations" }), icon: Building2, count: organizationUsers.length },
@@ -2059,6 +2147,182 @@ export default function ShareProjectAdminDashboardPage() {
                       totalItems={currentInvestmentsList.length}
                       pageSize={10}
                       onPageChange={setInvestmentPage}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* VIEW: INQUIRIES (contact form submissions) */}
+              {activeMenu === "inquiries" && (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                      <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+                        {t({ bn: "অনুরোধসমূহ", en: "Inquiries" })}
+                      </h1>
+                      <p className="text-xs sm:text-sm text-slate-500">
+                        {t({
+                          bn: "ওয়েবসাইটের অনুসন্ধান ফর্ম থেকে আসা অনুরোধগুলো দেখুন ও অনুমোদন বা প্রত্যাখ্যান করুন। প্রত্যাখ্যান করলে অনুরোধটি মুছে যায় না, denied হিসেবে তালিকায় থাকে।",
+                          en: "Review inquiry form submissions from the website and approve or deny them. Denying keeps the submission listed as denied — it is never deleted.",
+                        })}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const list = await getAdminInquiries().catch(() => []);
+                        setInquiries(Array.isArray(list) ? list : []);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      {t({ bn: "রিফ্রেশ", en: "Refresh" })}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(
+                      [
+                        { key: "all", label: t({ bn: "সবগুলো", en: "All" }), count: inquiryCounts.all },
+                        { key: "pending", label: t({ bn: "অপেক্ষমাণ", en: "Pending" }), count: inquiryCounts.pending },
+                        { key: "approved", label: t({ bn: "অনুমোদিত", en: "Approved" }), count: inquiryCounts.approved },
+                        { key: "denied", label: t({ bn: "প্রত্যাখ্যাত", en: "Denied" }), count: inquiryCounts.denied },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => setInquiryStatusFilter(tab.key)}
+                        className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                          inquiryStatusFilter === tab.key
+                            ? "bg-emerald-600 text-white shadow-xs"
+                            : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        {tab.label} ({tab.count})
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                    <TopScrollContainer className="max-h-[520px] overflow-y-auto">
+                      <table className="w-full min-w-[980px] text-left text-xs">
+                        <thead className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold shadow-2xs">
+                          <tr>
+                            <th className="min-w-[210px] px-4 py-3.5">
+                              {t({ bn: "প্রেরক", en: "Submitter" })}
+                            </th>
+                            <th className="min-w-[160px] px-4 py-3.5">
+                              {t({ bn: "ঠিকানা", en: "Address" })}
+                            </th>
+                            <th className="min-w-[260px] px-4 py-3.5">
+                              {t({ bn: "বার্তা", en: "Message" })}
+                            </th>
+                            <th className="px-4 py-3.5 whitespace-nowrap">
+                              {t({ bn: "জমা দেওয়ার সময়", en: "Submitted" })}
+                            </th>
+                            <th className="px-4 py-3.5">
+                              {t({ bn: "অবস্থা", en: "Status" })}
+                            </th>
+                            <th className="px-4 py-3.5 text-right">
+                              {t({ bn: "পদক্ষেপ", en: "Actions" })}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 text-slate-700">
+                          {paginatedInquiries.length === 0 ? (
+                            <tr>
+                              <td colSpan={6} className="py-12 text-center text-slate-400">
+                                {t({ bn: "কোনো অনুরোধ পাওয়া যায়নি।", en: "No inquiry submissions found." })}
+                              </td>
+                            </tr>
+                          ) : (
+                            paginatedInquiries.map((inq) => {
+                              const status = String(inq.status || "pending").toLowerCase();
+                              const isDecided = status === "approved" || status === "denied";
+                              const busy = actionLoadingUuid === inq.uuid;
+                              return (
+                                <tr key={String(inq.uuid || inq.id)} className="align-top hover:bg-slate-50/80 transition">
+                                  <td className="px-4 py-3.5">
+                                    <p className="font-bold text-slate-900">{inq.name || "-"}</p>
+                                    <p className="text-[11px] text-slate-500 break-all">{inq.email || "-"}</p>
+                                    <p className="text-[11px] text-slate-500">{inq.phone || "-"}</p>
+                                  </td>
+                                  <td className="px-4 py-3.5">
+                                    <p className="max-w-[180px] whitespace-pre-wrap break-words text-slate-700">
+                                      {inq.address || "-"}
+                                    </p>
+                                  </td>
+                                  <td className="px-4 py-3.5">
+                                    <p className="max-w-[280px] whitespace-pre-wrap break-words text-slate-700">
+                                      {inq.message || "-"}
+                                    </p>
+                                  </td>
+                                  <td className="px-4 py-3.5 whitespace-nowrap text-slate-600">
+                                    {formatInquiryDate(inq.submittedAt)}
+                                  </td>
+                                  <td className="px-4 py-3.5 whitespace-nowrap">
+                                    <span
+                                      className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                        status === "approved"
+                                          ? "bg-emerald-100 text-emerald-800"
+                                          : status === "denied"
+                                            ? "bg-rose-100 text-rose-800"
+                                            : "bg-amber-100 text-amber-800"
+                                      }`}
+                                    >
+                                      {status === "approved"
+                                        ? t({ bn: "অনুমোদিত", en: "Approved" })
+                                        : status === "denied"
+                                          ? t({ bn: "প্রত্যাখ্যাত", en: "Denied" })
+                                          : t({ bn: "অপেক্ষমাণ", en: "Pending" })}
+                                    </span>
+                                    {isDecided && inq.decidedAt && (
+                                      <p className="mt-1 text-[10px] text-slate-400">
+                                        {formatInquiryDate(inq.decidedAt)}
+                                      </p>
+                                    )}
+                                  </td>
+                                  <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                                    {!isDecided ? (
+                                      <div className="inline-flex items-center gap-2">
+                                        <button
+                                          type="button"
+                                          disabled={busy}
+                                          onClick={() => handleDecideInquiry(inq.uuid, "approved")}
+                                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                                        >
+                                          <CheckCircle2 className="h-3.5 w-3.5" />
+                                          {t({ bn: "অনুমোদন", en: "Approve" })}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={busy}
+                                          onClick={() => handleDecideInquiry(inq.uuid, "denied")}
+                                          className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-rose-700 disabled:opacity-50"
+                                        >
+                                          <XCircle className="h-3.5 w-3.5" />
+                                          {t({ bn: "প্রত্যাখ্যান", en: "Deny" })}
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <span className="text-[11px] font-semibold text-slate-400">
+                                        {t({ bn: "সিদ্ধান্ত নেওয়া হয়েছে", en: "Decided" })}
+                                      </span>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
+                        </tbody>
+                      </table>
+                    </TopScrollContainer>
+                    <Pagination
+                      currentPage={inquiryPage}
+                      totalItems={filteredInquiries.length}
+                      pageSize={10}
+                      onPageChange={setInquiryPage}
                     />
                   </div>
                 </div>
