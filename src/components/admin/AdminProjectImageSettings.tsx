@@ -37,6 +37,7 @@ import {
   getProjects,
   updateAdminProjectThumbnail,
   updateAdminSiteSettings,
+  uploadSiteSettingFile,
   type ShareProjectRecord,
 } from "@/lib/admin-share-project-api";
 import {
@@ -95,6 +96,7 @@ export function AdminProjectImageSettings() {
   const [savingInvestIntroImage, setSavingInvestIntroImage] = useState(false);
 
   const [inquiryImage, setInquiryImage] = useState<string>("");
+  const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [inquiryImageInput, setInquiryImageInput] = useState<string>("");
   const [savingInquiryImage, setSavingInquiryImage] = useState(false);
 
@@ -417,6 +419,59 @@ export function AdminProjectImageSettings() {
     }
   }
 
+
+  // File chooser for the URL-only site-setting fields. URL input stays as
+  // is — choosing a file only uploads it and puts the returned URL into
+  // the field (and its preview); Save still stores it like a typed URL.
+  async function handleSiteMediaFile(
+    field: "introVideo" | "trustedDeveloperImage" | "investIntroImage" | "inquiryImage",
+    file: File,
+    setInput: (v: string) => void,
+    setCurrent?: (v: string) => void,
+  ) {
+    const isVideo = field === "introVideo";
+    const okType = isVideo
+      ? /^video\/(mp4|webm|quicktime)$/.test(file.type) || /\.mov$/i.test(file.name)
+      : file.type.startsWith("image/");
+    const maxSize = isVideo ? 200 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (!okType) {
+      toast.error(
+        t({
+          bn: isVideo ? "শুধু mp4 / webm / mov ভিডিও ফাইল দিন।" : "শুধু ছবির ফাইল দিন (JPG / PNG / WebP)।",
+          en: isVideo ? "Only mp4 / webm / mov video files are allowed." : "Only image files are allowed (JPG / PNG / WebP).",
+        }),
+      );
+      return;
+    }
+    if (file.size > maxSize) {
+      toast.error(
+        t({
+          bn: isVideo ? "ভিডিও ফাইল ২০০MB-এর বেশি হতে পারবে না।" : "ছবির ফাইল ১০MB-এর বেশি হতে পারবে না।",
+          en: isVideo ? "Video must be 200MB or less." : "Image must be 10MB or less.",
+        }),
+      );
+      return;
+    }
+    setUploadingField(field);
+    try {
+      const res = await uploadSiteSettingFile(file);
+      const publicUrl = res?.publicUrl || res?.url || "";
+      if (!publicUrl) throw new Error("Upload failed");
+      setInput(publicUrl);
+      if (setCurrent) setCurrent(publicUrl);
+      toast.success(
+        t({
+          bn: "ফাইল আপলোড হয়েছে — সেভ করলে ল্যান্ডিংয়ে দেখাবে।",
+          en: "File uploaded — save to show it on the landing page.",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "আপলোড হয়নি / Upload failed");
+    } finally {
+      setUploadingField(null);
+    }
+  }
+
   async function handleSaveExperienceStats(nextStats: ExperienceStat[]) {
     const cleaned = nextStats.slice(0, 4).map((s) => ({
       valueBn: String(s.valueBn || "").trim(),
@@ -727,23 +782,23 @@ export function AdminProjectImageSettings() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Admin Landing Page Hero Image Slider Settings (Max 5) */}
       {isAdminUser() && (
-        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-px text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 <Sparkles className="h-3 w-3" />
                 {t({ bn: "ল্যান্ডিং পেজ হিরো স্লাইডার (সর্বোচ্চ ৫টি)", en: "Landing Page Hero Slider (Max 5)" })}
               </span>
-              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({ bn: "হিরো ব্যাকগ্রাউন্ড স্লাইডার ইমেজ", en: "Hero Background Slider Images" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "ল্যান্ডিং পেজের হিরো সেকশনের ব্যাকগ্রাউন্ডে সর্বোচ্চ ৫টি ছবি দিন (১ সেকেন্ড পরপর স্লাইড হবে)।",
-                  en: "Add up to 5 background images for the landing page hero slider (slides every 4 seconds).",
+                  bn: "হিরো সেকশনের ব্যাকগ্রাউন্ডে সর্বোচ্চ ৫টি ছবি দিন।",
+                  en: "Up to 5 hero slider background images.",
                 })}
               </p>
             </div>
@@ -751,14 +806,14 @@ export function AdminProjectImageSettings() {
               type="button"
               disabled={savingHeroImage}
               onClick={() => void handleSaveHeroSlider([])}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {t({ bn: "ডিফল্ট ছবিতে ফিরুন", en: "Reset Slider" })}
             </button>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
             {heroSliderImages.map((imgUrl, idx) => (
               <div key={`${idx}-${imgUrl.slice(0, 24)}`} className="group relative aspect-[16/10] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
                 <img
@@ -788,24 +843,24 @@ export function AdminProjectImageSettings() {
           </div>
 
           {heroSliderImages.length < 5 ? (
-            <div className="grid gap-4 sm:grid-cols-2 pt-2">
+            <div className="grid gap-3 sm:grid-cols-2 pt-1">
               <div>
                 <label className="text-xs font-semibold text-slate-700 block">
                   {t({ bn: `নতুন স্লাইড URL যোগ করুন (${heroSliderImages.length}/5)`, en: `Add Slide Image URL (${heroSliderImages.length}/5)` })}
                 </label>
-                <div className="mt-1.5 flex gap-2">
+                <div className="mt-1 flex gap-2">
                   <input
                     type="text"
                     value={heroImageInput}
                     onChange={(e) => setHeroImageInput(e.target.value)}
                     placeholder="https://... or /image/images1.jpg"
-                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white"
+                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500 focus:bg-white"
                   />
                   <button
                     type="button"
                     disabled={savingHeroImage || !heroImageInput.trim()}
                     onClick={() => void handleSaveHeroSlider([...heroSliderImages, heroImageInput.trim()])}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                   >
                     <Check className="h-3.5 w-3.5" />
                     {savingHeroImage ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "যোগ করুন", en: "Add Slide" })}
@@ -831,7 +886,7 @@ export function AdminProjectImageSettings() {
                       toast.error("Could not process image");
                     }
                   }}
-                  className="mt-1.5 block w-full text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
+                  className="mt-1 block w-full text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
                 />
               </div>
             </div>
@@ -848,20 +903,20 @@ export function AdminProjectImageSettings() {
 
       {/* Admin Landing Page Gallery Images Settings (Max 12) */}
       {isAdminUser() && (
-        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-px text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 <Sparkles className="h-3 w-3" />
                 {t({ bn: "ল্যান্ডিং পেজ গ্যালারি (সর্বোচ্চ ১২টি)", en: "Landing Page Gallery (Max 12)" })}
               </span>
-              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({ bn: "গ্যালারি সেকশনের ছবি", en: "Gallery Section Images" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "এখানে যোগ করা ছবিগুলো ল্যান্ডিং পেজের গ্যালারি সেকশনে দেখাবে। কোনো ছবি না থাকলে ডিফল্ট ছবিগুলো দেখাবে।",
-                  en: "Images added here show in the Gallery section on the landing page. If none are set, default images are shown.",
+                  bn: "গ্যালারি সেকশনে দেখাবে; না থাকলে ডিফল্ট ছবি দেখাবে।",
+                  en: "Shows in the landing Gallery section; defaults show if empty.",
                 })}
               </p>
             </div>
@@ -869,14 +924,14 @@ export function AdminProjectImageSettings() {
               type="button"
               disabled={savingGalleryImages}
               onClick={() => void handleSaveGalleryImages([])}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {t({ bn: "ডিফল্ট ছবিতে ফিরুন", en: "Reset Gallery" })}
             </button>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {galleryImages.map((imgUrl, idx) => (
               <div key={`${idx}-${imgUrl.slice(0, 24)}`} className="group relative aspect-[16/10] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
                 <img
@@ -906,24 +961,24 @@ export function AdminProjectImageSettings() {
           </div>
 
           {galleryImages.length < 12 ? (
-            <div className="grid gap-4 sm:grid-cols-2 pt-2">
+            <div className="grid gap-3 sm:grid-cols-2 pt-1">
               <div>
                 <label className="text-xs font-semibold text-slate-700 block">
                   {t({ bn: `নতুন গ্যালারি URL যোগ করুন (${galleryImages.length}/12)`, en: `Add Gallery Image URL (${galleryImages.length}/12)` })}
                 </label>
-                <div className="mt-1.5 flex gap-2">
+                <div className="mt-1 flex gap-2">
                   <input
                     type="text"
                     value={galleryImageInput}
                     onChange={(e) => setGalleryImageInput(e.target.value)}
                     placeholder="https://... or /image/images1.jpg"
-                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white"
+                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500 focus:bg-white"
                   />
                   <button
                     type="button"
                     disabled={savingGalleryImages || !galleryImageInput.trim()}
                     onClick={() => void handleSaveGalleryImages([...galleryImages, galleryImageInput.trim()])}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
                   >
                     <Check className="h-3.5 w-3.5" />
                     {savingGalleryImages ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "যোগ করুন", en: "Add Image" })}
@@ -949,7 +1004,7 @@ export function AdminProjectImageSettings() {
                       toast.error("Could not process image");
                     }
                   }}
-                  className="mt-1.5 block w-full text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
+                  className="mt-1 block w-full text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
                 />
               </div>
             </div>
@@ -966,20 +1021,20 @@ export function AdminProjectImageSettings() {
 
       {/* Admin Intro Video Settings (single URL) */}
       {isAdminUser() && (
-        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-px text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 <LinkIcon className="h-3 w-3" />
-                {t({ bn: "পরিচিতি ভিডিও (URL)", en: "Intro Video (URL)" })}
+                {t({ bn: "পরিচিতি ভিডিও (URL / ফাইল)", en: "Intro Video (URL / File)" })}
               </span>
-              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({ bn: "পরিচিতি ভিডিও", en: "Intro Video" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "YouTube লিংক অথবা সরাসরি ভিডিও ফাইলের URL (mp4/webm/mov) দিন। এই ভিডিওটি ল্যান্ডিং পেজের পরিচিতি সেকশনে দেখাবে। খালি রাখলে ‘শীঘ্রই যুক্ত হবে’ দেখাবে।",
-                  en: "Enter a YouTube link or a direct video file URL (mp4/webm/mov). This video shows in the intro section on the landing page. Leave empty to show ‘coming soon’.",
+                  bn: "YouTube লিংক বা ভিডিও ফাইল (mp4/webm/mov) দিন; খালি রাখলে ‘শীঘ্রই যুক্ত হবে’ দেখাবে।",
+                  en: "YouTube link or direct video URL (mp4/webm/mov); empty shows ‘coming soon’.",
                 })}
               </p>
             </div>
@@ -988,7 +1043,7 @@ export function AdminProjectImageSettings() {
                 type="button"
                 disabled={savingIntroVideo}
                 onClick={() => void handleSaveIntroVideo("")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 {t({ bn: "ভিডিও সরান", en: "Remove Video" })}
@@ -1000,23 +1055,45 @@ export function AdminProjectImageSettings() {
             <label className="text-xs font-semibold text-slate-700 block">
               {t({ bn: "ভিডিও URL", en: "Video URL" })}
             </label>
-            <div className="mt-1.5 flex gap-2">
+            <div className="mt-1 flex gap-2">
               <input
                 type="text"
                 value={introVideoInput}
                 onChange={(e) => setIntroVideoInput(e.target.value)}
                 placeholder="https://www.youtube.com/watch?v=... or https://.../video.mp4"
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white"
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500 focus:bg-white"
               />
               <button
                 type="button"
                 disabled={savingIntroVideo}
                 onClick={() => void handleSaveIntroVideo()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
                 <Check className="h-3.5 w-3.5" />
                 {savingIntroVideo ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save" })}
               </button>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                <Upload className="h-3.5 w-3.5 text-emerald-600" />
+                {uploadingField === "introVideo"
+                  ? t({ bn: "আপলোড হচ্ছে...", en: "Uploading..." })
+                  : t({ bn: "ফাইল চুজ করুন", en: "Choose file" })}
+                <input
+                  type="file"
+                  accept="video/mp4,video/webm,video/quicktime,.mov"
+                  disabled={uploadingField !== null}
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) await handleSiteMediaFile("introVideo", f, setIntroVideoInput, setIntroVideo);
+                  }}
+                  className="hidden"
+                />
+              </label>
+              <span className="text-[11px] text-slate-400">
+                {t({ bn: "mp4 / webm / mov, সর্বোচ্চ ২০০MB — অথবা উপরে URL লিখুন", en: "mp4 / webm / mov, up to 200MB — or paste a URL above" })}
+              </span>
             </div>
             {introVideo ? (
               <p className="mt-2 break-all text-xs text-slate-500">
@@ -1030,20 +1107,20 @@ export function AdminProjectImageSettings() {
 
       {/* Admin Trusted Developer Image Settings (single URL) */}
       {isAdminUser() && (
-        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-px text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 <LinkIcon className="h-3 w-3" />
-                {t({ bn: "ট্রাস্টেড ডেভেলপার ছবি (URL)", en: "Trusted Developer Image (URL)" })}
+                {t({ bn: "ট্রাস্টেড ডেভেলপার ছবি (URL / ফাইল)", en: "Trusted Developer Image (URL / File)" })}
               </span>
-              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({ bn: "ট্রাস্টেড ডেভেলপার ছবি", en: "Trusted Developer Image" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "ছবির URL দিন (https://... অথবা /image/... )। এই ছবিটি ল্যান্ডিং পেজের ট্রাস্টেড ডেভেলপার সেকশনে দেখাবে। খালি রাখলে ডিফল্ট ছবি দেখাবে।",
-                  en: "Enter an image URL (https://... or /image/...). This image shows in the trusted developer section on the landing page. Leave empty to show the default image.",
+                  bn: "ট্রাস্টেড ডেভেলপার সেকশনের ছবি; খালি রাখলে ডিফল্ট ছবি দেখাবে।",
+                  en: "Trusted developer section image; empty shows the default image.",
                 })}
               </p>
             </div>
@@ -1052,7 +1129,7 @@ export function AdminProjectImageSettings() {
                 type="button"
                 disabled={savingTrustedDeveloperImage}
                 onClick={() => void handleSaveTrustedDeveloperImage("")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 {t({ bn: "ছবি সরান", en: "Remove Image" })}
@@ -1064,23 +1141,45 @@ export function AdminProjectImageSettings() {
             <label className="text-xs font-semibold text-slate-700 block">
               {t({ bn: "ছবির URL", en: "Image URL" })}
             </label>
-            <div className="mt-1.5 flex gap-2">
+            <div className="mt-1 flex gap-2">
               <input
                 type="text"
                 value={trustedDeveloperImageInput}
                 onChange={(e) => setTrustedDeveloperImageInput(e.target.value)}
                 placeholder="https://... or /image/images1.jpg"
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white"
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500 focus:bg-white"
               />
               <button
                 type="button"
                 disabled={savingTrustedDeveloperImage}
                 onClick={() => void handleSaveTrustedDeveloperImage()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
                 <Check className="h-3.5 w-3.5" />
                 {savingTrustedDeveloperImage ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save" })}
               </button>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                <Upload className="h-3.5 w-3.5 text-emerald-600" />
+                {uploadingField === "trustedDeveloperImage"
+                  ? t({ bn: "আপলোড হচ্ছে...", en: "Uploading..." })
+                  : t({ bn: "ফাইল চুজ করুন", en: "Choose file" })}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingField !== null}
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) await handleSiteMediaFile("trustedDeveloperImage", f, setTrustedDeveloperImageInput, setTrustedDeveloperImage);
+                  }}
+                  className="hidden"
+                />
+              </label>
+              <span className="text-[11px] text-slate-400">
+                {t({ bn: "JPG / PNG / WebP, সর্বোচ্চ ১০MB — অথবা উপরে URL লিখুন", en: "JPG / PNG / WebP, up to 10MB — or paste a URL above" })}
+              </span>
             </div>
             {trustedDeveloperImage ? (
               <div className="mt-3">
@@ -1090,7 +1189,7 @@ export function AdminProjectImageSettings() {
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}
-                  className="h-24 w-auto rounded-lg border border-slate-200 object-cover"
+                  className="h-16 w-auto rounded-lg border border-slate-200 object-cover"
                 />
                 <p className="mt-2 break-all text-xs text-slate-500">
                   {t({ bn: "বর্তমান ছবি: ", en: "Current image: " })}
@@ -1104,20 +1203,20 @@ export function AdminProjectImageSettings() {
 
       {/* Admin Invest Intro Image Settings (single URL) */}
       {isAdminUser() && (
-        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-px text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 <LinkIcon className="h-3 w-3" />
-                {t({ bn: "বিনিয়োগ পরিচিতি ছবি (URL)", en: "Invest Intro Image (URL)" })}
+                {t({ bn: "বিনিয়োগ পরিচিতি ছবি (URL / ফাইল)", en: "Invest Intro Image (URL / File)" })}
               </span>
-              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({ bn: "বিনিয়োগ পরিচিতি ছবি", en: "Invest Intro Image" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "ছবির URL দিন (https://... অথবা /image/... )। এই ছবিটি ল্যান্ডিং পেজের বিনিয়োগ পরিচিতি (Invest Intro) সেকশনে বাম পাশে দেখাবে। খালি রাখলে ডিফল্ট ছবি দেখাবে।",
-                  en: "Enter an image URL (https://... or /image/...). This image shows on the left of the invest intro section on the landing page. Leave empty to show the default image.",
+                  bn: "Invest Intro সেকশনের বাম পাশের ছবি; খালি রাখলে ডিফল্ট ছবি দেখাবে।",
+                  en: "Left image of the Invest Intro section; empty shows the default image.",
                 })}
               </p>
             </div>
@@ -1126,7 +1225,7 @@ export function AdminProjectImageSettings() {
                 type="button"
                 disabled={savingInvestIntroImage}
                 onClick={() => void handleSaveInvestIntroImage("")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 {t({ bn: "ছবি সরান", en: "Remove Image" })}
@@ -1138,23 +1237,45 @@ export function AdminProjectImageSettings() {
             <label className="text-xs font-semibold text-slate-700 block">
               {t({ bn: "ছবির URL", en: "Image URL" })}
             </label>
-            <div className="mt-1.5 flex gap-2">
+            <div className="mt-1 flex gap-2">
               <input
                 type="text"
                 value={investIntroImageInput}
                 onChange={(e) => setInvestIntroImageInput(e.target.value)}
                 placeholder="https://... or /image/image3.webp"
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white"
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500 focus:bg-white"
               />
               <button
                 type="button"
                 disabled={savingInvestIntroImage}
                 onClick={() => void handleSaveInvestIntroImage()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
                 <Check className="h-3.5 w-3.5" />
                 {savingInvestIntroImage ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save" })}
               </button>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                <Upload className="h-3.5 w-3.5 text-emerald-600" />
+                {uploadingField === "investIntroImage"
+                  ? t({ bn: "আপলোড হচ্ছে...", en: "Uploading..." })
+                  : t({ bn: "ফাইল চুজ করুন", en: "Choose file" })}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingField !== null}
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) await handleSiteMediaFile("investIntroImage", f, setInvestIntroImageInput, setInvestIntroImage);
+                  }}
+                  className="hidden"
+                />
+              </label>
+              <span className="text-[11px] text-slate-400">
+                {t({ bn: "JPG / PNG / WebP, সর্বোচ্চ ১০MB — অথবা উপরে URL লিখুন", en: "JPG / PNG / WebP, up to 10MB — or paste a URL above" })}
+              </span>
             </div>
             {investIntroImage ? (
               <div className="mt-3">
@@ -1164,7 +1285,7 @@ export function AdminProjectImageSettings() {
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}
-                  className="h-24 w-auto rounded-lg border border-slate-200 object-cover"
+                  className="h-16 w-auto rounded-lg border border-slate-200 object-cover"
                 />
                 <p className="mt-2 break-all text-xs text-slate-500">
                   {t({ bn: "বর্তমান ছবি: ", en: "Current image: " })}
@@ -1178,20 +1299,20 @@ export function AdminProjectImageSettings() {
 
       {/* Admin Inquiry Image Settings (single URL) */}
       {isAdminUser() && (
-        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-px text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 <LinkIcon className="h-3 w-3" />
-                {t({ bn: "অনুরোধ ছবি (URL)", en: "Inquiry Image (URL)" })}
+                {t({ bn: "অনুরোধ ছবি (URL / ফাইল)", en: "Inquiry Image (URL / File)" })}
               </span>
-              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({ bn: "অনুরোধ ছবি", en: "Inquiry Image" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "ছবির URL দিন (https://... অথবা /image/... )। এই ছবিটি ল্যান্ডিং পেজের অনুসন্ধান (Inquiry) সেকশনে বাম পাশে লেখার নিচে দেখাবে। খালি রাখলে ডিফল্ট ছবি দেখাবে।",
-                  en: "Enter an image URL (https://... or /image/...). This image shows under the text on the left of the inquiry section on the landing page. Leave empty to show the default image.",
+                  bn: "Inquiry সেকশনে বামে লেখার নিচের ছবি; খালি রাখলে ডিফল্ট ছবি দেখাবে।",
+                  en: "Image under the text on the left of the Inquiry section; empty shows the default image.",
                 })}
               </p>
             </div>
@@ -1200,7 +1321,7 @@ export function AdminProjectImageSettings() {
                 type="button"
                 disabled={savingInquiryImage}
                 onClick={() => void handleSaveInquiryImage("")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 {t({ bn: "ছবি সরান", en: "Remove Image" })}
@@ -1212,23 +1333,45 @@ export function AdminProjectImageSettings() {
             <label className="text-xs font-semibold text-slate-700 block">
               {t({ bn: "ছবির URL", en: "Image URL" })}
             </label>
-            <div className="mt-1.5 flex gap-2">
+            <div className="mt-1 flex gap-2">
               <input
                 type="text"
                 value={inquiryImageInput}
                 onChange={(e) => setInquiryImageInput(e.target.value)}
                 placeholder="https://... or /image/images1.jpg"
-                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white"
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500 focus:bg-white"
               />
               <button
                 type="button"
                 disabled={savingInquiryImage}
                 onClick={() => void handleSaveInquiryImage()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
                 <Check className="h-3.5 w-3.5" />
                 {savingInquiryImage ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save" })}
               </button>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                <Upload className="h-3.5 w-3.5 text-emerald-600" />
+                {uploadingField === "inquiryImage"
+                  ? t({ bn: "আপলোড হচ্ছে...", en: "Uploading..." })
+                  : t({ bn: "ফাইল চুজ করুন", en: "Choose file" })}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingField !== null}
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (f) await handleSiteMediaFile("inquiryImage", f, setInquiryImageInput, setInquiryImage);
+                  }}
+                  className="hidden"
+                />
+              </label>
+              <span className="text-[11px] text-slate-400">
+                {t({ bn: "JPG / PNG / WebP, সর্বোচ্চ ১০MB — অথবা উপরে URL লিখুন", en: "JPG / PNG / WebP, up to 10MB — or paste a URL above" })}
+              </span>
             </div>
             {inquiryImage ? (
               <div className="mt-3">
@@ -1238,7 +1381,7 @@ export function AdminProjectImageSettings() {
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}
-                  className="h-24 w-auto rounded-lg border border-slate-200 object-cover"
+                  className="h-16 w-auto rounded-lg border border-slate-200 object-cover"
                 />
                 <p className="mt-2 break-all text-xs text-slate-500">
                   {t({ bn: "বর্তমান ছবি: ", en: "Current image: " })}
@@ -1252,20 +1395,20 @@ export function AdminProjectImageSettings() {
 
       {/* Admin Experience Stats Settings ("আমাদের অভিজ্ঞতা" — exactly 4 stats) */}
       {isAdminUser() && (
-        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-px text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 <Building2 className="h-3 w-3" />
                 {t({ bn: "আমাদের অভিজ্ঞতা (স্ট্যাটস)", en: "Our Experience (Stats)" })}
               </span>
-              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({ bn: "অভিজ্ঞতা সেকশনের স্ট্যাট", en: "Experience Section Stats" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "ল্যান্ডিং পেজের “আমাদের অভিজ্ঞতা” সেকশনের ৪টি স্ট্যাটের মান ও লেবেল এখানে বদলান। কোনো ঘর খালি রাখলে সেই ঘরের ডিফল্ট মান দেখাবে।",
-                  en: "Change the value and label of the 4 stats in the “Our Experience” section on the landing page. Leave a field empty to keep its default value.",
+                  bn: "“আমাদের অভিজ্ঞতা” সেকশনের ৪টি স্ট্যাটের মান ও লেবেল বদলান।",
+                  en: "Value and label of the 4 stats in the “Our Experience” section.",
                 })}
               </p>
             </div>
@@ -1273,7 +1416,7 @@ export function AdminProjectImageSettings() {
               type="button"
               disabled={savingExperienceStats}
               onClick={() => void handleSaveExperienceStats([])}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {t({ bn: "ডিফল্ট স্ট্যাটে ফিরুন", en: "Reset Stats" })}
@@ -1282,7 +1425,7 @@ export function AdminProjectImageSettings() {
 
           <div className="space-y-3">
             {experienceStats.map((stat, idx) => (
-              <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+              <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 sm:p-3">
                 <p className="text-xs font-bold text-slate-700">
                   {t({ bn: `স্ট্যাট ${idx + 1}`, en: `Stat ${idx + 1}` })}
                 </p>
@@ -1300,7 +1443,7 @@ export function AdminProjectImageSettings() {
                         setExperienceStats(next);
                       }}
                       placeholder={DEFAULT_EXPERIENCE_STATS[idx]?.valueBn || ""}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
@@ -1316,7 +1459,7 @@ export function AdminProjectImageSettings() {
                         setExperienceStats(next);
                       }}
                       placeholder={DEFAULT_EXPERIENCE_STATS[idx]?.valueEn || ""}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
@@ -1332,7 +1475,7 @@ export function AdminProjectImageSettings() {
                         setExperienceStats(next);
                       }}
                       placeholder={DEFAULT_EXPERIENCE_STATS[idx]?.labelBn || ""}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
@@ -1348,7 +1491,7 @@ export function AdminProjectImageSettings() {
                         setExperienceStats(next);
                       }}
                       placeholder={DEFAULT_EXPERIENCE_STATS[idx]?.labelEn || ""}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                     />
                   </div>
                 </div>
@@ -1360,7 +1503,7 @@ export function AdminProjectImageSettings() {
             type="button"
             disabled={savingExperienceStats}
             onClick={() => void handleSaveExperienceStats(experienceStats)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
           >
             <Check className="h-3.5 w-3.5" />
             {savingExperienceStats ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save" })}
@@ -1370,20 +1513,20 @@ export function AdminProjectImageSettings() {
 
       {/* Admin Testimonials Settings ("যাঁরা আমাদের সঙ্গে পথ চলছেন" — up to 6) */}
       {isAdminUser() && (
-        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-px text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 <MessageSquareQuote className="h-3 w-3" />
                 {t({ bn: "টেস্টিমোনিয়াল", en: "Testimonials" })}
               </span>
-              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({ bn: "টেস্টিমোনিয়াল সেকশন (সর্বোচ্চ ৬টি)", en: "Testimonials Section (Up to 6)" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "ল্যান্ডিং পেজের “যাঁরা আমাদের সঙ্গে পথ চলছেন” সেকশনের কার্ডগুলো এখানে যোগ/বদল/মুছে ফেলুন। কোনো ঘর খালি রাখলে সেই ঘরের ডিফল্ট মান দেখাবে।",
-                  en: "Add, edit or remove the cards in the “Voices from those walking with us” section on the landing page. Leave a field empty to keep its default value.",
+                  bn: "“যাঁরা আমাদের সঙ্গে পথ চলছেন” সেকশনের কার্ড যোগ/বদল/মুছুন।",
+                  en: "Add, edit or remove the cards in the testimonials section.",
                 })}
               </p>
             </div>
@@ -1391,7 +1534,7 @@ export function AdminProjectImageSettings() {
               type="button"
               disabled={savingTestimonials}
               onClick={() => void handleSaveTestimonials([])}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {t({ bn: "ডিফল্ট টেস্টিমোনিয়ালে ফিরুন", en: "Reset Testimonials" })}
@@ -1400,7 +1543,7 @@ export function AdminProjectImageSettings() {
 
           <div className="space-y-3">
             {testimonials.map((item, idx) => (
-              <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+              <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5 sm:p-3">
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-bold text-slate-700">
                     {t({ bn: `টেস্টিমোনিয়াল ${idx + 1}`, en: `Testimonial ${idx + 1}` })}
@@ -1432,7 +1575,7 @@ export function AdminProjectImageSettings() {
                         setTestimonials(next);
                       }}
                       placeholder={DEFAULT_TESTIMONIALS[idx]?.quoteBn || ""}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -1448,7 +1591,7 @@ export function AdminProjectImageSettings() {
                         setTestimonials(next);
                       }}
                       placeholder={DEFAULT_TESTIMONIALS[idx]?.quoteEn || ""}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
@@ -1464,7 +1607,7 @@ export function AdminProjectImageSettings() {
                         setTestimonials(next);
                       }}
                       placeholder={DEFAULT_TESTIMONIALS[idx]?.nameBn || ""}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
@@ -1480,7 +1623,7 @@ export function AdminProjectImageSettings() {
                         setTestimonials(next);
                       }}
                       placeholder={DEFAULT_TESTIMONIALS[idx]?.nameEn || ""}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
@@ -1496,7 +1639,7 @@ export function AdminProjectImageSettings() {
                         setTestimonials(next);
                       }}
                       placeholder={DEFAULT_TESTIMONIALS[idx]?.roleBn || ""}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
@@ -1512,7 +1655,7 @@ export function AdminProjectImageSettings() {
                         setTestimonials(next);
                       }}
                       placeholder={DEFAULT_TESTIMONIALS[idx]?.roleEn || ""}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                     />
                   </div>
                   <div>
@@ -1526,7 +1669,7 @@ export function AdminProjectImageSettings() {
                         next[idx] = { ...next[idx], rating: Number(e.target.value) || 5 };
                         setTestimonials(next);
                       }}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                     >
                       {[5, 4, 3, 2, 1].map((r) => (
                         <option key={r} value={r}>
@@ -1548,7 +1691,7 @@ export function AdminProjectImageSettings() {
                           next[idx] = { ...next[idx], avatarGradient: e.target.value };
                           setTestimonials(next);
                         }}
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500"
                       >
                         <option value="from-emerald-400 to-teal-500">{t({ bn: "সবুজ / টিল", en: "Emerald / Teal" })}</option>
                         <option value="from-sky-400 to-indigo-500">{t({ bn: "আকাশি / নীল", en: "Sky / Indigo" })}</option>
@@ -1583,7 +1726,7 @@ export function AdminProjectImageSettings() {
                   },
                 ]);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" />
               {t({ bn: "নতুন টেস্টিমোনিয়াল যোগ করুন", en: "Add Testimonial" })}
@@ -1592,7 +1735,7 @@ export function AdminProjectImageSettings() {
               type="button"
               disabled={savingTestimonials}
               onClick={() => void handleSaveTestimonials(testimonials)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
             >
               <Check className="h-3.5 w-3.5" />
               {savingTestimonials ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save" })}
@@ -1603,20 +1746,20 @@ export function AdminProjectImageSettings() {
 
       {/* Admin Partner Network Logos Settings */}
       {isAdminUser() && (
-        <div className="rounded-2xl border border-indigo-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-indigo-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2 py-px text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200">
                 <Layers className="h-3 w-3" />
                 {t({ bn: "অংশীদারী নেটওয়ার্ক লোগো", en: "Partner Network Logos" })}
               </span>
-              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({ bn: "পার্টনার লোগো স্লাইডার (সর্বোচ্চ ৩০টি)", en: "Landing Page Partner Logo Marquee (Up to 30)" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "এখানে যোগ করা লোগোগুলো ল্যান্ডিং পেজের 'আমাদের মূল্যবান পার্টনার নেটওয়ার্ক' সেকশনে ইনফিনিট স্লাইড হবে।",
-                  en: "Logos added here slide infinitely in the 'Our Valued Partner Network' section on the landing page.",
+                  bn: "পার্টনার নেটওয়ার্ক সেকশনে লোগো ইনফিনিট স্লাইড হবে।",
+                  en: "Logos slide infinitely in the Partner Network section.",
                 })}
               </p>
             </div>
@@ -1625,7 +1768,7 @@ export function AdminProjectImageSettings() {
                 type="button"
                 disabled={savingPartnerLogos}
                 onClick={() => void handleSavePartnerLogos([])}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 {t({ bn: "সব মুছুন", en: "Clear All" })}
@@ -1634,7 +1777,7 @@ export function AdminProjectImageSettings() {
           </div>
 
           {partnerLogos.length > 0 ? (
-            <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
+            <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6">
               {partnerLogos.map((logoUrl, idx) => (
                 <div
                   key={`${idx}-${logoUrl.slice(0, 24)}`}
@@ -1672,24 +1815,24 @@ export function AdminProjectImageSettings() {
           )}
 
           {partnerLogos.length < 30 ? (
-            <div className="grid gap-4 sm:grid-cols-2 pt-2">
+            <div className="grid gap-3 sm:grid-cols-2 pt-1">
               <div>
                 <label className="text-xs font-semibold text-slate-700 block">
                   {t({ bn: `পার্টনার লোগো URL যোগ করুন (${partnerLogos.length}/30)`, en: `Add Partner Logo URL (${partnerLogos.length}/30)` })}
                 </label>
-                <div className="mt-1.5 flex gap-2">
+                <div className="mt-1 flex gap-2">
                   <input
                     type="text"
                     value={partnerLogoInput}
                     onChange={(e) => setPartnerLogoInput(e.target.value)}
                     placeholder="https://.../partner-logo.png"
-                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-indigo-500 focus:bg-white"
+                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500 focus:bg-white"
                   />
                   <button
                     type="button"
                     disabled={savingPartnerLogos || !partnerLogoInput.trim()}
                     onClick={() => void handleSavePartnerLogos([...partnerLogos, partnerLogoInput.trim()])}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
                   >
                     <Check className="h-3.5 w-3.5" />
                     {savingPartnerLogos ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "যোগ করুন", en: "Add Logo" })}
@@ -1720,7 +1863,7 @@ export function AdminProjectImageSettings() {
                       e.target.value = "";
                     }
                   }}
-                  className="mt-1.5 block w-full text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                  className="mt-1 block w-full text-xs text-slate-500 file:mr-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
                 />
               </div>
             </div>
@@ -1737,20 +1880,20 @@ export function AdminProjectImageSettings() {
 
       {/* Admin Site Logo, Footer & Contact Us Settings */}
       {isAdminUser() && (
-        <div className="rounded-2xl border border-sky-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-sky-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-bold text-sky-700 ring-1 ring-sky-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2 py-px text-[10px] font-bold text-sky-700 ring-1 ring-sky-200">
                 <Building2 className="h-3 w-3" />
                 {t({ bn: "সাইট লোগো ও যোগাযোগের তথ্য", en: "Site Logo & Contact Info" })}
               </span>
-              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({ bn: "মেইন লোগো, ফুটার ও Contact Us কনফিগারেশন", en: "Main Logo, Footer & Contact Us Configuration" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "এখান থেকে পরিবর্তন করলে Navbar লোগো, ফুটার এবং Contact Us পেজের তথ্য ডায়নামিকভাবে আপডেট হবে।",
-                  en: "Changes here dynamically update the Navbar logo, Footer, and Contact Us page.",
+                  bn: "Navbar লোগো, ফুটার ও Contact Us পেজের তথ্য আপডেট হবে।",
+                  en: "Updates the Navbar logo, Footer and Contact Us page.",
                 })}
               </p>
             </div>
@@ -1758,24 +1901,24 @@ export function AdminProjectImageSettings() {
               type="button"
               disabled={savingBranding}
               onClick={() => void handleSaveBrandingAndContact("")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {t({ bn: "লোগো রিসেট", en: "Reset Logo" })}
             </button>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-12 items-start">
+          <div className="grid gap-3 lg:grid-cols-12 items-start">
             <div className="lg:col-span-4 space-y-3">
               <p className="text-xs font-bold text-slate-700">{t({ bn: "বর্তমান মেইন লোগো", en: "Current Main Logo" })}</p>
-              <div className="flex h-24 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-3">
+              <div className="flex h-16 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2">
                 <img
                   src={siteLogoPreview || "/image/logo.jpeg"}
                   alt="Site Logo"
                   onError={(e) => {
                     e.currentTarget.src = "/image/logo.jpeg";
                   }}
-                  className="max-h-16 w-auto object-contain"
+                  className="max-h-12 w-auto object-contain"
                 />
               </div>
               <input
@@ -1783,7 +1926,7 @@ export function AdminProjectImageSettings() {
                 value={siteLogoInput}
                 onChange={(e) => setSiteLogoInput(e.target.value)}
                 placeholder="Logo URL (e.g. /image/logo.jpeg)"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-sky-500 focus:bg-white"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-sky-500 focus:bg-white"
               />
               <input
                 type="file"
@@ -1815,7 +1958,7 @@ export function AdminProjectImageSettings() {
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
                   placeholder="01897621295"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-sky-500 focus:bg-white"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-sky-500 focus:bg-white"
                 />
               </div>
               <div>
@@ -1827,7 +1970,7 @@ export function AdminProjectImageSettings() {
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
                   placeholder="malikana@gmail.com"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-sky-500 focus:bg-white"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-sky-500 focus:bg-white"
                 />
               </div>
               <div>
@@ -1839,7 +1982,7 @@ export function AdminProjectImageSettings() {
                   value={contactAddress}
                   onChange={(e) => setContactAddress(e.target.value)}
                   placeholder="গুলশান-২, ঢাকা ১২১২, বাংলাদেশ"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-sky-500 focus:bg-white"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-sky-500 focus:bg-white"
                 />
               </div>
               <div>
@@ -1851,7 +1994,7 @@ export function AdminProjectImageSettings() {
                   value={contactAddressEn}
                   onChange={(e) => setContactAddressEn(e.target.value)}
                   placeholder="Gulshan-2, Dhaka 1212, Bangladesh"
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-sky-500 focus:bg-white"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs outline-none focus:border-sky-500 focus:bg-white"
                 />
               </div>
               <div className="sm:col-span-2 flex justify-end pt-1">
@@ -1859,7 +2002,7 @@ export function AdminProjectImageSettings() {
                   type="button"
                   disabled={savingBranding}
                   onClick={() => void handleSaveBrandingAndContact()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-700 disabled:opacity-50"
                 >
                   <Check className="h-3.5 w-3.5" />
                   {savingBranding
@@ -1873,14 +2016,14 @@ export function AdminProjectImageSettings() {
       )}
 
       {isAdminUser() && (
-        <div className="rounded-3xl border border-emerald-200/80 bg-white p-6 shadow-xs space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
                 <Palette className="h-3.5 w-3.5" />
                 {t({ bn: "ল্যান্ডিং পেজ থিম", en: "Landing Page Theme" })}
               </div>
-              <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({
                   bn: "ল্যান্ডিং পেজের সেকশন ব্যাকগ্রাউন্ড কালার",
                   en: "Landing Page Section Background Colors",
@@ -1888,8 +2031,8 @@ export function AdminProjectImageSettings() {
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
                 {t({
-                  bn: "প্রতিটি সেকশনের কন্টেনারের ভেতরের হালকা ব্যাকগ্রাউন্ড কালার এখান থেকে ডায়নামিকভাবে পরিবর্তন করুন।",
-                  en: "Dynamically customize the light background color inside each landing page section container.",
+                  bn: "প্রতিটি সেকশনের হালকা ব্যাকগ্রাউন্ড কালার বদলান।",
+                  en: "Customize the light background color of each landing page section.",
                 })}
               </p>
             </div>
@@ -1902,7 +2045,7 @@ export function AdminProjectImageSettings() {
                   setLandingColors(reset);
                   void handleSaveLandingColors(reset);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 {t({ bn: "ডিফল্ট রিসেট", en: "Reset Defaults" })}
@@ -1911,7 +2054,7 @@ export function AdminProjectImageSettings() {
                 type="button"
                 disabled={savingLandingColors}
                 onClick={() => void handleSaveLandingColors()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
                 <Check className="h-3.5 w-3.5" />
                 {savingLandingColors
@@ -1921,7 +2064,7 @@ export function AdminProjectImageSettings() {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(
               [
                 { key: "statsStrip", bn: "পরিসংখ্যান (Stats Strip)", en: "Stats Strip" },
@@ -1937,7 +2080,7 @@ export function AdminProjectImageSettings() {
               return (
                 <div
                   key={sec.key}
-                  className="rounded-2xl border border-slate-200 p-3.5 transition"
+                  className="rounded-xl border border-slate-200 p-2.5 transition"
                   style={{ backgroundColor: value }}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -1983,14 +2126,14 @@ export function AdminProjectImageSettings() {
       )}
 
       {isAdminUser() && (
-        <div className="rounded-3xl border border-indigo-200/80 bg-white p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-indigo-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
                 <Layers className="h-3.5 w-3.5" />
                 {t({ bn: "প্রাইসিং দৃশ্যমানতা", en: "Pricing Visibility" })}
               </div>
-              <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({
                   bn: "প্রাইসিং সেকশন কোথায় দেখাবে তা নির্বাচন করুন",
                   en: "Control Where Pricing Section Appears",
@@ -1998,8 +2141,8 @@ export function AdminProjectImageSettings() {
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
                 {t({
-                  bn: "সিলেক্ট অপশন থেকে ঠিক করুন প্রাইসিং প্ল্যান সেকশনটি ল্যান্ডিং পেজ, প্রাইসিং পেজ, নাকি উভয় জায়গায় দেখাবে অথবা বন্ধ থাকবে।",
-                  en: "Use the select dropdown to decide whether the pricing section appears on the landing page, pricing page, both, or nowhere.",
+                  bn: "প্রাইসিং সেকশন কোথায় দেখাবে তা ঠিক করুন।",
+                  en: "Decide where the pricing section appears: landing, pricing, both, or nowhere.",
                 })}
               </p>
             </div>
@@ -2007,7 +2150,7 @@ export function AdminProjectImageSettings() {
               type="button"
               disabled={savingPricingDisplay}
               onClick={() => void handleSavePricingDisplayMode()}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
               <Check className="h-3.5 w-3.5" />
               {savingPricingDisplay
@@ -2016,7 +2159,7 @@ export function AdminProjectImageSettings() {
             </button>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 md:items-center">
+          <div className="grid gap-3 md:grid-cols-2 md:items-center">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
                 {t({ bn: "প্রদর্শন অবস্থান সিলেক্ট করুন", en: "Select Display Location" })}
@@ -2024,7 +2167,7 @@ export function AdminProjectImageSettings() {
               <select
                 value={pricingDisplayMode}
                 onChange={(e) => setPricingDisplayMode(e.target.value as PricingDisplayMode)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
               >
                 <option value="both">
                   {t({
@@ -2053,7 +2196,7 @@ export function AdminProjectImageSettings() {
               </select>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-2.5">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
                 {t({ bn: "বর্তমানে সিলেক্ট করা অবস্থা", en: "Currently Selected Status" })}
               </p>
@@ -2113,14 +2256,14 @@ export function AdminProjectImageSettings() {
       )}
 
       {isAdminUser() && (
-        <div className="rounded-3xl border border-teal-200/80 bg-white p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="rounded-xl border border-teal-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700 ring-1 ring-teal-200">
                 <ImageIcon className="h-3.5 w-3.5" />
                 {t({ bn: "প্রজেক্ট পেজ ব্যানার", en: "Projects Page Banner" })}
               </div>
-              <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
                 {t({
                   bn: "সব প্রজেক্ট পেজের ব্যানার ছবি পরিবর্তন করুন",
                   en: "Projects Page Banner Right-Side Image",
@@ -2128,8 +2271,8 @@ export function AdminProjectImageSettings() {
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
                 {t({
-                  bn: "প্রজেক্ট পেজের (/projects) ব্যানারের ডান পাশের ছবিটি এখান থেকে আপলোড বা URL দিয়ে পরিবর্তন করুন।",
-                  en: "Upload or paste an image URL for the right-side banner image on the /projects page.",
+                  bn: "/projects পেজের ব্যানারের ডান পাশের ছবি বদলান।",
+                  en: "Right-side banner image of the /projects page.",
                 })}
               </p>
             </div>
@@ -2137,15 +2280,15 @@ export function AdminProjectImageSettings() {
               type="button"
               disabled={savingProjectsBanner}
               onClick={() => void handleSaveProjectsBanner("")}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {t({ bn: "ডিফল্ট রিসেট", en: "Reset Default" })}
             </button>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-[240px_1fr] items-center">
-            <div className="relative h-40 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+          <div className="grid gap-3 md:grid-cols-[180px_1fr] items-center">
+            <div className="relative h-28 w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={projectsBannerPreview}
@@ -2166,9 +2309,9 @@ export function AdminProjectImageSettings() {
                   value={projectsBannerInput}
                   onChange={(e) => setProjectsBannerInput(e.target.value)}
                   placeholder="https://... or upload image"
-                  className="flex-1 min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-teal-500"
+                  className="flex-1 min-w-0 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-teal-500"
                 />
-                <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0">
+                <label className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0">
                   <Upload className="h-3.5 w-3.5 text-teal-600" />
                   {t({ bn: "ছবি আপলোড", en: "Upload" })}
                   <input
@@ -2194,7 +2337,7 @@ export function AdminProjectImageSettings() {
                   type="button"
                   disabled={savingProjectsBanner}
                   onClick={() => void handleSaveProjectsBanner()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-700 disabled:opacity-50 shrink-0"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-700 disabled:opacity-50 shrink-0"
                 >
                   <Check className="h-3.5 w-3.5" />
                   {savingProjectsBanner
@@ -2210,22 +2353,22 @@ export function AdminProjectImageSettings() {
       {isAdminUser() && <ChangePasswordCard />}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200/80 pb-3">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
             <ImageIcon className="h-3.5 w-3.5" />
             {t({ bn: "প্ল্যাটফর্ম সেটিংস", en: "Platform Settings" })}
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="mt-2 text-lg font-bold tracking-tight text-slate-900">
             {t({
               bn: "প্রজেক্টের ডিফল্ট ছবি কনফিগারেশন",
               en: "Default Project Image Configuration",
             })}
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500 max-w-2xl">
+          <p className="mt-0.5 text-xs text-slate-500 max-w-2xl line-clamp-1">
             {t({
-              bn: "সেলার পোর্টালে অথবা ওয়েবসাইটে যেসকল প্রজেক্টের ছবি বা থাম্বনেইল থাকবে না, ফ্রন্টএন্ডে স্বয়ংক্রিয়ভাবে যে ডিফল্ট ছবি প্রদর্শিত হবে তা এখান থেকে পরিবর্তন করুন।",
-              en: "Configure the fallback image automatically displayed across the frontend and seller portal when a project does not have an uploaded image.",
+              bn: "ছবিহীন প্রজেক্টে স্বয়ংক্রিয়ভাবে যে ডিফল্ট ছবি দেখাবে তা এখানে বদলান।",
+              en: "Fallback image shown automatically when a project has no image.",
             })}
           </p>
         </div>
@@ -2233,7 +2376,7 @@ export function AdminProjectImageSettings() {
         <button
           type="button"
           onClick={handleResetToSystem}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           {t({ bn: "সিস্টেম ডিফল্টে রিসেট", en: "Reset to Default" })}
@@ -2241,10 +2384,10 @@ export function AdminProjectImageSettings() {
       </div>
 
       {/* Main Grid: Live Preview & Settings Form */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-3 lg:grid-cols-12">
         {/* Left Col: Live Preview (5 cols) */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="lg:col-span-5 space-y-2.5">
+          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 {t({ bn: "লাইভ কার্ড প্রিভিউ", en: "Live Card Preview" })}
@@ -2263,8 +2406,8 @@ export function AdminProjectImageSettings() {
             </div>
 
             {/* Mock Project Card */}
-            <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-md">
-              <div className="relative h-48 w-full bg-slate-100 overflow-hidden">
+            <div className="mt-2.5 overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-md">
+              <div className="relative h-36 w-full bg-slate-100 overflow-hidden">
                 <Image
                   src={previewUrl}
                   alt="Default Project Preview"
@@ -2316,8 +2459,8 @@ export function AdminProjectImageSettings() {
         </div>
 
         {/* Right Col: Options & Controls (7 cols) */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="lg:col-span-7 space-y-2.5">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             {/* Tabs */}
             <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
               <button
@@ -2375,7 +2518,7 @@ export function AdminProjectImageSettings() {
 
             {/* TAB CONTENT: PRESETS */}
             {activeTab === "preset" && (
-              <div className="mt-5 space-y-4">
+              <div className="mt-3 space-y-2.5">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">
                     {t({
@@ -2404,7 +2547,7 @@ export function AdminProjectImageSettings() {
                             : "border-slate-200 hover:border-slate-300"
                         }`}
                       >
-                        <div className="relative h-28 w-full bg-slate-100">
+                        <div className="relative h-20 w-full bg-slate-100">
                           <Image
                             src={preset.url}
                             alt={t(preset.title)}
@@ -2432,7 +2575,7 @@ export function AdminProjectImageSettings() {
 
             {/* TAB CONTENT: URL */}
             {activeTab === "url" && (
-              <form onSubmit={handleSaveUrl} className="mt-5 space-y-4">
+              <form onSubmit={handleSaveUrl} className="mt-3 space-y-2.5">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">
                     {t({
@@ -2462,7 +2605,7 @@ export function AdminProjectImageSettings() {
                       }
                     }}
                     placeholder="https://images.unsplash.com/photo-..."
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 font-mono"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 font-mono"
                   />
                 </div>
 
@@ -2479,7 +2622,7 @@ export function AdminProjectImageSettings() {
                     onClick={() => {
                       if (inputUrl.trim()) setPreviewUrl(inputUrl.trim());
                     }}
-                    className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     {t({ bn: "প্রিভিউ দেখুন", en: "Preview" })}
                   </button>
@@ -2489,7 +2632,7 @@ export function AdminProjectImageSettings() {
 
             {/* TAB CONTENT: UPLOAD */}
             {activeTab === "upload" && (
-              <div className="mt-5 space-y-4">
+              <div className="mt-3 space-y-2.5">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">
                     {t({
@@ -2515,9 +2658,9 @@ export function AdminProjectImageSettings() {
 
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="group flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 p-8 text-center transition hover:border-emerald-500 hover:bg-emerald-50/20 cursor-pointer"
+                  className="group flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 p-4 text-center transition hover:border-emerald-500 hover:bg-emerald-50/20 cursor-pointer"
                 >
-                  <div className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-600 transition group-hover:scale-110">
+                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600 transition group-hover:scale-110">
                     <Upload className="h-6 w-6" />
                   </div>
                   <p className="mt-3 text-xs font-bold text-slate-800">
@@ -2535,7 +2678,7 @@ export function AdminProjectImageSettings() {
 
             {/* TAB CONTENT: CATEGORIES */}
             {activeTab === "categories" && (
-              <div className="mt-5 space-y-4">
+              <div className="mt-3 space-y-2.5">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">
                     {t({
@@ -2558,7 +2701,7 @@ export function AdminProjectImageSettings() {
                     return (
                       <div
                         key={catKey}
-                        className="rounded-xl border border-slate-100 bg-slate-50/70 p-3"
+                        className="rounded-xl border border-slate-100 bg-slate-50/70 p-2.5"
                       >
                         <div className="flex items-center justify-between mb-1.5">
                           <span className="text-xs font-bold text-slate-800 capitalize">
@@ -2597,8 +2740,8 @@ export function AdminProjectImageSettings() {
       </div>
 
       {/* Apply Default Image to Empty Projects + Individual Project Image Manager */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm space-y-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
           <div>
             <h2 className="text-base font-bold text-slate-900">
               {t({
@@ -2618,7 +2761,7 @@ export function AdminProjectImageSettings() {
             type="button"
             disabled={applyingDefaults}
             onClick={handleApplyDefaultToEmptyProjects}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-600 transition disabled:opacity-50 shrink-0"
+            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-600 transition disabled:opacity-50 shrink-0"
           >
             <Sparkles className="h-4 w-4" />
             {applyingDefaults
@@ -2641,7 +2784,7 @@ export function AdminProjectImageSettings() {
               bn: "প্রজেক্টের নাম, কোড, লোকেশন বা ক্যাটাগরি দিয়ে খুঁজুন...",
               en: "Search project by name, code, location or category...",
             })}
-            className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-xs text-slate-800 outline-none transition focus:border-emerald-500 focus:bg-white"
+            className="h-8 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-xs text-slate-800 outline-none transition focus:border-emerald-500 focus:bg-white"
           />
         </div>
 
@@ -2656,7 +2799,7 @@ export function AdminProjectImageSettings() {
             });
             if (filtered.length === 0) {
               return (
-                <div className="p-8 text-center text-xs text-slate-400">
+                <div className="p-4 text-center text-xs text-slate-400">
                   {t({ bn: "কোনো প্রজেক্ট পাওয়া যায়নি", en: "No projects found" })}
                 </div>
               );
