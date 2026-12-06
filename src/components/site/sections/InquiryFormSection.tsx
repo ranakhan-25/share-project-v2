@@ -105,16 +105,16 @@ export function InquiryFormSection() {
   return (
     <section className="mx-auto w-full max-w-7xl">
       <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 0.2 }}
-          transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="relative overflow-hidden rounded-none border-y border-emerald-900/10 bg-[#F3F8F3] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12"
         >
           <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
             {/* Left: play button + heading + paragraph */}
             <div>
-              <Reveal variant="zoom" duration={1}>
+              <Reveal variant="zoom" duration={0.7}>
               <span className="relative inline-flex">
                 <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-emerald-500/40" />
                 <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-emerald-500/25 [animation-delay:750ms]" />
@@ -129,7 +129,7 @@ export function InquiryFormSection() {
               </span>
               </Reveal>
 
-              <Reveal variant="up" duration={2} delay={0.2}>
+              <Reveal variant="up" duration={0.7} delay={0.08}>
               <h2 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[2.5rem] lg:leading-[1.15]">
                 {t({
                   bn: "শেয়ার প্রজেক্টের মাধ্যমে প্রজেক্টে বিনিয়োগ বা নিজের প্রজেক্ট জমা দিতে চান?",
@@ -137,7 +137,7 @@ export function InquiryFormSection() {
                 })}
               </h2>
               </Reveal>
-              <Reveal variant="fade" duration={1} delay={0.4}>
+              <Reveal variant="fade" duration={0.7} delay={0.16}>
               <p className="mt-4 leading-relaxed text-slate-600">
                 {t({
                   bn: "আপনি যদি যাচাই করা প্রজেক্টে শেয়ার কিনতে চান, অথবা আপনার নিজের প্রজেক্ট শেয়ার প্রজেক্টে তালিকাভুক্ত করতে চান, তাহলে ফর্মটি সঠিক তথ্য দিয়ে পূরণ করুন। আমাদের দল যাচাই করে আপনার সাথে যোগাযোগ করবে।",
@@ -148,7 +148,7 @@ export function InquiryFormSection() {
             </div>
 
             {/* Right: white form card */}
-            <Reveal variant="right" duration={2} delay={0.2} className="w-full">
+            <Reveal variant="right" duration={0.7} delay={0.08} className="w-full">
             <form
               ref={formRef}
               id="inquiry-form"

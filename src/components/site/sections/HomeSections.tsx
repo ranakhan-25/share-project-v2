@@ -79,17 +79,17 @@ export function HowItWorks() {
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
           {/* Left: eyebrow, heading, steps, CTA */}
           <div>
-            <Reveal variant="zoom" duration={1} className="inline-flex">
+            <Reveal variant="zoom" duration={0.7} className="inline-flex">
             <p className="inline-flex items-center rounded-full bg-emerald-600/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
               {t({ bn: "সহজ ধাপ", en: "Simple Steps" })}
             </p>
             </Reveal>
-            <Reveal variant="up" duration={2} delay={0.2}>
+            <Reveal variant="up" duration={0.7} delay={0.08}>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
               {t({ bn: "শেয়ার প্রজেক্ট যেভাবে কাজ করে", en: "How Share Project Works" })}
             </h2>
             </Reveal>
-            <Reveal variant="fade" duration={1} delay={0.4}>
+            <Reveal variant="fade" duration={0.7} delay={0.16}>
             <p className="mt-3 max-w-xl leading-relaxed text-slate-600">
               {t({
                 bn: "সহজ ও স্বচ্ছ ডিজিটাল প্রক্রিয়ায় রিয়েল এস্টেটের মালিক হোন।",
@@ -102,10 +102,10 @@ export function HowItWorks() {
               {steps.map((s, i) => (
                 <motion.li
                   key={s.title.en}
-                  initial={{ opacity: 0, x: -32 }}
+                  initial={{ opacity: 0, x: -14 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: false, amount: 0.3 }}
-                  transition={{ duration: 1, delay: i * 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
                   className="flex gap-4"
                 >
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-emerald-600 text-base font-extrabold text-white shadow-lg shadow-emerald-600/25">
@@ -122,7 +122,7 @@ export function HowItWorks() {
               ))}
             </ol>
 
-            <Reveal variant="up" duration={1} delay={0.2} className="mt-9 rounded-2xl bg-emerald-900 p-5 text-white shadow-xl shadow-emerald-900/20 sm:p-6">
+            <Reveal variant="up" duration={0.7} delay={0.08} className="mt-9 rounded-2xl bg-emerald-900 p-5 text-white shadow-xl shadow-emerald-900/20 sm:p-6">
               <h3 className="text-xl font-extrabold">
                 {t({ bn: "সম্পদ বাড়াতে প্রস্তুত?", en: "Ready to grow your wealth?" })}
               </h3>
@@ -132,7 +132,7 @@ export function HowItWorks() {
                   en: "Create your account in just 2 minutes.",
                 })}
               </p>
-              <Reveal variant="zoom" duration={1} delay={0.4} className="mt-4 inline-block">
+              <Reveal variant="zoom" duration={0.7} delay={0.16} className="mt-4 inline-block">
               <Link
                 href="/register"
                 className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-emerald-900 transition hover:bg-emerald-50"
@@ -145,7 +145,7 @@ export function HowItWorks() {
           </div>
 
           {/* Right: phone mockup with coin icons */}
-          <Reveal variant="zoom" duration={2} delay={0.2} className="relative mx-auto w-full max-w-sm">
+          <Reveal variant="zoom" duration={0.7} delay={0.08} className="relative mx-auto w-full max-w-sm">
             <div className="relative overflow-hidden rounded-[2.5rem] border-[10px] border-slate-900 bg-slate-900 shadow-2xl shadow-emerald-900/20">
               <div className="relative h-[520px] w-full sm:h-[560px]">
                 <Image
@@ -356,7 +356,7 @@ export function FeaturedProjects() {
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
 
         {/* Section Heading */}
-        <Reveal variant="up" duration={2} className="text-center">
+        <Reveal variant="up" duration={0.7} className="text-center">
           <SectionHeading
             align="center"
             singleLine
@@ -386,7 +386,7 @@ export function FeaturedProjects() {
           {/* Project Cards */}
           {!loading &&
             projects.map((p, i) => (
-              <Reveal key={p.id} variant={i % 2 === 0 ? "left" : "right"} duration={1} delay={i * 0.2}>
+              <Reveal key={p.id} variant={i % 2 === 0 ? "left" : "right"} duration={0.7} delay={i * 0.08}>
                 <div
                   role="link"
                   tabIndex={0}
@@ -533,7 +533,7 @@ export function FeaturedProjects() {
           )}
         </div>
 
-        <Reveal variant="up" duration={1} delay={0.2} className="mt-4 flex justify-center">
+        <Reveal variant="up" duration={0.7} delay={0.08} className="mt-4 flex justify-center">
           <Link
             href="/projects"
             className="group inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-600"
@@ -595,7 +595,7 @@ export function BenefitsBento() {
                     initial={{ height: 0 }}
                     whileInView={{ height: h }}
                     transition={{
-                      duration: 0.9,
+                      duration: 0.7,
                       delay: 0.1 * i,
                       ease: [0.16, 1, 0.3, 1],
                     }}
@@ -886,7 +886,7 @@ export function TestimonialsCta() {
   return (
     <section className="bg-slate-50 py-4 sm:py-8">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <Reveal variant="up" duration={2}>
+        <Reveal variant="up" duration={0.7}>
         <SectionHeading
           eyebrow={{ bn: "শেয়ারহোল্ডারদের কথা", en: "Shareholder stories" }}
           title={{
@@ -897,7 +897,7 @@ export function TestimonialsCta() {
         </Reveal>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {items.map((it, i) => (
-            <Reveal key={i} variant={i % 2 === 0 ? "left" : "right"} duration={1} delay={i * 0.2}>
+            <Reveal key={i} variant={i % 2 === 0 ? "left" : "right"} duration={0.7} delay={i * 0.08}>
               <figure className="relative h-full rounded-lg border border-slate-200 bg-white p-8 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:shadow-xl">
                 <Quote className="absolute right-7 top-7 h-9 w-9 text-emerald-100" />
                 <div className="flex gap-0.5 text-gold-500">
@@ -923,7 +923,7 @@ export function TestimonialsCta() {
         </div>
 
         {/* CTA */}
-        <Reveal variant="up" duration={2} className="mt-12">
+        <Reveal variant="up" duration={0.7} className="mt-12">
           <div className="relative overflow-hidden rounded-lg bg-[#1F3E83] px-8 py-8 text-center text-white sm:px-16 sm:py-10">
             <div className="bg-grid absolute inset-0 opacity-60" />
             <motion.div

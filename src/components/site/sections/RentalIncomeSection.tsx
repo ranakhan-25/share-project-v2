@@ -41,20 +41,20 @@ export function RentalIncomeSection() {
     <section className="overflow-hidden bg-slate-50 py-10 text-slate-900 sm:py-14">
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, x: -48, scale: 0.96 }}
+          initial={{ opacity: 0, x: -14, scale: 0.98 }}
           whileInView={{ opacity: 1, x: 0, scale: 1 }}
           viewport={{ once: false, amount: 0.3 }}
-          transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="relative mx-auto h-[430px] w-full max-w-[520px] sm:h-[500px]"
         >
           {properties.map((property, index) => (
             <motion.div
               key={property.image}
-              initial={{ opacity: 0, y: index === 1 ? 40 : -24, scale: 0.94 }}
+              initial={{ opacity: 0, y: index === 1 ? 14 : -12, scale: 0.98 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: false, amount: 0.25 }}
-              whileHover={{ scale: 1.05 }}
-              transition={{ duration: 1, delay: 0.2 * index, ease: [0.22, 1, 0.36, 1] }}
+              
+              transition={{ duration: 0.7, delay: 0.08 * index, ease: [0.22, 1, 0.36, 1] }}
               className={`absolute ${property.position} h-44 w-44 sm:h-52 sm:w-52 lg:h-56 lg:w-56`}
             >
               <div
@@ -86,10 +86,10 @@ export function RentalIncomeSection() {
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, x: 48 }}
+          initial={{ opacity: 0, x: 14 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: false, amount: 0.3 }}
-          transition={{ duration: 2, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-xl"
         >
           <span className="mb-5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-violet-50 text-sm font-bold text-violet-600">

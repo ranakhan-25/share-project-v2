@@ -126,8 +126,8 @@ const container: Variants = {
 };
 
 const item: Variants = {
-  hidden: { opacity: 0, y: 40, scale: 0.96 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 1, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { opacity: 0, y: 14, scale: 0.98 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
 };
 
 export default function ArchitectureServices() {
@@ -162,7 +162,7 @@ export default function ArchitectureServices() {
               <motion.div
                 key={exp.title.en}
                 variants={item}
-                whileHover={{ y: -4, scale: 1.02 }}
+                whileHover={{ y: -2 }}
                 className="text-center"
               >
                 <span className={`mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full text-white shadow-md ${exp.iconColor}`}>

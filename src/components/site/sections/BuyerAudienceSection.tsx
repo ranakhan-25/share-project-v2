@@ -37,11 +37,11 @@ export function BuyerAudienceSection() {
           {properties.map((property, index) => (
             <motion.div
               key={property.title.en}
-              initial={{ opacity: 0, y: 40, scale: 0.94 }}
+              initial={{ opacity: 0, y: 14, scale: 0.98 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: false, amount: 0.25 }}
-              whileHover={{ y: -6, scale: 1.02 }}
-              transition={{ duration: 1, delay: index * 0.2, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -2 }}
+              transition={{ duration: 0.7, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
               className={`h-[360px] sm:h-[400px] lg:h-[440px] ${index === 1 ? "lg:mt-9" : ""}`}
             >
               <Link
@@ -73,10 +73,10 @@ export function BuyerAudienceSection() {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, x: 48 }}
+          initial={{ opacity: 0, x: 14 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: false, amount: 0.3 }}
-          transition={{ duration: 2, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-lg lg:self-center"
         >
           <h2 className="text-5xl font-medium leading-[1.28] tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">

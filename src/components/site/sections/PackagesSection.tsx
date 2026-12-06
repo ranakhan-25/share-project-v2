@@ -206,7 +206,7 @@ export function PackagesSection({
 
       <div className={compact ? "" : "relative mx-auto w-full px-4 sm:px-6 lg:px-8"}>
         <div className={`${compact ? "mb-6 flex flex-wrap items-end justify-between gap-4" : "mb-12 text-center"}`}>
-          <Reveal variant="up" duration={2}>
+          <Reveal variant="up" duration={0.7}>
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 md:whitespace-nowrap">
             {t({ bn: "আপনার পছন্দের", en: "Choose Your" })}{" "}
             <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">
@@ -214,7 +214,7 @@ export function PackagesSection({
             </span>
           </h2>
           </Reveal>
-          <Reveal variant="fade" duration={1} delay={0.2}>
+          <Reveal variant="fade" duration={0.7} delay={0.08}>
           <p className="mt-2 text-sm text-slate-500">
             {t({
               bn: "প্যাকেজ নিলে ফেভারিট, তুলনা, এবং কে কে প্রজেক্ট ভিউ ও কমপেয়ার করেছে তা অটোমেটিক দেখতে পারবেন।",
@@ -273,11 +273,11 @@ export function PackagesSection({
             return (
               <motion.div
                 key={pkg.uuid}
-                initial={{ opacity: 0, x: idx % 2 === 0 ? -40 : 40, y: 40, scale: 0.97 }}
+                initial={{ opacity: 0, x: idx % 2 === 0 ? -14 : 14, y: 14, scale: 0.97 }}
                 whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
                 viewport={{ once: false, amount: 0.25 }}
-                whileHover={{ y: -6, scale: 1.01 }}
-                transition={{ duration: 1, delay: idx * 0.2, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -2 }}
+                transition={{ duration: 0.7, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-lg p-7 transition duration-300 hover:-translate-y-1 ${theme.card}`}
               >
                 <div className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${theme.topBar}`} />
