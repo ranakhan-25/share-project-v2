@@ -95,8 +95,8 @@ export function Hero() {
               <h1 className="max-w-[620px] text-[29px] font-extrabold leading-[1.35] tracking-tight text-[#264b7f] sm:text-4xl lg:text-[40px]">
                 <span className="block">{t({ bn: "আপনার পছন্দ অনুযায়ী সঠিক ", en: "Bangladesh's trusted" })}</span>
                 <span className="block">
-                  {t({ bn: "মালিকানা, ", en: "investment opportunities, " })}
-                  <span className="text-[#f18a00]">{t({ bn: "শেয়ার প্রজেক্ট ", en: "all in one place" })}</span>
+                  {t({ bn: "", en: "investment opportunities, " })}
+                  <span className="text-[#f18a00]">{t({ bn: "মালিকানা ", en: "all in one place" })}</span>
                 </span>
                 <span className="block">{t({ bn: "খুজুন", en: "for confident investing" })}</span>
               </h1>

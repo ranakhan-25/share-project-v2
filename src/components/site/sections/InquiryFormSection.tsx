@@ -132,16 +132,16 @@ export function InquiryFormSection() {
               <Reveal variant="up" duration={0.7} delay={0.08}>
               <h2 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[2.5rem] lg:leading-[1.15]">
                 {t({
-                  bn: "শেয়ার প্রজেক্টের মাধ্যমে প্রজেক্টে বিনিয়োগ বা নিজের প্রজেক্ট জমা দিতে চান?",
-                  en: "Want to invest in a project or submit your own project through Share Project?",
+                  bn: "মালিকানার মাধ্যমে প্রজেক্টে বিনিয়োগ বা নিজের প্রজেক্ট জমা দিতে চান?",
+                  en: "Want to invest in a project or submit your own project through Malikana?",
                 })}
               </h2>
               </Reveal>
               <Reveal variant="fade" duration={0.7} delay={0.16}>
               <p className="mt-4 leading-relaxed text-slate-600">
                 {t({
-                  bn: "আপনি যদি যাচাই করা প্রজেক্টে শেয়ার কিনতে চান, অথবা আপনার নিজের প্রজেক্ট শেয়ার প্রজেক্টে তালিকাভুক্ত করতে চান, তাহলে ফর্মটি সঠিক তথ্য দিয়ে পূরণ করুন। আমাদের দল যাচাই করে আপনার সাথে যোগাযোগ করবে।",
-                  en: "If you want to buy shares in a verified project, or list your own project on Share Project, fill in the form with the correct information. Our team will verify it and get in touch with you.",
+                  bn: "আপনি যদি যাচাই করা প্রজেক্টে শেয়ার কিনতে চান, অথবা আপনার নিজের প্রজেক্ট মালিকানায় তালিকাভুক্ত করতে চান, তাহলে ফর্মটি সঠিক তথ্য দিয়ে পূরণ করুন। আমাদের দল যাচাই করে আপনার সাথে যোগাযোগ করবে।",
+                  en: "If you want to buy shares in a verified project, or list your own project on Malikana, fill in the form with the correct information. Our team will verify it and get in touch with you.",
                 })}
               </p>
               </Reveal>
@@ -298,4 +298,3 @@ export function InquiryFormSection() {
     </section>
   );
 }
-
