@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { motion } from "motion/react";
 import {
   AlertCircle,
@@ -11,7 +12,7 @@ import {
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { Reveal, MotionButton } from "@/components/ui/Reveal";
-import { submitContactInquiry } from "@/lib/share-project-api";
+import { getPublicSiteSettings, SITE_SETTINGS_CHANGED_EVENT, submitContactInquiry } from "@/lib/share-project-api";
 
 type FormValues = {
   name: string;
@@ -36,6 +37,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INPUT_CLASS =
   "w-full rounded-none border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30";
 
+// Fallback image under the left text when the admin has set no inquiry
+// image (verified to exist in public/image/).
+const INQUIRY_IMAGE_FALLBACK = "/image/images1.jpg";
+
 export function InquiryFormSection() {
   const { t } = useLang();
   const formRef = useRef<HTMLFormElement>(null);
@@ -44,6 +49,34 @@ export function InquiryFormSection() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [serverMessage, setServerMessage] = useState("");
+
+  // Admin-managed image shown under the left text (fallback: repo image).
+  const [inquiryImage, setInquiryImage] = useState(INQUIRY_IMAGE_FALLBACK);
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force)
+        .then((res) => {
+          if (!active) return;
+          if (typeof res?.inquiryImage === "string" && res.inquiryImage.trim()) {
+            setInquiryImage(res.inquiryImage);
+          } else {
+            setInquiryImage(INQUIRY_IMAGE_FALLBACK);
+          }
+        })
+        .catch(() => {
+          if (active) setInquiryImage(INQUIRY_IMAGE_FALLBACK);
+        });
+    };
+    load(false);
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
 
   const scrollToForm = () => {
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -111,9 +144,9 @@ export function InquiryFormSection() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="relative overflow-hidden rounded-none border-y border-emerald-900/10 bg-[#F3F8F3] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12"
         >
-          <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
-            {/* Left: play button + heading + paragraph */}
-            <div>
+          <div className="relative grid grid-cols-1 items-stretch gap-10 lg:grid-cols-2 lg:gap-14">
+            {/* Left: play button + heading + paragraph + image */}
+            <div className="flex flex-col">
               <Reveal variant="zoom" duration={0.7}>
               <span className="relative inline-flex">
                 <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-emerald-500/40" />
@@ -144,6 +177,23 @@ export function InquiryFormSection() {
                   en: "If you want to buy shares in a verified project, or list your own project on Malikana, fill in the form with the correct information. Our team will verify it and get in touch with you.",
                 })}
               </p>
+              </Reveal>
+
+              {/* Image under the left text: fills the remaining column height
+                  on desktop so the left column matches the form height. */}
+              <Reveal variant="fade" duration={0.7} delay={0.24} className="relative mt-8 aspect-[16/10] w-full flex-1 overflow-hidden lg:mt-10 lg:aspect-auto">
+                <Image
+                  src={inquiryImage}
+                  alt={t({ bn: "মালিকানা — অনুসন্ধান", en: "Malikana — Inquiry" })}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="rounded-none object-cover"
+                  onError={(e) => {
+                    if (!e.currentTarget.src.includes("images1.jpg")) {
+                      e.currentTarget.src = INQUIRY_IMAGE_FALLBACK;
+                    }
+                  }}
+                />
               </Reveal>
             </div>
 
@@ -298,3 +348,4 @@ export function InquiryFormSection() {
     </section>
   );
 }
+

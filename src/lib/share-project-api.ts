@@ -762,6 +762,7 @@ export type PublicSiteSettings = {
   introVideo: string;
   trustedDeveloperImage: string;
   investIntroImage: string;
+  inquiryImage: string;
   experienceStats: ExperienceStat[];
   testimonials: Testimonial[];
   partnerLogos: string[];
@@ -876,6 +877,7 @@ const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   introVideo: "",
   trustedDeveloperImage: "",
   investIntroImage: "",
+  inquiryImage: "",
   experienceStats: [...DEFAULT_EXPERIENCE_STATS],
   testimonials: [...DEFAULT_TESTIMONIALS],
   partnerLogos: [],
@@ -982,6 +984,8 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
           resolveBackendAssetUrl(data?.trustedDeveloperImage) || "",
         investIntroImage:
           resolveBackendAssetUrl(data?.investIntroImage) || "",
+        inquiryImage:
+          resolveBackendAssetUrl(data?.inquiryImage) || "",
         experienceStats: mergedExperienceStats,
         testimonials: mergedTestimonials,
         partnerLogos: resolvedPartners,
@@ -1179,5 +1183,6 @@ export async function getPublicMouzaMaps(filters?: {
     fileUrl: resolveBackendAssetUrl(r.fileUrl),
   }));
 }
+
 
 

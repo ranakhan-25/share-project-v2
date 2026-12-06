@@ -571,6 +571,7 @@ export async function updateAdminSiteSettings(payload: {
   introVideo?: string;
   trustedDeveloperImage?: string;
   investIntroImage?: string;
+  inquiryImage?: string;
   experienceStats?: Array<{ valueBn?: string; valueEn?: string; labelBn?: string; labelEn?: string }>;
   testimonials?: Array<{
     nameBn?: string;
@@ -664,3 +665,4 @@ export async function deleteAdminMouzaMap(uuid: string) {
     method: "DELETE",
   });
 }
+
