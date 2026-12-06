@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Globe, Heart } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { getPublicStats } from "@/lib/share-project-api";
+import { getPublicSiteSettings, getPublicStats, SITE_SETTINGS_CHANGED_EVENT } from "@/lib/share-project-api";
 import { Reveal, MotionButton } from "@/components/ui/Reveal";
 
 const CHECKLIST = [
@@ -26,6 +26,28 @@ const CHECKLIST = [
 export function InvestIntroSection() {
   const { t, num } = useLang();
   const [liveProjects, setLiveProjects] = useState(30);
+  const [investImage, setInvestImage] = useState("/image/image3.webp");
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force)
+        .then((res) => {
+          if (!active) return;
+          if (typeof res?.investIntroImage === "string" && res.investIntroImage.trim()) {
+            setInvestImage(res.investIntroImage);
+          }
+        })
+        .catch(() => {});
+    };
+    load(false);
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -48,7 +70,7 @@ export function InvestIntroSection() {
             {/* Left: image with teal badge */}
             <Reveal variant="zoom" duration={2} className="relative h-[320px] w-full sm:h-[420px] lg:h-[460px]">
               <Image
-                src="/image/image3.webp"
+                src={investImage}
                 alt={t({ bn: "বিনিয়োগকারীদের পরামর্শ", en: "Investors receiving advice" })}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"

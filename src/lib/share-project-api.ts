@@ -761,6 +761,7 @@ export type PublicSiteSettings = {
   galleryImages: string[];
   introVideo: string;
   trustedDeveloperImage: string;
+  investIntroImage: string;
   experienceStats: ExperienceStat[];
   testimonials: Testimonial[];
   partnerLogos: string[];
@@ -874,6 +875,7 @@ const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   galleryImages: [...DEFAULT_GALLERY_IMAGES],
   introVideo: "",
   trustedDeveloperImage: "",
+  investIntroImage: "",
   experienceStats: [...DEFAULT_EXPERIENCE_STATS],
   testimonials: [...DEFAULT_TESTIMONIALS],
   partnerLogos: [],
@@ -978,6 +980,8 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
         introVideo: typeof data?.introVideo === "string" ? data.introVideo : "",
         trustedDeveloperImage:
           resolveBackendAssetUrl(data?.trustedDeveloperImage) || "",
+        investIntroImage:
+          resolveBackendAssetUrl(data?.investIntroImage) || "",
         experienceStats: mergedExperienceStats,
         testimonials: mergedTestimonials,
         partnerLogos: resolvedPartners,

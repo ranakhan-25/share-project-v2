@@ -570,6 +570,7 @@ export async function updateAdminSiteSettings(payload: {
   galleryImages?: string[];
   introVideo?: string;
   trustedDeveloperImage?: string;
+  investIntroImage?: string;
   experienceStats?: Array<{ valueBn?: string; valueEn?: string; labelBn?: string; labelEn?: string }>;
   testimonials?: Array<{
     nameBn?: string;

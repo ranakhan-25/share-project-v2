@@ -90,6 +90,10 @@ export function AdminProjectImageSettings() {
   const [trustedDeveloperImageInput, setTrustedDeveloperImageInput] = useState<string>("");
   const [savingTrustedDeveloperImage, setSavingTrustedDeveloperImage] = useState(false);
 
+  const [investIntroImage, setInvestIntroImage] = useState<string>("");
+  const [investIntroImageInput, setInvestIntroImageInput] = useState<string>("");
+  const [savingInvestIntroImage, setSavingInvestIntroImage] = useState(false);
+
   const [experienceStats, setExperienceStats] = useState<ExperienceStat[]>([...DEFAULT_EXPERIENCE_STATS]);
   const [savingExperienceStats, setSavingExperienceStats] = useState(false);
 
@@ -157,6 +161,8 @@ export function AdminProjectImageSettings() {
         setIntroVideoInput(typeof res?.introVideo === "string" ? res.introVideo : "");
         setTrustedDeveloperImage(typeof res?.trustedDeveloperImage === "string" ? res.trustedDeveloperImage : "");
         setTrustedDeveloperImageInput(typeof res?.trustedDeveloperImage === "string" ? res.trustedDeveloperImage : "");
+        setInvestIntroImage(typeof res?.investIntroImage === "string" ? res.investIntroImage : "");
+        setInvestIntroImageInput(typeof res?.investIntroImage === "string" ? res.investIntroImage : "");
         setExperienceStats(
           Array.isArray(res?.experienceStats) && res.experienceStats.length > 0
             ? res.experienceStats.slice(0, 4)
@@ -354,6 +360,30 @@ export function AdminProjectImageSettings() {
       toast.error(err?.message || "Failed to update trusted developer image");
     } finally {
       setSavingTrustedDeveloperImage(false);
+    }
+  }
+
+  async function handleSaveInvestIntroImage(overrideUrl?: string) {
+    const val = overrideUrl !== undefined ? overrideUrl : investIntroImageInput.trim();
+    setSavingInvestIntroImage(true);
+    try {
+      const res: any = await updateAdminSiteSettings({ investIntroImage: val });
+      const data = res?.data || res || {};
+      const updated = typeof data?.investIntroImage === "string" ? data.investIntroImage : val;
+      setInvestIntroImage(updated);
+      setInvestIntroImageInput(updated);
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "বিনিয়োগ পরিচিতি ছবি আপডেট হয়েছে!",
+          en: "Invest intro image updated!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update invest intro image");
+    } finally {
+      setSavingInvestIntroImage(false);
     }
   }
 
@@ -1035,6 +1065,80 @@ export function AdminProjectImageSettings() {
                 <p className="mt-2 break-all text-xs text-slate-500">
                   {t({ bn: "বর্তমান ছবি: ", en: "Current image: " })}
                   {trustedDeveloperImage}
+                </p>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      )}
+
+      {/* Admin Invest Intro Image Settings (single URL) */}
+      {isAdminUser() && (
+        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                <LinkIcon className="h-3 w-3" />
+                {t({ bn: "বিনিয়োগ পরিচিতি ছবি (URL)", en: "Invest Intro Image (URL)" })}
+              </span>
+              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+                {t({ bn: "বিনিয়োগ পরিচিতি ছবি", en: "Invest Intro Image" })}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {t({
+                  bn: "ছবির URL দিন (https://... অথবা /image/... )। এই ছবিটি ল্যান্ডিং পেজের বিনিয়োগ পরিচিতি (Invest Intro) সেকশনে বাম পাশে দেখাবে। খালি রাখলে ডিফল্ট ছবি দেখাবে।",
+                  en: "Enter an image URL (https://... or /image/...). This image shows on the left of the invest intro section on the landing page. Leave empty to show the default image.",
+                })}
+              </p>
+            </div>
+            {investIntroImage ? (
+              <button
+                type="button"
+                disabled={savingInvestIntroImage}
+                onClick={() => void handleSaveInvestIntroImage("")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t({ bn: "ছবি সরান", en: "Remove Image" })}
+              </button>
+            ) : null}
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold text-slate-700 block">
+              {t({ bn: "ছবির URL", en: "Image URL" })}
+            </label>
+            <div className="mt-1.5 flex gap-2">
+              <input
+                type="text"
+                value={investIntroImageInput}
+                onChange={(e) => setInvestIntroImageInput(e.target.value)}
+                placeholder="https://... or /image/image3.webp"
+                className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white"
+              />
+              <button
+                type="button"
+                disabled={savingInvestIntroImage}
+                onClick={() => void handleSaveInvestIntroImage()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <Check className="h-3.5 w-3.5" />
+                {savingInvestIntroImage ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save" })}
+              </button>
+            </div>
+            {investIntroImage ? (
+              <div className="mt-3">
+                <img
+                  src={investIntroImage}
+                  alt="Invest intro"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                  className="h-24 w-auto rounded-lg border border-slate-200 object-cover"
+                />
+                <p className="mt-2 break-all text-xs text-slate-500">
+                  {t({ bn: "বর্তমান ছবি: ", en: "Current image: " })}
+                  {investIntroImage}
                 </p>
               </div>
             ) : null}
