@@ -153,7 +153,7 @@ export default function ArchitectureServices() {
           variants={container}
           initial="hidden"
           whileInView="show"
-          viewport={{ once: false, amount: 0.3, margin: "-60px" }}
+          viewport={{ once: true, amount: 0.3, margin: "-60px" }}
           className="grid grid-cols-2 items-center gap-6 md:grid-cols-4 md:gap-8"
         >
           {experiences.map((exp) => {

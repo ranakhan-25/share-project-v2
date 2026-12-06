@@ -107,7 +107,7 @@ export function InquiryFormSection() {
       <motion.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="relative overflow-hidden rounded-none border-y border-emerald-900/10 bg-[#F3F8F3] px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12"
         >

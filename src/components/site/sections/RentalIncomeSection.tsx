@@ -43,7 +43,7 @@ export function RentalIncomeSection() {
         <motion.div
           initial={{ opacity: 0, x: -14, scale: 0.98 }}
           whileInView={{ opacity: 1, x: 0, scale: 1 }}
-          viewport={{ once: false, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="relative mx-auto h-[430px] w-full max-w-[520px] sm:h-[500px]"
         >
@@ -52,7 +52,7 @@ export function RentalIncomeSection() {
               key={property.image}
               initial={{ opacity: 0, y: index === 1 ? 14 : -12, scale: 0.98 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.25 }}
+              viewport={{ once: true, amount: 0.25 }}
               
               transition={{ duration: 0.7, delay: 0.08 * index, ease: [0.22, 1, 0.36, 1] }}
               className={`absolute ${property.position} h-44 w-44 sm:h-52 sm:w-52 lg:h-56 lg:w-56`}
@@ -88,7 +88,7 @@ export function RentalIncomeSection() {
         <motion.div
           initial={{ opacity: 0, x: 14 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: false, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-xl"
         >

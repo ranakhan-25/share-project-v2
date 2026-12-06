@@ -39,7 +39,7 @@ export function BuyerAudienceSection() {
               key={property.title.en}
               initial={{ opacity: 0, y: 14, scale: 0.98 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.25 }}
+              viewport={{ once: true, amount: 0.25 }}
               whileHover={{ y: -2 }}
               transition={{ duration: 0.7, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
               className={`h-[360px] sm:h-[400px] lg:h-[440px] ${index === 1 ? "lg:mt-9" : ""}`}
@@ -75,7 +75,7 @@ export function BuyerAudienceSection() {
         <motion.div
           initial={{ opacity: 0, x: 14 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: false, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-lg lg:self-center"
         >
