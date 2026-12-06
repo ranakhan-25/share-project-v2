@@ -66,7 +66,7 @@ export function ShareProjectFeatures() {
           <motion.h2
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl lg:whitespace-nowrap"
           >
@@ -87,7 +87,7 @@ export function ShareProjectFeatures() {
         <motion.div
           initial={{ opacity: 0, y: 12, scale: 0.97 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: false, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="mt-3 flex justify-center sm:mt-4"
         >
@@ -124,7 +124,7 @@ export function ShareProjectFeatures() {
           <motion.div
             initial={{ opacity: 0, x: -14, scale: 0.98 }}
             whileInView={{ opacity: 1, x: 0, scale: 1 }}
-            viewport={{ once: false, amount: 0.25 }}
+            viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="relative flex min-h-[400px] flex-col justify-end overflow-hidden rounded-lg bg-slate-200 p-8 shadow-sm"
           >
@@ -155,7 +155,7 @@ export function ShareProjectFeatures() {
           <motion.div
             initial={{ opacity: 0, x: 14 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: false, amount: 0.25 }}
+            viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col gap-6"
           >
@@ -198,7 +198,7 @@ export function ShareProjectFeatures() {
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.3 }}
+              viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-1 flex-col justify-center rounded-lg bg-slate-50 p-8 ring-1 ring-black/5 shadow-sm"
             >

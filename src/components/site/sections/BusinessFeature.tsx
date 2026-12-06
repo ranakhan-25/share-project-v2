@@ -40,7 +40,7 @@ export function BusinessFeature() {
         <motion.div
           initial={{ opacity: 0, x: -14 }}
           whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: false, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
           <h2 className="font-serif text-6xl italic tracking-tight text-[#C8A265] sm:text-7xl">
@@ -60,7 +60,7 @@ export function BusinessFeature() {
                 key={i}
                 initial={{ opacity: 0, x: -12 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: false, amount: 0.3 }}
+                viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 className="flex items-start gap-3 text-slate-700"
               >
@@ -86,7 +86,7 @@ export function BusinessFeature() {
         <motion.div
           initial={{ opacity: 0, x: 14, scale: 0.98 }}
           whileInView={{ opacity: 1, x: 0, scale: 1 }}
-          viewport={{ once: false, amount: 0.25 }}
+          viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="relative"
         >

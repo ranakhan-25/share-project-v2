@@ -275,7 +275,7 @@ export function PackagesSection({
                 key={pkg.uuid}
                 initial={{ opacity: 0, x: idx % 2 === 0 ? -14 : 14, y: 14, scale: 0.97 }}
                 whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-                viewport={{ once: false, amount: 0.25 }}
+                viewport={{ once: true, amount: 0.25 }}
                 whileHover={{ y: -2 }}
                 transition={{ duration: 0.7, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-lg p-7 transition duration-300 hover:-translate-y-1 ${theme.card}`}
