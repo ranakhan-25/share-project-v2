@@ -15,6 +15,9 @@ import {
   CheckCircle2,
   Search,
   Palette,
+  MessageSquareQuote,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import {
   BASE_GLOBAL_DEFAULT_IMAGE,
@@ -41,6 +44,7 @@ import {
   clearSiteSettingsClientCache,
   DEFAULT_EXPERIENCE_STATS,
   DEFAULT_LANDING_SECTION_COLORS,
+  DEFAULT_TESTIMONIALS,
   getOwnerProjects,
   getPublicSiteSettings,
   HERO_IMAGE_CHANGED_EVENT,
@@ -49,6 +53,7 @@ import {
   type ExperienceStat,
   type LandingSectionColorKey,
   type PricingDisplayMode,
+  type Testimonial,
 } from "@/lib/share-project-api";
 import { getStoredUser } from "@/lib/admin-auth/adminAuthStorage";
 import { useLang } from "@/lib/i18n";
@@ -87,6 +92,9 @@ export function AdminProjectImageSettings() {
 
   const [experienceStats, setExperienceStats] = useState<ExperienceStat[]>([...DEFAULT_EXPERIENCE_STATS]);
   const [savingExperienceStats, setSavingExperienceStats] = useState(false);
+
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([...DEFAULT_TESTIMONIALS]);
+  const [savingTestimonials, setSavingTestimonials] = useState(false);
 
   const [partnerLogos, setPartnerLogos] = useState<string[]>([]);
   const [partnerLogoInput, setPartnerLogoInput] = useState<string>("");
@@ -153,6 +161,11 @@ export function AdminProjectImageSettings() {
           Array.isArray(res?.experienceStats) && res.experienceStats.length > 0
             ? res.experienceStats.slice(0, 4)
             : [...DEFAULT_EXPERIENCE_STATS],
+        );
+        setTestimonials(
+          Array.isArray(res?.testimonials) && res.testimonials.length > 0
+            ? res.testimonials.slice(0, 6)
+            : [...DEFAULT_TESTIMONIALS],
         );
         setPartnerLogos(Array.isArray(res?.partnerLogos) ? res.partnerLogos.slice(0, 30) : []);
         const logo = res?.siteLogoUrl || "/image/logo.jpeg";
@@ -372,6 +385,43 @@ export function AdminProjectImageSettings() {
       toast.error(err?.message || "Failed to update experience stats");
     } finally {
       setSavingExperienceStats(false);
+    }
+  }
+
+  async function handleSaveTestimonials(nextItems: Testimonial[]) {
+    const cleaned = nextItems.slice(0, 6).map((s) => ({
+      nameBn: String(s.nameBn || "").trim(),
+      nameEn: String(s.nameEn || "").trim(),
+      roleBn: String(s.roleBn || "").trim(),
+      roleEn: String(s.roleEn || "").trim(),
+      quoteBn: String(s.quoteBn || "").trim(),
+      quoteEn: String(s.quoteEn || "").trim(),
+      rating: typeof s.rating === "number" && Number.isFinite(s.rating) ? Math.min(5, Math.max(1, Math.round(s.rating))) : 5,
+      avatarGradient: String(s.avatarGradient || "").trim() || "from-emerald-400 to-teal-500",
+    }));
+    setSavingTestimonials(true);
+    try {
+      const res: any = await updateAdminSiteSettings({ testimonials: cleaned });
+      const data = res?.data || res || {};
+      const updated =
+        Array.isArray(data.testimonials) && data.testimonials.length > 0
+          ? (data.testimonials as Testimonial[])
+          : cleaned.length > 0
+            ? cleaned
+            : [...DEFAULT_TESTIMONIALS];
+      setTestimonials(updated.slice(0, 6));
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "টেস্টিমোনিয়াল আপডেট হয়েছে!",
+          en: "Testimonials updated!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update testimonials");
+    } finally {
+      setSavingTestimonials(false);
     }
   }
 
@@ -1107,6 +1157,239 @@ export function AdminProjectImageSettings() {
             <Check className="h-3.5 w-3.5" />
             {savingExperienceStats ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save" })}
           </button>
+        </div>
+      )}
+
+      {/* Admin Testimonials Settings ("যাঁরা আমাদের সঙ্গে পথ চলছেন" — up to 6) */}
+      {isAdminUser() && (
+        <div className="rounded-2xl border border-emerald-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                <MessageSquareQuote className="h-3 w-3" />
+                {t({ bn: "টেস্টিমোনিয়াল", en: "Testimonials" })}
+              </span>
+              <h2 className="mt-1.5 text-lg font-extrabold text-slate-900">
+                {t({ bn: "টেস্টিমোনিয়াল সেকশন (সর্বোচ্চ ৬টি)", en: "Testimonials Section (Up to 6)" })}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {t({
+                  bn: "ল্যান্ডিং পেজের “যাঁরা আমাদের সঙ্গে পথ চলছেন” সেকশনের কার্ডগুলো এখানে যোগ/বদল/মুছে ফেলুন। কোনো ঘর খালি রাখলে সেই ঘরের ডিফল্ট মান দেখাবে।",
+                  en: "Add, edit or remove the cards in the “Voices from those walking with us” section on the landing page. Leave a field empty to keep its default value.",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingTestimonials}
+              onClick={() => void handleSaveTestimonials([])}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t({ bn: "ডিফল্ট টেস্টিমোনিয়ালে ফিরুন", en: "Reset Testimonials" })}
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {testimonials.map((item, idx) => (
+              <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-slate-700">
+                    {t({ bn: `টেস্টিমোনিয়াল ${idx + 1}`, en: `Testimonial ${idx + 1}` })}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={savingTestimonials}
+                    onClick={() => {
+                      const next = testimonials.filter((_, i) => i !== idx);
+                      setTestimonials(next);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    {t({ bn: "মুছুন", en: "Remove" })}
+                  </button>
+                </div>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "মন্তব্য (বাংলা)", en: "Quote (Bangla)" })}
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={item.quoteBn}
+                      onChange={(e) => {
+                        const next = [...testimonials];
+                        next[idx] = { ...next[idx], quoteBn: e.target.value };
+                        setTestimonials(next);
+                      }}
+                      placeholder={DEFAULT_TESTIMONIALS[idx]?.quoteBn || ""}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "মন্তব্য (English)", en: "Quote (English)" })}
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={item.quoteEn}
+                      onChange={(e) => {
+                        const next = [...testimonials];
+                        next[idx] = { ...next[idx], quoteEn: e.target.value };
+                        setTestimonials(next);
+                      }}
+                      placeholder={DEFAULT_TESTIMONIALS[idx]?.quoteEn || ""}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "নাম (বাংলা)", en: "Name (Bangla)" })}
+                    </label>
+                    <input
+                      type="text"
+                      value={item.nameBn}
+                      onChange={(e) => {
+                        const next = [...testimonials];
+                        next[idx] = { ...next[idx], nameBn: e.target.value };
+                        setTestimonials(next);
+                      }}
+                      placeholder={DEFAULT_TESTIMONIALS[idx]?.nameBn || ""}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "নাম (English)", en: "Name (English)" })}
+                    </label>
+                    <input
+                      type="text"
+                      value={item.nameEn}
+                      onChange={(e) => {
+                        const next = [...testimonials];
+                        next[idx] = { ...next[idx], nameEn: e.target.value };
+                        setTestimonials(next);
+                      }}
+                      placeholder={DEFAULT_TESTIMONIALS[idx]?.nameEn || ""}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "পদবি (বাংলা)", en: "Role (Bangla)" })}
+                    </label>
+                    <input
+                      type="text"
+                      value={item.roleBn}
+                      onChange={(e) => {
+                        const next = [...testimonials];
+                        next[idx] = { ...next[idx], roleBn: e.target.value };
+                        setTestimonials(next);
+                      }}
+                      placeholder={DEFAULT_TESTIMONIALS[idx]?.roleBn || ""}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "পদবি (English)", en: "Role (English)" })}
+                    </label>
+                    <input
+                      type="text"
+                      value={item.roleEn}
+                      onChange={(e) => {
+                        const next = [...testimonials];
+                        next[idx] = { ...next[idx], roleEn: e.target.value };
+                        setTestimonials(next);
+                      }}
+                      placeholder={DEFAULT_TESTIMONIALS[idx]?.roleEn || ""}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "রেটিং (তারা)", en: "Rating (stars)" })}
+                    </label>
+                    <select
+                      value={item.rating}
+                      onChange={(e) => {
+                        const next = [...testimonials];
+                        next[idx] = { ...next[idx], rating: Number(e.target.value) || 5 };
+                        setTestimonials(next);
+                      }}
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                    >
+                      {[5, 4, 3, 2, 1].map((r) => (
+                        <option key={r} value={r}>
+                          {r} ★
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block">
+                      {t({ bn: "অবতার রং", en: "Avatar colour" })}
+                    </label>
+                    <div className="mt-1 flex items-center gap-2">
+                      <span className={`h-8 w-8 shrink-0 rounded-full bg-gradient-to-br ${item.avatarGradient}`} />
+                      <select
+                        value={item.avatarGradient}
+                        onChange={(e) => {
+                          const next = [...testimonials];
+                          next[idx] = { ...next[idx], avatarGradient: e.target.value };
+                          setTestimonials(next);
+                        }}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"
+                      >
+                        <option value="from-emerald-400 to-teal-500">{t({ bn: "সবুজ / টিল", en: "Emerald / Teal" })}</option>
+                        <option value="from-sky-400 to-indigo-500">{t({ bn: "আকাশি / নীল", en: "Sky / Indigo" })}</option>
+                        <option value="from-amber-300 to-orange-500">{t({ bn: "অ্যাম্বার / কমলা", en: "Amber / Orange" })}</option>
+                        <option value="from-rose-400 to-pink-500">{t({ bn: "গোলাপি", en: "Rose / Pink" })}</option>
+                        <option value="from-violet-400 to-purple-500">{t({ bn: "বেগুনি", en: "Violet / Purple" })}</option>
+                        <option value="from-lime-400 to-green-500">{t({ bn: "লাইম / সবুজ", en: "Lime / Green" })}</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={savingTestimonials || testimonials.length >= 6}
+              onClick={() => {
+                setTestimonials([
+                  ...testimonials,
+                  {
+                    nameBn: "",
+                    nameEn: "",
+                    roleBn: "",
+                    roleEn: "",
+                    quoteBn: "",
+                    quoteEn: "",
+                    rating: 5,
+                    avatarGradient: "from-emerald-400 to-teal-500",
+                  },
+                ]);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              {t({ bn: "নতুন টেস্টিমোনিয়াল যোগ করুন", en: "Add Testimonial" })}
+            </button>
+            <button
+              type="button"
+              disabled={savingTestimonials}
+              onClick={() => void handleSaveTestimonials(testimonials)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              <Check className="h-3.5 w-3.5" />
+              {savingTestimonials ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "সেভ করুন", en: "Save" })}
+            </button>
+          </div>
         </div>
       )}
 

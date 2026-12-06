@@ -29,6 +29,12 @@ import { CountUp } from "@/components/ui/CountUp";
 import { ShareProjectModal } from "@/components/share/ShareProjectModal";
 import { getProjectDefaultImage } from "@/lib/project-defaults";
 import { ProjectCardImageSlider } from "@/components/ui/ProjectCardImageSlider";
+import {
+  DEFAULT_TESTIMONIALS,
+  SITE_SETTINGS_CHANGED_EVENT,
+  getPublicSiteSettings,
+  type Testimonial,
+} from "@/lib/share-project-api";
 
 /* ─────────────── 1. How it works ─────────────── */
 
@@ -847,35 +853,29 @@ export function ReturnsCalculator() {
 /* ─────────────── 5. Testimonials + CTA ─────────────── */
 export function TestimonialsCta() {
   const { t } = useLang();
-  const items = [
-    {
-      name: { bn: "রাকিবুল ইসলাম", en: "Rakibul Islam" },
-      role: { bn: "ব্যবসায়ী, ঢাকা", en: "Businessman, Dhaka" },
-      text: {
-        bn: "প্রতিটি কিস্তির হিসাব ড্যাশবোর্ডে পরিষ্কার দেখতে পারি। এই স্বচ্ছতাই আমাকে সবচেয়ে বেশি আস্থা দিয়েছে।",
-        en: "I can see every instalment clearly on the dashboard. That transparency gives me the most confidence.",
-      },
-      g: "from-emerald-400 to-teal-500",
-    },
-    {
-      name: { bn: "সাবরিনা আহমেদ", en: "Sabrina Ahmed" },
-      role: { bn: "ব্যাংকার, চট্টগ্রাম", en: "Banker, Chattogram" },
-      text: {
-        bn: "ছোট অংকে শুরু করে এখন আমার তিনটি প্রজেক্টে শেয়ার আছে। রিপোর্টগুলো সত্যিই পেশাদার।",
-        en: "I started small and now hold shares in three projects. The reports are truly professional.",
-      },
-      g: "from-sky-400 to-indigo-500",
-    },
-    {
-      name: { bn: "তানভীর হোসেন", en: "Tanvir Hossain" },
-      role: { bn: "প্রবাসী বিনিয়োগকারী", en: "Expat investor" },
-      text: {
-        bn: "দেশের বাইরে থেকেও পুরো পোর্টফোলিও নিয়ন্ত্রণে রাখতে পারি — বাংলা ইন্টারফেসটা বড় সুবিধা।",
-        en: "I manage my whole portfolio from abroad — the Bangla interface is a big plus.",
-      },
-      g: "from-amber-300 to-orange-500",
-    },
-  ];
+  // Admin-managed via site settings; the current testimonials below are
+  // the fallback until the admin changes them in Admin Settings.
+  const [items, setItems] = useState<Testimonial[]>([...DEFAULT_TESTIMONIALS]);
+
+  useEffect(() => {
+    let active = true;
+    const load = (force = false) => {
+      void getPublicSiteSettings(force).then((res) => {
+        if (!active) return;
+        if (Array.isArray(res?.testimonials) && res.testimonials.length > 0) {
+          setItems(res.testimonials.slice(0, 6));
+        }
+      }).catch(() => {});
+    };
+    load(false);
+    const onChanged = () => load(true);
+    window.addEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
+    };
+  }, []);
+
   return (
     <section className="bg-slate-50 py-4 sm:py-8">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
@@ -894,20 +894,20 @@ export function TestimonialsCta() {
               <figure className="relative h-full rounded-lg border border-slate-200 bg-white p-8 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:shadow-xl">
                 <Quote className="absolute right-7 top-7 h-9 w-9 text-emerald-100" />
                 <div className="flex gap-0.5 text-gold-500">
-                  {Array.from({ length: 5 }).map((_, s) => (
+                  {Array.from({ length: Math.min(5, Math.max(0, it.rating ?? 5)) }).map((_, s) => (
                     <Star key={s} className="h-4 w-4 fill-current" />
                   ))}
                 </div>
                 <blockquote className="mt-5 text-[15px] leading-relaxed text-slate-700">
-                  “{t(it.text)}”
+                  “{t({ bn: it.quoteBn, en: it.quoteEn })}”
                 </blockquote>
                 <figcaption className="mt-7 flex items-center gap-3">
                   <span
-                    className={`h-11 w-11 rounded-full bg-gradient-to-br ${it.g}`}
+                    className={`h-11 w-11 rounded-full bg-gradient-to-br ${it.avatarGradient}`}
                   />
                   <span>
-                    <b className="block text-sm text-slate-900">{t(it.name)}</b>
-                    <span className="text-xs text-slate-500">{t(it.role)}</span>
+                    <b className="block text-sm text-slate-900">{t({ bn: it.nameBn, en: it.nameEn })}</b>
+                    <span className="text-xs text-slate-500">{t({ bn: it.roleBn, en: it.roleEn })}</span>
                   </span>
                 </figcaption>
               </figure>

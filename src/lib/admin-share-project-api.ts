@@ -537,6 +537,16 @@ export async function updateAdminSiteSettings(payload: {
   introVideo?: string;
   trustedDeveloperImage?: string;
   experienceStats?: Array<{ valueBn?: string; valueEn?: string; labelBn?: string; labelEn?: string }>;
+  testimonials?: Array<{
+    nameBn?: string;
+    nameEn?: string;
+    roleBn?: string;
+    roleEn?: string;
+    quoteBn?: string;
+    quoteEn?: string;
+    rating?: number;
+    avatarGradient?: string;
+  }>;
   partnerLogos?: string[];
   siteLogoUrl?: string;
   contactPhone?: string;
