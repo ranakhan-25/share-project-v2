@@ -509,6 +509,40 @@ export async function getAdminProjectFavorites(projectUuid?: string) {
   return unwrap<any>(res);
 }
 
+export type InquiryStatus = "pending" | "approved" | "denied";
+
+export type InquiryRecord = {
+  id?: string | number;
+  uuid?: string;
+  name?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  message?: string;
+  status?: string;
+  submittedAt?: string | null;
+  decidedAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  [key: string]: unknown;
+};
+
+/* ==================== ADMIN INQUIRIES (contact form submissions) ==================== */
+
+export async function getAdminInquiries() {
+  const res = await request("/share-project/admin/inquiries", {
+    params: { limit: 100 },
+  });
+  return unwrap<InquiryRecord>(res);
+}
+
+export async function decideAdminInquiry(uuid: string, status: "approved" | "denied") {
+  return request(`/share-project/admin/inquiries/${encodeURIComponent(uuid)}/decision`, {
+    method: "PATCH",
+    body: { status },
+  });
+}
+
 export async function setProjectOwnerLeadPermit(uuid: string, allowOwnerLeadView: boolean) {
   return request(`/share-project/admin/projects/${encodeURIComponent(uuid)}/owner-lead-permit`, {
     method: "PATCH",
