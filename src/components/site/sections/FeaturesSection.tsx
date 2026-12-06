@@ -86,7 +86,7 @@ export function ShareProjectFeatures() {
         {/* Toggle Switch */}
         <motion.div
           initial={{ opacity: 0, y: 12, scale: 0.97 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="mt-3 flex justify-center sm:mt-4"
@@ -204,8 +204,8 @@ export function ShareProjectFeatures() {
             >
               <p className="text-sm leading-relaxed text-ink-950/70">
                 {t({
-                  bn: "Share Project-এর মাধ্যমে আপনার বিনিয়োগ সম্পূর্ণ ডিজিটাল এবং স্বচ্ছ। প্রতিটি টাকা কোথায় যাচ্ছে এবং কতটা রিটার্ন আসছে, তা জানুন মুহূর্তেই।",
-                  en: "Your investments are fully digital and transparent with Share Project. Know exactly where every penny goes and how much return is generated, instantly.",
+                  bn: "মালিকানার মাধ্যমে আপনার বিনিয়োগ সম্পূর্ণ ডিজিটাল এবং স্বচ্ছ। প্রতিটি টাকা কোথায় যাচ্ছে এবং কতটা রিটার্ন আসছে, তা জানুন মুহূর্তেই।",
+                  en: "Your investments are fully digital and transparent with Malikana. Know exactly where every penny goes and how much return is generated, instantly.",
                 })}
               </p>
             </motion.div>
