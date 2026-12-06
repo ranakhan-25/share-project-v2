@@ -71,22 +71,22 @@ export function InvestIntroSection() {
             <div>
               <Reveal variant="fade" duration={1}>
               <p className="text-sm font-semibold text-slate-600">
-                {t({ bn: "শেয়ার প্রজেক্টে স্বাগতম", en: "Welcome to Share Project" })}
+                {t({ bn: "মালিকানায় স্বাগতম", en: "Welcome to Malikana" })}
               </p>
               </Reveal>
               <Reveal variant="up" duration={2} delay={0.2}>
               <h2 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-[2.5rem] lg:leading-[1.15]">
                 {t({
-                  bn: "বিভিন্ন প্রতিষ্ঠান ও প্রজেক্টে শেয়ার প্রজেক্টের মাধ্যমে বিনিয়োগ করুন।",
-                  en: "Invest in different organizations and projects through Share Project.",
+                  bn: "বিভিন্ন প্রতিষ্ঠান ও প্রজেক্টে মালিকানার মাধ্যমে বিনিয়োগ করুন।",
+                  en: "Invest in different organizations and projects through Malikana.",
                 })}
               </h2>
               </Reveal>
               <Reveal variant="fade" duration={1} delay={0.4}>
               <p className="mt-4 leading-relaxed text-slate-600">
                 {t({
-                  bn: "শেয়ার প্রজেক্টে স্বচ্ছতা আর আস্থাই আমাদের প্রধান লক্ষ্য — যাচাই করা প্রজেক্ট, স্পষ্ট শেয়ারের দাম আর নিয়মিত রিটার্নের তথ্য এক জায়গায় পাবেন। আপনার বিনিয়োগ শুধু একটি শেয়ার কেনা নয়, এটি একটি প্রতিষ্ঠানের ভবিষ্যৎ বৃদ্ধিতে অংশ নেওয়া। প্রতিটি প্রজেক্ট যাচাই করে তালিকাভুক্ত করা হয়, যাতে আপনি নিশ্চিন্তে বিনিয়োগ করতে পারেন।",
-                  en: "At Share Project, transparency and trust come first — verified projects, clear share prices and regular return updates, all in one place. Your investment is more than buying a share; it is taking part in an organization's future growth. Every project is verified before listing, so you can invest with confidence.",
+                  bn: "মালিকানায় স্বচ্ছতা আর আস্থাই আমাদের প্রধান লক্ষ্য — যাচাই করা প্রজেক্ট, স্পষ্ট শেয়ারের দাম আর নিয়মিত রিটার্নের তথ্য এক জায়গায় পাবেন। আপনার বিনিয়োগ শুধু একটি শেয়ার কেনা নয়, এটি একটি প্রতিষ্ঠানের ভবিষ্যৎ বৃদ্ধিতে অংশ নেওয়া। প্রতিটি প্রজেক্ট যাচাই করে তালিকাভুক্ত করা হয়, যাতে আপনি নিশ্চিন্তে বিনিয়োগ করতে পারেন।",
+                  en: "At Malikana, transparency and trust come first — verified projects, clear share prices and regular return updates, all in one place. Your investment is more than buying a share; it is taking part in an organization's future growth. Every project is verified before listing, so you can invest with confidence.",
                 })}
               </p>
               </Reveal>
@@ -120,4 +120,3 @@ export function InvestIntroSection() {
     </section>
   );
 }
-

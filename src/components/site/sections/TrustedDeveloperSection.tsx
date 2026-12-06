@@ -96,8 +96,8 @@ export function TrustedDeveloperSection() {
             </div>
             <p className="mt-5 leading-relaxed text-slate-600">
               {t({
-                bn: "বিশ্বাস বিল্ডার্স লিমিটেড বাংলাদেশের সবচেয়ে বিশ্বস্ত রিয়েল এস্টেট ও নির্মাণ গ্রুপগুলোর একটি, যাদের পোর্টফোলিওতে সারা দেশে আবাসিক, বাণিজ্যিক ও মিশ্র ব্যবহারের উন্নয়ন প্রকল্প রয়েছে। গুণমান ও সততার তাদের ঐতিহ্যই শেয়ার প্রজেক্টের ভিত্তি।",
-                en: "Biswas Builders Limited is one of Bangladesh's most trusted real estate and construction groups, with a portfolio spanning residential, commercial, and mixed-use developments across the country. Their legacy of quality and integrity is the foundation Share Project is built on.",
+                bn: "বিশ্বাস বিল্ডার্স লিমিটেড বাংলাদেশের সবচেয়ে বিশ্বস্ত রিয়েল এস্টেট ও নির্মাণ গ্রুপগুলোর একটি, যাদের পোর্টফোলিওতে সারা দেশে আবাসিক, বাণিজ্যিক ও মিশ্র ব্যবহারের উন্নয়ন প্রকল্প রয়েছে। গুণমান ও সততার তাদের ঐতিহ্যই মালিকানার ভিত্তি।",
+                en: "Biswas Builders Limited is one of Bangladesh's most trusted real estate and construction groups, with a portfolio spanning residential, commercial, and mixed-use developments across the country. Their legacy of quality and integrity is the foundation Malikana is built on.",
               })}
             </p>
           </Reveal>
