@@ -146,12 +146,22 @@ export function HowItWorks() {
               remains, filling the whole right column. Height is the same as
               the left steps column (grid items-stretch + h-full). */}
           <Reveal variant="zoom" duration={0.7} delay={0.08} className="relative h-full w-full">
-            {/* No fixed pixel height: the wrapper fills the full column
-                height (h-full) on desktop, and on mobile — where the
-                columns stack and the parent height is auto — its
-                aspect ratio (the img1.svg viewBox, 128x190) gives it a
-                proportional height from its width instead. */}
-            <div className="relative aspect-[128/190] h-full w-full overflow-hidden">
+            {/* Height = the left text column height, exactly. CAUSE of
+                the two empty spaces (2026-12-06): the wrapper had
+                aspect-[128/190] AND h-full on desktop, so the 128:190
+                ratio set the wrapper height from its ~580px column
+                width (~861px) — taller than the left text column
+                (~690px). The grid row grew to 861px, leaving ~170px
+                of empty space below the left green card, and the
+                photo's own white top margin showed as empty space
+                above the phones. Fix: the aspect ratio applies on
+                mobile only (lg:aspect-auto); on desktop the wrapper
+                is h-full with no intrinsic height, so the grid row
+                height is set by the left column alone and the image
+                fills exactly that height (object-cover crops the
+                photo's white top/bottom margins instead of
+                stretching the section taller). No fixed pixel height. */}
+            <div className="relative aspect-[128/190] w-full overflow-hidden lg:aspect-auto lg:h-full">
               <Image
                 src={HOW_IT_WORKS_IMAGE}
                 alt={t({ bn: "শেয়ার প্রজেক্ট অ্যাপ", en: "Share Project app" })}
