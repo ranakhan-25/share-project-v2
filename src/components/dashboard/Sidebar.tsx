@@ -275,17 +275,43 @@ function Content({ collapsed, onNavigate, onToggle, onClose }: { collapsed: bool
         })
         .filter((group) => group.items.length > 0);
     } else if (isBuyer) {
+      const allProjects = sidebarMenu
+        .find((menuGroup) => menuGroup.title.en === "Overview")
+        ?.items.find((item) => item.href === "/dashboard/projects");
       baseMenu = baseMenu
-        .map((g) => ({
-          ...g,
-          items: g.items.filter((item) => {
-            if (item.href === "/dashboard/owner") return false;
-            const enLower = (item.label.en || "").toLowerCase();
-            const bnStr = item.label.bn || "";
-            if (enLower.includes("seller") || enLower.includes("owner") || bnStr.includes("সেলার")) return false;
-            return true;
-          }),
-        }))
+        .map((g) => {
+          if (g.title.en === "Overview") {
+            return {
+              ...g,
+              items: g.items.filter(
+                (item) => item.href !== "/dashboard/projects" && item.href !== "/dashboard/owner",
+              ),
+            };
+          }
+          if (g.title.en === "Portals") {
+            const buyerPortal = g.items.filter((item) => {
+              if (item.href === "/dashboard/owner") return false;
+              const enLower = (item.label.en || "").toLowerCase();
+              const bnStr = item.label.bn || "";
+              if (enLower.includes("seller") || enLower.includes("owner") || bnStr.includes("সেলার")) return false;
+              return true;
+            });
+            return {
+              ...g,
+              items: [...buyerPortal, ...(allProjects ? [allProjects] : [])],
+            };
+          }
+          return {
+            ...g,
+            items: g.items.filter((item) => {
+              if (item.href === "/dashboard/owner") return false;
+              const enLower = (item.label.en || "").toLowerCase();
+              const bnStr = item.label.bn || "";
+              if (enLower.includes("seller") || enLower.includes("owner") || bnStr.includes("সেলার")) return false;
+              return true;
+            }),
+          };
+        })
         .filter((g) => g.items.length > 0);
     }
 

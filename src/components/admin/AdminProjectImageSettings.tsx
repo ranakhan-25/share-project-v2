@@ -44,6 +44,7 @@ import {
   applyOwnerDefaultImageToEmptyApi,
   clearSiteSettingsClientCache,
   DEFAULT_EXPERIENCE_STATS,
+  DEFAULT_LANDING_HERO_TEXT,
   DEFAULT_LANDING_SECTION_COLORS,
   DEFAULT_TESTIMONIALS,
   getOwnerProjects,
@@ -52,6 +53,7 @@ import {
   SITE_SETTINGS_CHANGED_EVENT,
   updateOwnerProjectThumbnailApi,
   type ExperienceStat,
+  type LandingHeroText,
   type LandingSectionColorKey,
   type PricingDisplayMode,
   type Testimonial,
@@ -74,6 +76,13 @@ export function AdminProjectImageSettings() {
   const [savingProjectUuid, setSavingProjectUuid] = useState<string | null>(null);
   const [applyingDefaults, setApplyingDefaults] = useState(false);
   const [projectSearch, setProjectSearch] = useState("");
+  const [activeSettingSection, setActiveSettingSection] = useState<string>("landing-hero");
+  const [landingHeroImages, setLandingHeroImages] = useState<string[]>(["/image/images6.jpg"]);
+  const [landingHeroImageInput, setLandingHeroImageInput] = useState<string>("");
+  const [savingLandingHeroImages, setSavingLandingHeroImages] = useState(false);
+  const [landingHeroText, setLandingHeroText] = useState<LandingHeroText>({ ...DEFAULT_LANDING_HERO_TEXT });
+  const [savingLandingHeroText, setSavingLandingHeroText] = useState(false);
+
   const [heroImageInput, setHeroImageInput] = useState<string>("");
   const [heroImagePreview, setHeroImagePreview] = useState<string>("/image/images1.jpg");
   const [heroSliderImages, setHeroSliderImages] = useState<string[]>([]);
@@ -162,6 +171,17 @@ export function AdminProjectImageSettings() {
         setHeroImagePreview(url);
         setHeroImageInput("");
         setHeroSliderImages(Array.isArray(res?.heroSliderImages) ? res.heroSliderImages.slice(0, 5) : [url]);
+        setLandingHeroImages(
+          Array.isArray(res?.landingHeroImages) && res.landingHeroImages.length > 0
+            ? res.landingHeroImages.slice(0, 5)
+            : ["/image/images6.jpg"],
+        );
+        if (res?.landingHeroText) {
+          setLandingHeroText({
+            ...DEFAULT_LANDING_HERO_TEXT,
+            ...res.landingHeroText,
+          });
+        }
         setGalleryImages(Array.isArray(res?.galleryImages) ? res.galleryImages.slice(0, 12) : []);
         setIntroVideo(typeof res?.introVideo === "string" ? res.introVideo : "");
         setIntroVideoInput(typeof res?.introVideo === "string" ? res.introVideo : "");
@@ -204,6 +224,55 @@ export function AdminProjectImageSettings() {
       });
     }
   }, []);
+
+  async function handleSaveLandingHeroImages(nextImages: string[]) {
+    const cleaned = nextImages.map((u) => u.trim()).filter(Boolean).slice(0, 5);
+    setSavingLandingHeroImages(true);
+    try {
+      const res: any = await updateAdminSiteSettings({ landingHeroImages: cleaned });
+      const data = res?.data || res || {};
+      const updated = Array.isArray(data?.landingHeroImages) && data.landingHeroImages.length > 0
+        ? data.landingHeroImages.slice(0, 5)
+        : ["/image/images6.jpg"];
+      setLandingHeroImages(updated);
+      setLandingHeroImageInput("");
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "ল্যান্ডিং হিরো ইমেজ সফলভাবে আপডেট হয়েছে!",
+          en: "Landing hero images updated successfully!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update landing hero images");
+    } finally {
+      setSavingLandingHeroImages(false);
+    }
+  }
+
+  async function handleSaveLandingHeroText() {
+    setSavingLandingHeroText(true);
+    try {
+      const res: any = await updateAdminSiteSettings({ landingHeroText });
+      const data = res?.data || res || {};
+      if (data?.landingHeroText) {
+        setLandingHeroText({ ...DEFAULT_LANDING_HERO_TEXT, ...data.landingHeroText });
+      }
+      clearSiteSettingsClientCache();
+      window.dispatchEvent(new Event(SITE_SETTINGS_CHANGED_EVENT));
+      toast.success(
+        t({
+          bn: "হিরো সেকশনের টেক্সট সফলভাবে আপডেট হয়েছে!",
+          en: "Landing hero text updated successfully!",
+        }),
+      );
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update landing hero text");
+    } finally {
+      setSavingLandingHeroText(false);
+    }
+  }
 
   async function handleSaveProjectsBanner(overrideUrl?: string) {
     const val = overrideUrl !== undefined ? overrideUrl : projectsBannerInput.trim();
@@ -783,22 +852,326 @@ export function AdminProjectImageSettings() {
 
   return (
     <div className="space-y-3">
-      {/* Admin Landing Page Hero Image Slider Settings (Max 5) */}
+      {/* Compact Admin Settings Section Selector */}
       {isAdminUser() && (
+        <div className="rounded-xl border border-slate-200/90 bg-white p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+              <Sparkles className="h-3 w-3" />
+              {t({ bn: "সেটিংস নেভিগেশন", en: "Settings Navigation" })}
+            </span>
+            <h2 className="mt-1 text-sm font-bold text-slate-900">
+              {t({ bn: "আপডেট করার সেকশন নির্বাচন করুন", en: "Select Section to Configure" })}
+            </h2>
+            <p className="text-xs text-slate-500">
+              {t({
+                bn: "যে সেকশনটি পরিবর্তন বা আপডেট করতে চান সেটি ড্রপডাউন থেকে সিলেক্ট করুন।",
+                en: "Choose a section from the dropdown to view and update its content.",
+              })}
+            </p>
+          </div>
+          <div className="w-full sm:w-80 shrink-0">
+            <select
+              value={activeSettingSection}
+              onChange={(e) => setActiveSettingSection(e.target.value)}
+              className="w-full rounded-xl border border-emerald-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-500/20"
+            >
+              <option value="landing-hero">
+                {t({ bn: "১. ল্যান্ডিং পেজ হিরো সেকশন (টেক্সট ও ডান ইমেজ)", en: "1. Landing Page Hero (Text & Right Images)" })}
+              </option>
+              <option value="projects-banner-slider">
+                {t({ bn: "২. প্রজেক্ট পেজ ব্যানার স্লাইডার (সর্বোচ্চ ৫টি)", en: "2. Projects Page Banner Slider (Max 5)" })}
+              </option>
+              <option value="gallery">
+                {t({ bn: "৩. গ্যালারি সেকশনের ছবি (সর্বোচ্চ ১২টি)", en: "3. Gallery Section Images (Max 12)" })}
+              </option>
+              <option value="intro-video">
+                {t({ bn: "৪. পরিচিতি ভিডিও", en: "4. Intro Video" })}
+              </option>
+              <option value="trusted-developer">
+                {t({ bn: "৫. ট্রাস্টেড ডেভেলপার ছবি", en: "5. Trusted Developer Image" })}
+              </option>
+              <option value="invest-intro">
+                {t({ bn: "৬. বিনিয়োগ পরিচিতি ছবি", en: "6. Invest Intro Image" })}
+              </option>
+              <option value="inquiry">
+                {t({ bn: "৭. অনুসন্ধান (Inquiry) ছবি", en: "7. Inquiry Image" })}
+              </option>
+              <option value="experience-stats">
+                {t({ bn: "৮. অভিজ্ঞতা সেকশনের স্ট্যাটস", en: "8. Experience Section Stats" })}
+              </option>
+              <option value="testimonials">
+                {t({ bn: "৯. টেস্টিমোনিয়াল সেকশন", en: "9. Testimonials Section" })}
+              </option>
+              <option value="partner-logos">
+                {t({ bn: "১০. পার্টনার লোগো স্লাইডার", en: "10. Partner Logo Slider" })}
+              </option>
+              <option value="brand-contact">
+                {t({ bn: "১১. মেইন লোগো, ফুটার ও Contact Us", en: "11. Main Logo, Footer & Contact" })}
+              </option>
+              <option value="landing-colors">
+                {t({ bn: "১২. ল্যান্ডিং পেজ সেকশন ব্যাকগ্রাউন্ড কালার", en: "12. Landing Section Colors" })}
+              </option>
+              <option value="pricing-display">
+                {t({ bn: "১৩. প্রাইসিং সেকশন কোথায় দেখাবে", en: "13. Pricing Display Settings" })}
+              </option>
+              <option value="projects-banner">
+                {t({ bn: "১৪. প্রজেক্ট পেজের একক ব্যানার ছবি", en: "14. Projects Page Single Banner" })}
+              </option>
+              <option value="password">
+                {t({ bn: "১৫. পাসওয়ার্ড পরিবর্তন", en: "15. Change Password" })}
+              </option>
+              <option value="default-images">
+                {t({ bn: "১৬. প্রজেক্টের ডিফল্ট ছবি কনফিগারেশন", en: "16. Default Project Images" })}
+              </option>
+              <option value="per-project-images">
+                {t({ bn: "১৭. প্রতিটি প্রজেক্টের আলাদা ছবি ম্যানেজমেন্ট", en: "17. Per-Project Image Management" })}
+              </option>
+            </select>
+          </div>
+        </div>
+      )}
+
+      {/* 1. Landing Page Hero Section (Left Text + Multiple Right-Side Images) */}
+      {isAdminUser() && activeSettingSection === "landing-hero" && (
+        <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-px text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                <Sparkles className="h-3 w-3" />
+                {t({ bn: "ল্যান্ডিং পেজ হিরো সেকশন", en: "Landing Page Hero Section" })}
+              </span>
+              <h2 className="mt-1 text-sm font-bold text-slate-900">
+                {t({
+                  bn: "হিরো সেকশনের বাম পাশের টেক্সট ও ডান পাশের মাল্টিপল ইমেজ",
+                  en: "Hero Left-Side Text & Right-Side Multiple Images",
+                })}
+              </h2>
+              <p className="text-xs text-slate-500">
+                {t({
+                  bn: "ল্যান্ডিং পেজের হিরো সেকশনের বাম দিকের হেডিং পরিবর্তন করুন এবং ডান দিকে স্লাইডারের জন্য সর্বোচ্চ ৫টি ছবি দিন।",
+                  en: "Customize the hero headline on the left and upload/set up to 5 slider images on the right.",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={savingLandingHeroImages}
+              onClick={() => void handleSaveLandingHeroImages([])}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t({ bn: "ডিফল্ট ইমেজে ফিরুন", en: "Reset Hero Images" })}
+            </button>
+          </div>
+
+          {/* Right-side Multiple Images */}
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-bold text-slate-800">
+              {t({ bn: "ডান পাশের হিরো ইমেজ (সর্বোচ্চ ৫টি)", en: "Right-Side Hero Images (Max 5)" })}
+            </h3>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+              {landingHeroImages.map((imgUrl, idx) => (
+                <div key={`${idx}-${imgUrl.slice(0, 24)}`} className="group relative aspect-[16/10] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                  <img
+                    src={imgUrl}
+                    alt={`Landing hero ${idx + 1}`}
+                    onError={(e) => {
+                      e.currentTarget.src = "/image/images6.jpg";
+                    }}
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="absolute left-2 top-2 rounded-md bg-slate-900/75 px-2 py-0.5 text-[10px] font-bold text-white">
+                    #{idx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={savingLandingHeroImages}
+                    onClick={() => {
+                      const next = landingHeroImages.filter((_, i) => i !== idx);
+                      void handleSaveLandingHeroImages(next);
+                    }}
+                    className="absolute right-2 top-2 rounded-lg bg-rose-600 px-2 py-1 text-[10px] font-bold text-white shadow hover:bg-rose-700 disabled:opacity-50"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {landingHeroImages.length < 5 && (
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    {t({ bn: `নতুন হিরো ইমেজ URL যোগ করুন (${landingHeroImages.length}/5)`, en: `Add Hero Image URL (${landingHeroImages.length}/5)` })}
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={landingHeroImageInput}
+                      onChange={(e) => setLandingHeroImageInput(e.target.value)}
+                      placeholder="https://... or /image/images6.jpg"
+                      className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+                    />
+                    <button
+                      type="button"
+                      disabled={savingLandingHeroImages || !landingHeroImageInput.trim()}
+                      onClick={() => void handleSaveLandingHeroImages([...landingHeroImages, landingHeroImageInput.trim()])}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      {savingLandingHeroImages ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "যোগ করুন", en: "Add Image" })}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    {t({ bn: `অথবা হিরো ছবি আপলোড করুন (${landingHeroImages.length}/5)`, en: `Or Upload Hero Images (${landingHeroImages.length}/5)` })}
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={savingLandingHeroImages}
+                    onChange={async (e) => {
+                      const files = Array.from(e.target.files || []);
+                      e.target.value = "";
+                      if (files.length === 0) return;
+                      try {
+                        const remaining = Math.max(0, 5 - landingHeroImages.length);
+                        const chosen = files.slice(0, remaining);
+                        const uploaded = await Promise.all(
+                          chosen.map((f) => compressImageFileToDataUrl(f, 1600, 0.88)),
+                        );
+                        await handleSaveLandingHeroImages([...landingHeroImages, ...uploaded]);
+                      } catch {
+                        toast.error("Failed to process image(s)");
+                      }
+                    }}
+                    className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-xl file:border-0 file:bg-emerald-50 file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-emerald-700 hover:file:bg-emerald-100"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Left-side Hero Text */}
+          <div className="border-t border-slate-100 pt-3 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-xs font-bold text-slate-800">
+                {t({ bn: "বাম পাশের হিরো টেক্সট (বাংলা ও English)", en: "Left-Side Hero Headline Text (Bangla & English)" })}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setLandingHeroText({ ...DEFAULT_LANDING_HERO_TEXT })}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t({ bn: "ডিফল্ট টেক্সট", en: "Reset Text" })}
+              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label className="block text-[11px] font-semibold text-slate-600">
+                  {t({ bn: "প্রথম লাইন (বাংলা)", en: "Line 1 (Bangla)" })}
+                </label>
+                <input
+                  type="text"
+                  value={landingHeroText.titleLine1Bn}
+                  onChange={(e) => setLandingHeroText((prev) => ({ ...prev, titleLine1Bn: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-[11px] font-semibold text-slate-600">
+                  {t({ bn: "প্রথম লাইন (English)", en: "Line 1 (English)" })}
+                </label>
+                <input
+                  type="text"
+                  value={landingHeroText.titleLine1En}
+                  onChange={(e) => setLandingHeroText((prev) => ({ ...prev, titleLine1En: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-[11px] font-semibold text-slate-600">
+                  {t({ bn: "হাইলাইট অংশ (বাংলা - কমলা রঙ)", en: "Highlighted Text (Bangla)" })}
+                </label>
+                <input
+                  type="text"
+                  value={landingHeroText.highlightBn}
+                  onChange={(e) => setLandingHeroText((prev) => ({ ...prev, highlightBn: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-[11px] font-semibold text-slate-600">
+                  {t({ bn: "হাইলাইট অংশ (English - কমলা রঙ)", en: "Highlighted Text (English)" })}
+                </label>
+                <input
+                  type="text"
+                  value={landingHeroText.highlightEn}
+                  onChange={(e) => setLandingHeroText((prev) => ({ ...prev, highlightEn: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-[11px] font-semibold text-slate-600">
+                  {t({ bn: "শেষ লাইন (বাংলা)", en: "Bottom Line (Bangla)" })}
+                </label>
+                <input
+                  type="text"
+                  value={landingHeroText.titleLine2Bn}
+                  onChange={(e) => setLandingHeroText((prev) => ({ ...prev, titleLine2Bn: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-[11px] font-semibold text-slate-600">
+                  {t({ bn: "শেষ লাইন (English)", en: "Bottom Line (English)" })}
+                </label>
+                <input
+                  type="text"
+                  value={landingHeroText.titleLine2En}
+                  onChange={(e) => setLandingHeroText((prev) => ({ ...prev, titleLine2En: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 outline-none focus:border-emerald-500 focus:bg-white"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                disabled={savingLandingHeroText}
+                onClick={() => void handleSaveLandingHeroText()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <Check className="h-3.5 w-3.5" />
+                {savingLandingHeroText ? t({ bn: "সেভ হচ্ছে...", en: "Saving..." }) : t({ bn: "হিরো টেক্সট সেভ করুন", en: "Save Hero Text" })}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Admin Projects Page Banner Slider Settings (Max 5) */}
+      {isAdminUser() && activeSettingSection === "projects-banner-slider" && (
         <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-px text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 <Sparkles className="h-3 w-3" />
-                {t({ bn: "ল্যান্ডিং পেজ হিরো স্লাইডার (সর্বোচ্চ ৫টি)", en: "Landing Page Hero Slider (Max 5)" })}
+                {t({ bn: "প্রজেক্ট পেজ ব্যানার স্লাইডার (সর্বোচ্চ ৫টি)", en: "Projects Page Banner Slider (Max 5)" })}
               </span>
               <h2 className="mt-1 text-sm font-bold text-slate-900">
-                {t({ bn: "হিরো ব্যাকগ্রাউন্ড স্লাইডার ইমেজ", en: "Hero Background Slider Images" })}
+                {t({ bn: "প্রজেক্ট সেকশন ব্যানার স্লাইডার ইমেজ", en: "Project Section Banner Slider Images" })}
               </h2>
               <p className="text-xs text-slate-500">
                 {t({
-                  bn: "হিরো সেকশনের ব্যাকগ্রাউন্ডে সর্বোচ্চ ৫টি ছবি দিন।",
-                  en: "Up to 5 hero slider background images.",
+                  bn: "/projects পেজের ব্যানার ব্যাকগ্রাউন্ডে সর্বোচ্চ ৫টি ছবি দিন।",
+                  en: "Up to 5 banner slider background images for the /projects page.",
                 })}
               </p>
             </div>
@@ -902,7 +1275,7 @@ export function AdminProjectImageSettings() {
       )}
 
       {/* Admin Landing Page Gallery Images Settings (Max 12) */}
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "gallery" && (
         <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -1020,7 +1393,7 @@ export function AdminProjectImageSettings() {
       )}
 
       {/* Admin Intro Video Settings (single URL) */}
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "intro-video" && (
         <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -1106,7 +1479,7 @@ export function AdminProjectImageSettings() {
       )}
 
       {/* Admin Trusted Developer Image Settings (single URL) */}
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "trusted-developer" && (
         <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -1202,7 +1575,7 @@ export function AdminProjectImageSettings() {
       )}
 
       {/* Admin Invest Intro Image Settings (single URL) */}
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "invest-intro" && (
         <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -1298,7 +1671,7 @@ export function AdminProjectImageSettings() {
       )}
 
       {/* Admin Inquiry Image Settings (single URL) */}
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "inquiry" && (
         <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -1394,7 +1767,7 @@ export function AdminProjectImageSettings() {
       )}
 
       {/* Admin Experience Stats Settings ("আমাদের অভিজ্ঞতা" — exactly 4 stats) */}
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "experience-stats" && (
         <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -1512,7 +1885,7 @@ export function AdminProjectImageSettings() {
       )}
 
       {/* Admin Testimonials Settings ("যাঁরা আমাদের সঙ্গে পথ চলছেন" — up to 6) */}
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "testimonials" && (
         <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -1745,7 +2118,7 @@ export function AdminProjectImageSettings() {
       )}
 
       {/* Admin Partner Network Logos Settings */}
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "partner-logos" && (
         <div className="rounded-xl border border-indigo-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -1879,7 +2252,7 @@ export function AdminProjectImageSettings() {
       )}
 
       {/* Admin Site Logo, Footer & Contact Us Settings */}
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "brand-contact" && (
         <div className="rounded-xl border border-sky-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -2015,7 +2388,7 @@ export function AdminProjectImageSettings() {
         </div>
       )}
 
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "landing-colors" && (
         <div className="rounded-xl border border-emerald-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -2125,7 +2498,7 @@ export function AdminProjectImageSettings() {
         </div>
       )}
 
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "pricing-display" && (
         <div className="rounded-xl border border-indigo-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -2255,7 +2628,7 @@ export function AdminProjectImageSettings() {
         </div>
       )}
 
-      {isAdminUser() && (
+      {isAdminUser() && activeSettingSection === "projects-banner" && (
         <div className="rounded-xl border border-teal-200/80 bg-white p-3 sm:p-4 shadow-xs space-y-2.5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
             <div>
@@ -2350,8 +2723,10 @@ export function AdminProjectImageSettings() {
         </div>
       )}
 
-      {isAdminUser() && <ChangePasswordCard />}
+      {isAdminUser() && activeSettingSection === "password" && <ChangePasswordCard />}
 
+      {(!isAdminUser() || activeSettingSection === "default-images") && (
+      <div className="space-y-3">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200/80 pb-3">
         <div>
@@ -2738,8 +3113,10 @@ export function AdminProjectImageSettings() {
           </div>
         </div>
       </div>
+      </div>
+      )}
 
-      {/* Apply Default Image to Empty Projects + Individual Project Image Manager */}
+      {(!isAdminUser() || activeSettingSection === "per-project-images") && (
       <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-2">
           <div>
@@ -2902,6 +3279,7 @@ export function AdminProjectImageSettings() {
           })()}
         </div>
       </div>
+      )}
     </div>
   );
 }

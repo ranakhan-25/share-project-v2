@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import {
   ArrowLeft,
+  BellRing,
   Building2,
   CalendarDays,
   CheckCircle2,
@@ -32,6 +33,7 @@ import {
   AlertCircle,
   TrendingUp,
   Layers,
+  ChevronLeft,
   ChevronRight,
   Clock,
   Heart,
@@ -63,10 +65,13 @@ import {
   getOwnerProjectInvestors,
   getOwnerProjectInterestedLeads,
   getOwnerAllInterestedLeads,
+  getOwnerFollowers,
   getOwnerProjectByUuid,
+  getPublicOrganizationChannel,
   getShareUserProfile,
   updateShareUserProfile,
   type BuyerInterestedLead,
+  type OrganizationFollowerItem,
   type ProjectFavoriteRecord,
   type ProjectViewGroup,
   type ShareApiProject,
@@ -2213,30 +2218,76 @@ function ProjectForm({
   );
 }
 
+type ProfileSwrCache = {
+  form: {
+    name: string;
+    email: string;
+    phone: string;
+    organization: string;
+    businessType: string;
+    tradeLicense: string;
+    website: string;
+    facebookPage: string;
+    officeAddress: string;
+    orgLogoUrl: string;
+    orgCoverUrl: string;
+    bio: string;
+  };
+  ownerId: number | null;
+  channelStats: { followerCount: number; bellCount: number };
+  followers: OrganizationFollowerItem[];
+  projects: ShareApiProject[];
+};
+
+let profileSwrCache: ProfileSwrCache | null = null;
+
 function ProfileSettings() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    organization: "",
-    businessType: "Private Limited Company",
-    tradeLicense: "",
-    website: "",
-    facebookPage: "",
-    officeAddress: "",
-    orgLogoUrl: "/image/logo.jpeg",
-    orgCoverUrl: "",
-    bio: "",
-  });
+  const [form, setForm] = useState(
+    () =>
+      profileSwrCache?.form || {
+        name: "",
+        email: "",
+        phone: "",
+        organization: "",
+        businessType: "Private Limited Company",
+        tradeLicense: "",
+        website: "",
+        facebookPage: "",
+        officeAddress: "",
+        orgLogoUrl: "/image/logo.jpeg",
+        orgCoverUrl: "",
+        bio: "",
+      },
+  );
   const [saved, setSaved] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !profileSwrCache);
   const [error, setError] = useState("");
+  const [ownerId, setOwnerId] = useState<number | null>(() => profileSwrCache?.ownerId ?? null);
+  const [channelStats, setChannelStats] = useState(
+    () => profileSwrCache?.channelStats || { followerCount: 0, bellCount: 0 },
+  );
+  const [followers, setFollowers] = useState<OrganizationFollowerItem[]>(
+    () => profileSwrCache?.followers || [],
+  );
+  const [orgProjects, setOrgProjects] = useState<ShareApiProject[]>(
+    () => profileSwrCache?.projects || [],
+  );
+  const [activeTab, setActiveTab] = useState<"projects" | "followers" | "edit-profile">("projects");
+  const [projectPage, setProjectPage] = useState(1);
+  const projectsPerPage = 4;
 
   useEffect(() => {
-    void getShareUserProfile()
-      .then((profile: any) => {
+    let active = true;
+    Promise.all([
+      getShareUserProfile(),
+      getOwnerProjects(undefined, 1, 100).catch(() => ({ data: [] as ShareApiProject[] })),
+      getOwnerFollowers().catch(() => ({ followerCount: 0, bellCount: 0, followers: [] as OrganizationFollowerItem[] })),
+    ])
+      .then(([profile, projectsRes, followersRes]: [any, any, any]) => {
+        if (!active) return;
         const p = (profile.profile as Record<string, any>) || {};
-        setForm({
+        const uid = profile?.id ? Number(profile.id) : null;
+        const nextForm = {
           name: String(profile.name || ""),
           email: String(profile.email || ""),
           phone: String(profile.phone || ""),
@@ -2249,10 +2300,43 @@ function ProfileSettings() {
           orgLogoUrl: String(profile.orgLogoUrl || "/image/logo.jpeg"),
           orgCoverUrl: String(profile.orgCoverUrl || ""),
           bio: String(p.bio || ""),
-        });
+        };
+        const nextProjects = Array.isArray(projectsRes?.data)
+          ? projectsRes.data
+          : Array.isArray(projectsRes)
+            ? projectsRes
+            : [];
+        const nextFollowers = Array.isArray(followersRes?.followers) ? followersRes.followers : [];
+        const nextStats = {
+          followerCount: Number(followersRes?.followerCount ?? nextFollowers.length ?? 0),
+          bellCount: Number(followersRes?.bellCount ?? 0),
+        };
+
+        setForm(nextForm);
+        setOwnerId(uid);
+        setOrgProjects(nextProjects);
+        setFollowers(nextFollowers);
+        setChannelStats(nextStats);
+
+        profileSwrCache = {
+          form: nextForm,
+          ownerId: uid,
+          channelStats: nextStats,
+          followers: nextFollowers,
+          projects: nextProjects,
+        };
       })
-      .catch((cause) => setError(cause instanceof Error ? cause.message : "Could not load profile."))
-      .finally(() => setLoading(false));
+      .catch((cause) => {
+        if (active && !profileSwrCache) {
+          setError(cause instanceof Error ? cause.message : "Could not load profile.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleImageFile = (fieldKey: "orgLogoUrl" | "orgCoverUrl", file: File | undefined) => {
@@ -2295,43 +2379,48 @@ function ProfileSettings() {
   const field =
     "mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100";
 
+  const totalProjectPages = Math.max(1, Math.ceil(orgProjects.length / projectsPerPage));
+  const paginatedOrgProjects = orgProjects.slice(
+    (projectPage - 1) * projectsPerPage,
+    projectPage * projectsPerPage,
+  );
+
   return (
-    <div className="space-y-6">
-    <form onSubmit={save} className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6">
-      <div>
-        <h2 className="text-base font-bold text-slate-900">Profile &amp; Organization Channel Settings</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Manage your personal info, Organization Cover Banner, Logo, Trade License, Website &amp; Social links
-        </p>
-      </div>
-
-      {saved && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
-          Profile saved successfully.
-        </div>
-      )}
-      {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
-          {error}
-        </div>
-      )}
-
-      {/* YouTube-style Cover & Logo Preview */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+    <div className="space-y-5">
+      {/* Organization Banner & Header Card */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm">
         <div
           className="relative h-36 w-full bg-gradient-to-r from-emerald-700 via-teal-600 to-slate-800 bg-cover bg-center"
           style={form.orgCoverUrl ? { backgroundImage: `url(${form.orgCoverUrl})` } : undefined}
         >
-          <label className="absolute right-3 top-3 cursor-pointer rounded-xl bg-white/90 px-3 py-1.5 text-[11px] font-bold text-slate-800 shadow-xs hover:bg-white">
-            Upload Cover Banner
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/jpg,.jfif,image/*"
-              className="hidden"
-              onChange={(e) => handleImageFile("orgCoverUrl", e.target.files?.[0])}
-            />
-          </label>
+          <div className="absolute right-3 top-3 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setActiveTab((prev) => (prev === "edit-profile" ? "projects" : "edit-profile"))
+              }
+              title="Update Profile"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold shadow-xs transition cursor-pointer ${
+                activeTab === "edit-profile"
+                  ? "bg-emerald-600 text-white"
+                  : "bg-white/90 text-slate-800 hover:bg-white"
+              }`}
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+              <span>{activeTab === "edit-profile" ? "প্রজেক্ট দেখুন" : "আপডেট প্রোফাইল"}</span>
+            </button>
+            <label className="cursor-pointer rounded-xl bg-white/90 px-3 py-1.5 text-[11px] font-bold text-slate-800 shadow-xs hover:bg-white">
+              Upload Cover Banner
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/jpg,.jfif,image/*"
+                className="hidden"
+                onChange={(e) => handleImageFile("orgCoverUrl", e.target.files?.[0])}
+              />
+            </label>
+          </div>
         </div>
+
         <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 bg-white">
           <div className="flex items-center gap-3.5">
             <img
@@ -2340,10 +2429,68 @@ function ProfileSettings() {
               className="-mt-10 h-16 w-16 rounded-full border-4 border-white bg-white object-cover shadow-md"
             />
             <div>
-              <p className="text-sm font-bold text-slate-900">{form.organization || form.name || "Your Organization"}</p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-bold text-slate-900">
+                  {form.organization || form.name || "Your Organization"}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("edit-profile")}
+                  title="প্রোফাইল আপডেট করুন"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition cursor-pointer"
+                >
+                  <Edit3 className="h-3 w-3" />
+                </button>
+              </div>
               <p className="text-xs text-slate-500">{form.businessType}</p>
+
+              {/* Compact inline Followers & Bell count inside Banner */}
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveTab((prev) => (prev === "followers" ? "projects" : "followers"))
+                  }
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition cursor-pointer ${
+                    activeTab === "followers"
+                      ? "bg-emerald-600 text-white shadow-2xs"
+                      : "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                  }`}
+                >
+                  <Users className="h-3 w-3" />
+                  <span>{channelStats.followerCount.toLocaleString("en-US")} ফলোয়ার</span>
+                </button>
+
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 border border-amber-200">
+                  <BellRing className="h-3 w-3" />
+                  <span>{channelStats.bellCount.toLocaleString("en-US")} বেল</span>
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("projects")}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition cursor-pointer ${
+                    activeTab === "projects"
+                      ? "bg-slate-900 text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  <Building2 className="h-3 w-3" />
+                  <span>{orgProjects.length.toLocaleString("en-US")} প্রজেক্ট</span>
+                </button>
+
+                {ownerId && (
+                  <Link
+                    href={`/organizations/${ownerId}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+                  >
+                    পাবলিক চ্যানেল
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
+
           <label className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
             Change Organization Logo
             <input
@@ -2355,6 +2502,225 @@ function ProfileSettings() {
           </label>
         </div>
       </div>
+
+      {/* DEFAULT VIEW: Organization Projects List (Max 4 per page + Pagination) */}
+      {activeTab === "projects" && (
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                অর্গানাইজেশনের প্রজেক্টসমূহ ({orgProjects.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                প্রতি পেজে সর্বোচ্চ ৪টি প্রজেক্ট প্রদর্শিত হচ্ছে
+              </p>
+            </div>
+            <Link
+              href="/dashboard/owner/create"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>নতুন প্রজেক্ট</span>
+            </Link>
+          </div>
+
+          {loading && orgProjects.length === 0 ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-24 animate-pulse rounded-xl border border-slate-100 bg-slate-100" />
+              ))}
+            </div>
+          ) : orgProjects.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-xs text-slate-500">
+              এখনো কোনো প্রজেক্ট যুক্ত করা হয়নি।
+            </div>
+          ) : (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {paginatedOrgProjects.map((proj) => (
+                  <div
+                    key={proj.uuid}
+                    className="flex items-center gap-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 hover:border-emerald-200 hover:bg-white transition"
+                  >
+                    <img
+                      src={proj.thumbnailUrl || getProjectDefaultImage(proj.category?.name)}
+                      alt={proj.name}
+                      onError={(e) => {
+                        e.currentTarget.src = getProjectDefaultImage(proj.category?.name);
+                      }}
+                      className="h-16 w-20 shrink-0 rounded-lg object-cover border border-slate-200 bg-white"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate text-sm font-bold text-slate-900">{proj.name}</p>
+                        <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-700 border border-emerald-200">
+                          {proj.status}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">
+                        {proj.location || "Bangladesh"} • {proj.category?.name || "General"}
+                      </p>
+                      <div className="mt-1.5 flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                        <span>শেয়ার মূল্য: ৳ {Number(proj.pricePerShare || 0).toLocaleString("en-US")}</span>
+                        <Link
+                          href={`/dashboard/owner/${proj.uuid}`}
+                          className="text-emerald-600 hover:text-emerald-700 font-bold"
+                        >
+                          বিস্তারিত →
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {totalProjectPages > 1 && (
+                <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+                  <p className="text-xs text-slate-500">
+                    পৃষ্ঠা {projectPage} / {totalProjectPages} (মোট {orgProjects.length} টি)
+                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={projectPage <= 1}
+                      onClick={() => setProjectPage((p) => Math.max(1, p - 1))}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                    >
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                      আগে
+                    </button>
+                    {Array.from({ length: totalProjectPages }, (_, idx) => idx + 1).map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setProjectPage(p)}
+                        className={`h-7 min-w-[28px] rounded-lg px-2 text-xs font-bold transition cursor-pointer ${
+                          p === projectPage
+                            ? "bg-emerald-600 text-white"
+                            : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={projectPage >= totalProjectPages}
+                      onClick={() => setProjectPage((p) => Math.min(totalProjectPages, p + 1))}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                    >
+                      পরবর্তী
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* FOLLOWERS LIST VIEW (When clicking follower count in banner) */}
+      {activeTab === "followers" && (
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                ফলোয়ার তালিকা ({followers.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                যারা আপনার অর্গানাইজেশন ফলো করেছেন ও বেল নোটিফিকেশন চালু করেছেন
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab("projects")}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              ← প্রজেক্ট তালিকায় ফিরুন
+            </button>
+          </div>
+
+          {followers.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-xs text-slate-500">
+              এখনো কোনো ফলোয়ার নেই।
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {followers.map((f) => (
+                <div
+                  key={f.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={f.avatarUrl || "/image/logo.jpeg"}
+                      alt={f.name}
+                      onError={(e) => {
+                        e.currentTarget.src = "/image/logo.jpeg";
+                      }}
+                      className="h-11 w-11 shrink-0 rounded-full border border-slate-200 bg-white object-cover"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-slate-900">{f.name}</p>
+                      <p className="truncate text-xs text-slate-500">{f.email}</p>
+                      {f.phone && <p className="text-[11px] text-slate-500">{f.phone}</p>}
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        f.bellEnabled
+                          ? "bg-amber-50 text-amber-700 border border-amber-200"
+                          : "bg-slate-100 text-slate-500"
+                      }`}
+                    >
+                      <BellRing className="h-3 w-3" />
+                      {f.bellEnabled ? "বেল চালু" : "বেল বন্ধ"}
+                    </span>
+                    {f.followedAt && (
+                      <span className="text-[10px] text-slate-400">
+                        {new Date(f.followedAt).toLocaleDateString()}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* EDIT PROFILE FORM VIEW (When clicking update profile icon in banner) */}
+      {activeTab === "edit-profile" && (
+        <>
+          <form onSubmit={save} className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm space-y-6">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">Profile &amp; Organization Channel Settings</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Manage your personal info, Organization Cover Banner, Logo, Trade License, Website &amp; Social links
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab("projects")}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                ← প্রজেক্ট তালিকায় ফিরুন
+              </button>
+            </div>
+
+            {saved && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-700">
+                Profile saved successfully.
+              </div>
+            )}
+            {error && (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+                {error}
+              </div>
+            )}
 
       <div className="grid gap-4 md:grid-cols-2">
         <label>
@@ -2467,6 +2833,8 @@ function ProfileSettings() {
       </div>
     </form>
     <ChangePasswordCard />
+        </>
+      )}
     </div>
   );
 }

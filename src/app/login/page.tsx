@@ -58,6 +58,7 @@ export default function LoginPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
+    router.prefetch("/dashboard");
     if (getStoredAccessToken()) router.replace("/dashboard");
   }, [router]);
 

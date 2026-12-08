@@ -91,6 +91,7 @@ export default function OrganizationChannelPage() {
               isFollowing: res.isFollowing,
               bellEnabled: res.bellEnabled,
               followerCount: res.followerCount,
+              bellCount: typeof res.bellCount === "number" ? res.bellCount : prev.bellCount,
             }
           : prev,
       );
@@ -129,6 +130,8 @@ export default function OrganizationChannelPage() {
               ...prev,
               isFollowing: res.isFollowing,
               bellEnabled: res.bellEnabled,
+              followerCount: typeof res.followerCount === "number" ? res.followerCount : prev.followerCount,
+              bellCount: typeof res.bellCount === "number" ? res.bellCount : prev.bellCount,
             }
           : prev,
       );
@@ -266,6 +269,10 @@ export default function OrganizationChannelPage() {
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-slate-700">
                     <Users className="h-3 w-3 text-slate-500" />
                     {num(channel.followerCount)} {t({ bn: "ফলোয়ার", en: "Followers" })}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-amber-800 border border-amber-200/80">
+                    <BellRing className="h-3 w-3 text-amber-600" />
+                    {num(channel.bellCount ?? 0)} {t({ bn: "বেল নোটিফিকেশন", en: "Bell Alerts" })}
                   </span>
                 </div>
 

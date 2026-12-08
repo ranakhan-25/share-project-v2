@@ -10,7 +10,16 @@ function makeError(message: string, response?: { data: unknown; status: number }
 export type ApiRequestConfig = {
   headers?: Record<string, string>;
   params?: Record<string, any>;
+  cache?: boolean;
+  ttlMs?: number;
 };
+
+const apiGetCache = new Map<string, { value: { data: unknown; status: number }; expiry: number }>();
+const apiInflightGets = new Map<string, Promise<{ data: unknown; status: number }>>();
+
+export function clearApiCache() {
+  apiGetCache.clear();
+}
 
 async function request(method: string, path: string, body?: unknown, config?: ApiRequestConfig) {
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
@@ -19,8 +28,9 @@ async function request(method: string, path: string, body?: unknown, config?: Ap
     ...(config?.headers || {}),
   };
   if (isFormData) delete headers["Content-Type"];
+  let token: string | null = null;
   if (typeof window !== "undefined") {
-    const token =
+    token =
       window.localStorage.getItem("share-project:access-token") ||
       window.localStorage.getItem("admin_access_token") ||
       window.localStorage.getItem("access_token") ||
@@ -55,31 +65,60 @@ async function request(method: string, path: string, body?: unknown, config?: Ap
     }
   }
 
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      method,
-      headers,
-      body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
-    });
-  } catch {
-    throw makeError("Server is currently unreachable", { data: null, status: 0 });
+  const isGet = method === "GET";
+  const cacheKey = `${token ? token.slice(-12) : "anon"}:${url}`;
+
+  if (!isGet) {
+    apiGetCache.clear();
+  } else if (config?.cache !== false) {
+    const cached = apiGetCache.get(cacheKey);
+    if (cached && cached.expiry > Date.now()) {
+      return cached.value;
+    }
+    const inflight = apiInflightGets.get(cacheKey);
+    if (inflight) {
+      return inflight;
+    }
   }
-  let data: unknown = null;
-  try {
-    data = await res.json();
-  } catch {
-    data = null;
+
+  const exec = async () => {
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method,
+        headers,
+        body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
+      });
+    } catch {
+      throw makeError("Server is currently unreachable", { data: null, status: 0 });
+    }
+    let data: unknown = null;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+    if (!res.ok) {
+      const payload = data && typeof data === "object" ? (data as Record<string, unknown>) : undefined;
+      throw makeError(
+        typeof payload?.message === "string" ? payload.message : res.statusText || `Request failed (${res.status})`,
+        { data, status: res.status },
+      );
+    }
+    const result = { data, status: res.status };
+    if (isGet && config?.cache !== false) {
+      apiGetCache.set(cacheKey, { value: result, expiry: Date.now() + (config?.ttlMs ?? 15000) });
+    }
+    return result;
+  };
+
+  if (isGet && config?.cache !== false) {
+    const promise = exec().finally(() => apiInflightGets.delete(cacheKey));
+    apiInflightGets.set(cacheKey, promise);
+    return promise;
   }
-  if (!res.ok) {
-    const payload = data && typeof data === "object" ? (data as Record<string, unknown>) : undefined;
-    // Do not force-logout immediately on individual endpoint failures; let callers handle status gracefully
-    throw makeError(
-      typeof payload?.message === "string" ? payload.message : res.statusText || `Request failed (${res.status})`,
-      { data, status: res.status },
-    );
-  }
-  return { data, status: res.status };
+
+  return exec();
 }
 
 const api = {

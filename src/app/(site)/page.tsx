@@ -26,18 +26,10 @@ import { Reveal } from "@/components/ui/Reveal";
 export default function HomePage() {
   return (
     <div className="max-w-7xl mx-auto">
-      <Reveal variant="zoom" duration={0.7} className="w-full">
-        <Hero />
-      </Reveal>
-      <Reveal variant="up" duration={0.7} className="w-full">
-        <StatsStrip />
-      </Reveal>
-      <Reveal variant="left" duration={0.7} className="w-full">
-        <BusinessCategoriesSection />
-      </Reveal>
-      <Reveal variant="right" duration={0.7} className="w-full">
-        <PlatformStatsSection />
-      </Reveal>
+      <Hero />
+
+      <BusinessCategoriesSection />
+      <StatsStrip />
       <Reveal variant="up" duration={0.7} className="w-full">
         <FeaturedProjects />
       </Reveal>

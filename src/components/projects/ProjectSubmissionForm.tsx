@@ -18,7 +18,9 @@ import {
   User,
   Eye,
   FileCheck,
+  FileSpreadsheet,
   Briefcase,
+  Upload,
   X,
   Download,
   Loader2,
@@ -36,6 +38,11 @@ import {
   LocationDivision,
 } from "@/lib/share-project-api";
 import { BANGLADESH_DIVISIONS_DATA } from "@/lib/locations-data";
+import {
+  downloadSampleProjectExcel,
+  parseProjectExcelFile,
+  validateAndMapProjectExcel,
+} from "@/lib/project-excel";
 import {
   getStoredAccessToken,
   getStoredUser,
@@ -106,6 +113,11 @@ export function ProjectSubmissionForm({
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [previewItem, setPreviewItem] = useState<UploadedFileItem | null>(null);
   const [projectVideo, setProjectVideo] = useState<File | null>(null);
+  const [excelImportStatus, setExcelImportStatus] = useState<{
+    ok: boolean;
+    message: string;
+    missing?: string[];
+  } | null>(null);
 
   const [form, setForm] = useState({
     name: "",
@@ -419,6 +431,68 @@ export function ProjectSubmissionForm({
       }
       return next;
     });
+  };
+
+  const handleExcelFileUpload = async (file?: File) => {
+    if (!file) return;
+    setExcelImportStatus(null);
+    try {
+      const raw = await parseProjectExcelFile(file);
+      const result = validateAndMapProjectExcel(raw, categories, form.categoryId);
+
+      // Populate form & entity fields with parsed values
+      setForm((prev) => ({
+        ...prev,
+        ...result.formValues,
+        categoryId: result.formValues.categoryId || prev.categoryId,
+      }));
+      setEntityType(result.entityType);
+      setEntityForm((prev) => ({
+        ...prev,
+        creatorName: result.entityValues.creatorName || prev.creatorName,
+        creatorEmail: result.entityValues.creatorEmail || prev.creatorEmail,
+        creatorPhone: result.entityValues.creatorPhone || prev.creatorPhone,
+        nidNumber: result.entityValues.nidNumber || prev.nidNumber,
+        profession: result.entityValues.profession || prev.profession,
+        designation: result.entityValues.designation || prev.designation,
+        companyName: result.entityValues.companyName || prev.companyName,
+        memberCount: result.entityValues.memberCount || prev.memberCount,
+        communityRegNo: result.entityValues.communityRegNo || prev.communityRegNo,
+        communityPurpose: result.entityValues.communityPurpose || prev.communityPurpose,
+        businessType: result.entityValues.businessType || prev.businessType,
+        tradeLicenseNo: result.entityValues.tradeLicenseNo || prev.tradeLicenseNo,
+        tinBinNo: result.entityValues.tinBinNo || prev.tinBinNo,
+        websiteUrl: result.entityValues.websiteUrl || prev.websiteUrl,
+        socialLink: result.entityValues.socialLink || prev.socialLink,
+        officeAddress: result.entityValues.officeAddress || prev.officeAddress,
+      }));
+
+      if (!result.ok) {
+        const missingLabels = result.missingFields.map((m) => m.labelBn);
+        const msg = t({
+          bn: `এক্সেল ইমপোর্ট হয়েছে, তবে "${result.matchedCategoryName || "নির্বাচিত"}" ক্যাটাগরির জন্য নিচের আবশ্যক ফিল্ডগুলো অনুপস্থিত:`,
+          en: `Excel imported, but the following required fields for "${result.matchedCategoryName || "selected"}" category are missing:`,
+        });
+        setExcelImportStatus({ ok: false, message: msg, missing: missingLabels });
+        toast.error(
+          t({
+            bn: `${missingLabels.length}টি আবশ্যক ফিল্ড এক্সেলে পূরণ করা হয়নি!`,
+            en: `${missingLabels.length} required fields missing in Excel!`,
+          }),
+        );
+      } else {
+        const msg = t({
+          bn: `এক্সেল থেকে "${result.matchedCategoryName}" ক্যাটাগরির সকল তথ্য সফলভাবে ফিল্ডগুলোতে বসানো হয়েছে! এখন শুধু ছবি/ডকুমেন্ট দিয়ে সাবমিট করুন।`,
+          en: `All fields for "${result.matchedCategoryName}" imported from Excel successfully! Upload images/documents and submit.`,
+        });
+        setExcelImportStatus({ ok: true, message: msg });
+        toast.success(t({ bn: "এক্সেল ডেটা সফলভাবে ইমপোর্ট হয়েছে!", en: "Excel data imported successfully!" }));
+      }
+    } catch (err: any) {
+      const msg = err?.message || t({ bn: "এক্সেল ফাইল পড়তে সমস্যা হয়েছে।", en: "Could not read Excel file." });
+      setExcelImportStatus({ ok: false, message: msg });
+      toast.error(msg);
+    }
   };
 
   const submit = async (event: React.FormEvent) => {
@@ -945,6 +1019,78 @@ export function ProjectSubmissionForm({
               )}
             </div>
           </div>
+
+          {/* ══════════════ EXCEL IMPORT & SAMPLE DOWNLOAD BAR ══════════════ */}
+          {!isEditMode && (
+            <div className="mb-8 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white shadow-xs">
+                    <FileSpreadsheet className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900">
+                      {t({
+                        bn: "Excel ফাইল দিয়ে এক ক্লিকে ফর্ম পূরণ করুন",
+                        en: "Auto-Fill Project Form from Excel",
+                      })}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      {t({
+                        bn: "স্যাম্পল এক্সেল ডাউনলোড করে তথ্য পূরণ করুন এবং আপলোড করলে ক্যাটাগরি অনুযায়ী আবশ্যক ফিল্ড যাচাই করে সব ফিল্ড অটো-ফিল হবে।",
+                        en: "Download the sample Excel template, fill in your project details, and upload to validate & auto-fill all matching fields.",
+                      })}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => downloadSampleProjectExcel(categories, form.categoryId)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-bold text-emerald-700 shadow-2xs hover:bg-emerald-50 transition cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>{t({ bn: "স্যাম্পল এক্সেল (.xlsx)", en: "Sample Excel (.xlsx)" })}</span>
+                  </button>
+
+                  <label className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition cursor-pointer">
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{t({ bn: "Excel আপলোড করুন", en: "Upload Excel" })}</span>
+                    <input
+                      type="file"
+                      accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        void handleExcelFileUpload(file);
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {excelImportStatus && (
+                <div
+                  className={`mt-3 rounded-xl border px-3.5 py-2.5 text-xs ${
+                    excelImportStatus.ok
+                      ? "border-emerald-300 bg-white text-emerald-800"
+                      : "border-rose-300 bg-rose-50 text-rose-800"
+                  }`}
+                >
+                  <p className="font-bold">{excelImportStatus.message}</p>
+                  {excelImportStatus.missing && excelImportStatus.missing.length > 0 && (
+                    <ul className="mt-1.5 list-disc pl-5 space-y-0.5 text-[11px] font-medium">
+                      {excelImportStatus.missing.map((m) => (
+                        <li key={m}>{m}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* ══════════════ SECTION 1: BASIC INFORMATION ══════════════ */}
           <div className="mb-10">

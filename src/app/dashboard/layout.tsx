@@ -7,6 +7,7 @@ import { Sidebar } from "@/components/dashboard/Sidebar";
 import { Navbar } from "@/components/site/Navbar";
 import { LogoMark } from "@/components/site/Logo";
 import { getStoredAccessToken } from "@/lib/admin-auth/adminAuthStorage";
+import { getPublicCategories, getPublicProjects } from "@/lib/share-project-api";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -61,6 +62,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       /* ignore */
     }
     setReady(true);
+
+    // Pre-warm All Projects route & data so clicking "সব প্রজেক্ট" renders instantly with zero loading
+    router.prefetch("/dashboard/projects");
+    void getPublicProjects(1, 100);
+    void getPublicCategories();
   }, [router]);
 
   const toggle = () =>

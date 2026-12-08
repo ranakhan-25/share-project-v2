@@ -64,7 +64,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       t: (v) => v[lang],
       num,
       taka: (n, compact = false) =>
-        "৳" +
+        "৳ " +
         new Intl.NumberFormat(locale, {
           notation: compact ? "compact" : "standard",
           maximumFractionDigits: compact ? 1 : 0,

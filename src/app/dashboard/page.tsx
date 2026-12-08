@@ -92,13 +92,22 @@ type ShareAssignmentRow = {
   status?: string;
 };
 
+let dashboardSwrCache: {
+  dashboard: ShareUserDashboardData;
+  assignments: ShareAssignmentRow[];
+} | null = null;
+
 export default function DashboardPage() {
   const { t, num, taka, lang } = useLang();
   const [currentUser, setCurrentUser] = useState<StoredUser | null>(null);
   const [range, setRange] = useState<6 | 12>(12);
-  const [dashboard, setDashboard] = useState<ShareUserDashboardData>({});
-  const [assignments, setAssignments] = useState<ShareAssignmentRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [dashboard, setDashboard] = useState<ShareUserDashboardData>(
+    () => dashboardSwrCache?.dashboard || {},
+  );
+  const [assignments, setAssignments] = useState<ShareAssignmentRow[]>(
+    () => dashboardSwrCache?.assignments || [],
+  );
+  const [loading, setLoading] = useState(() => !dashboardSwrCache);
   const [txPage, setTxPage] = useState(1);
 
   useEffect(() => {
@@ -129,7 +138,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    if (!dashboardSwrCache) setLoading(true);
     Promise.all([
       getShareProjectUserDashboard().catch(() => ({} as ShareUserDashboardData)),
       api
@@ -142,8 +151,11 @@ export default function DashboardPage() {
     ])
       .then(([dashData, assignmentRows]) => {
         if (!active) return;
-        setDashboard(dashData || {});
-        setAssignments(Array.isArray(assignmentRows) ? assignmentRows : []);
+        const nextDash = dashData || {};
+        const nextAssignments = Array.isArray(assignmentRows) ? assignmentRows : [];
+        dashboardSwrCache = { dashboard: nextDash, assignments: nextAssignments };
+        setDashboard(nextDash);
+        setAssignments(nextAssignments);
       })
       .finally(() => {
         if (active) setLoading(false);
