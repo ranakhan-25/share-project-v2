@@ -668,7 +668,7 @@ export default function ProjectDetailsClient() {
             </div>
 
             {/* 4 compact stat cards + Approx Size / Construction Cost right below them */}
-            <div className="flex flex-col justify-between gap-3 bg-white p-4 sm:p-5">
+            <div className="flex flex-col justify-start gap-2.5 bg-white p-4 sm:p-5">
               <div className="grid grid-cols-2 gap-2.5">
                 {[
                   {
