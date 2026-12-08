@@ -40,6 +40,7 @@ import { useLang } from "@/lib/i18n";
 import {
   getPublicProjects,
   getPublicCategories,
+  peekCachedPublicProjects,
   getWishlistUuids,
   toggleWishlistApi,
   getCompareListApi,
@@ -74,11 +75,39 @@ type ProjectItem = ShareApiProject & {
   totalApproxCost?: number | string | null;
 };
 
+type DashboardProjectsSwrCache = {
+  projects: ProjectItem[];
+  categories: Array<{
+    id: number;
+    name: string;
+    code?: string;
+    coverImageUrl?: string | null;
+    defaultImageUrl?: string | null;
+  }>;
+  wishlist: string[];
+  compareList: ProjectItem[];
+};
+
+let dashboardProjectsSwrCache: DashboardProjectsSwrCache | null = null;
+
 export default function AllProjectsDashboardPage() {
   const { t, taka, num } = useLang();
 
-  // Data states
-  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  // Data states (hydrate immediately from SWR cache or sessionStorage/memory cache)
+  const [projects, setProjects] = useState<ProjectItem[]>(() => {
+    if (dashboardProjectsSwrCache?.projects?.length) {
+      return dashboardProjectsSwrCache.projects;
+    }
+    const cachedRaw = peekCachedPublicProjects();
+    if (cachedRaw.length > 0) {
+      return cachedRaw.map((p: any) => ({
+        ...p,
+        categoryName: p.category?.name || "General",
+        displayImage: resolveProjectImage(p),
+      }));
+    }
+    return [];
+  });
   const [categories, setCategories] = useState<
     Array<{
       id: number;
@@ -87,10 +116,15 @@ export default function AllProjectsDashboardPage() {
       coverImageUrl?: string | null;
       defaultImageUrl?: string | null;
     }>
-  >([]);
+  >(() => dashboardProjectsSwrCache?.categories || []);
   const [browseSection, setBrowseSection] = useState<"all" | "category" | "organization">("all");
-  const [wishlist, setWishlist] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(true);
+  const [wishlist, setWishlist] = useState<Set<string>>(
+    () => new Set(dashboardProjectsSwrCache?.wishlist || []),
+  );
+  const [loading, setLoading] = useState(() => {
+    if (dashboardProjectsSwrCache?.projects?.length) return false;
+    return peekCachedPublicProjects().length === 0;
+  });
 
   // Filter & Search states
   const [search, setSearch] = useState("");
@@ -108,18 +142,15 @@ export default function AllProjectsDashboardPage() {
   // Share modal state
   const [sharingProject, setSharingProject] = useState<ProjectItem | null>(null);
 
-  // Load initial projects, categories, wishlist & compare list
+  // Load initial projects, categories, wishlist & compare list without blocking project grid on secondary APIs
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    const hasInitial = Boolean(dashboardProjectsSwrCache?.projects?.length) || peekCachedPublicProjects().length > 0;
+    if (!hasInitial) setLoading(true);
 
-    Promise.all([
-      getPublicProjects(1, 100).catch(() => ({ data: [] })),
-      getPublicCategories().catch(() => []),
-      getWishlistUuids().catch(() => []),
-      getCompareListApi().catch(() => []),
-    ])
-      .then(([projRes, catRes, wishRes, compRes]) => {
+    getPublicProjects(1, 100)
+      .catch(() => ({ data: [] }))
+      .then((projRes) => {
         if (!active) return;
         const rawList = Array.isArray(projRes?.data) ? projRes.data : Array.isArray(projRes) ? projRes : [];
         const mapped: ProjectItem[] = rawList.map((p: any) => ({
@@ -128,9 +159,39 @@ export default function AllProjectsDashboardPage() {
           displayImage: resolveProjectImage(p),
         }));
         setProjects(mapped);
-        setCategories(catRes || []);
-        setWishlist(new Set(wishRes || []));
+        dashboardProjectsSwrCache = {
+          projects: mapped,
+          categories: dashboardProjectsSwrCache?.categories || [],
+          wishlist: dashboardProjectsSwrCache?.wishlist || [],
+          compareList: dashboardProjectsSwrCache?.compareList || [],
+        };
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
+    getPublicCategories()
+      .catch(() => [])
+      .then((catRes) => {
+        if (!active) return;
+        const list = catRes || [];
+        setCategories(list);
+        if (dashboardProjectsSwrCache) dashboardProjectsSwrCache.categories = list;
+      });
+
+    getWishlistUuids()
+      .catch(() => [])
+      .then((wishRes) => {
+        if (!active) return;
+        const list = wishRes || [];
+        setWishlist(new Set(list));
+        if (dashboardProjectsSwrCache) dashboardProjectsSwrCache.wishlist = list;
+      });
+
+    getCompareListApi()
+      .catch(() => [])
+      .then((compRes) => {
+        if (!active) return;
         if (Array.isArray(compRes) && compRes.length > 0) {
           const compMapped: ProjectItem[] = compRes.map((p: any) => ({
             ...p,
@@ -138,10 +199,8 @@ export default function AllProjectsDashboardPage() {
             displayImage: resolveProjectImage(p),
           }));
           setCompareList(compMapped);
+          if (dashboardProjectsSwrCache) dashboardProjectsSwrCache.compareList = compMapped;
         }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
       });
 
     return () => {

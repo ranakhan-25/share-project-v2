@@ -4,26 +4,24 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { motion } from "motion/react";
-import { Building2, ChevronDown, MapPin, Search, Tag } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Building2, ChevronDown, ChevronLeft, ChevronRight, FolderKanban, Landmark, LayoutGrid, MapPin, PieChart, Search, Tag } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { CountUp } from "@/components/ui/CountUp";
-import { Reveal } from "@/components/ui/Reveal";
 import { useLandingSectionColors } from "@/lib/use-landing-colors";
 import {
+  DEFAULT_LANDING_HERO_TEXT,
   getPublicCategories,
   getPublicSiteSettings,
   getPublicStats,
+  getPublicTopOrganizations,
   SITE_SETTINGS_CHANGED_EVENT,
+  type LandingHeroText,
   type PublicPlatformStats,
 } from "@/lib/share-project-api";
 
-// Current hero banner image — fallback while the admin has set no hero image
-// in Admin Settings ("Landing Page Hero Slider"). The backend returns
-// "/image/images1.jpg" when nothing is stored, so that value is treated as
-// "not set" and the current image is kept.
 const DEFAULT_HERO_IMAGE = "/image/images6.jpg";
-const BACKEND_UNSET_HERO_IMAGE = "/image/images1.jpg";
+const HERO_CYCLE_MS = 4500;
 
 const DIVISIONS = [
   "Dhaka",
@@ -44,10 +42,18 @@ export function Hero() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [categories, setCategories] = useState<Array<{ id: number; name: string }>>([]);
 
-  // Admin-managed hero banner image (first slide of the admin hero slider).
-  const [heroImage, setHeroImage] = useState(DEFAULT_HERO_IMAGE);
+  // Admin-managed landing hero right-side images & left-side text
+  const [heroImages, setHeroImages] = useState<string[]>([DEFAULT_HERO_IMAGE]);
+  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+  const [heroText, setHeroText] = useState<LandingHeroText>(DEFAULT_LANDING_HERO_TEXT);
 
   const [divisionCounts, setDivisionCounts] = useState<Record<string, number>>({});
+  const [heroCounts, setHeroCounts] = useState({
+    liveProjects: 0,
+    totalShares: 0,
+    organizations: 0,
+    categories: 0,
+  });
 
   useEffect(() => {
     let active = true;
@@ -56,10 +62,13 @@ export function Hero() {
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
       getPublicCategories().catch(() => []),
-    ]).then(([projPayload, catRows]) => {
+      getPublicTopOrganizations().catch(() => []),
+    ]).then(([projPayload, catRows, orgRows]) => {
       if (!active) return;
       const inner = projPayload?.data?.data ? projPayload.data : projPayload?.data || projPayload || {};
       const rows = Array.isArray(inner?.rows) ? inner.rows : Array.isArray(inner?.data) ? inner.data : Array.isArray(inner) ? inner : [];
+      const totalProj = Number(inner?.meta?.total ?? rows.length ?? 0);
+      const sharesSum = rows.reduce((sum: number, p: any) => sum + Number(p.totalShares || 0), 0);
 
       const divMap: Record<string, number> = {};
       for (const d of DIVISIONS) divMap[d] = 0;
@@ -72,8 +81,16 @@ export function Hero() {
         }
       }
 
-      setCategories(Array.isArray(catRows) ? catRows : []);
+      const cats = Array.isArray(catRows) ? catRows : [];
+      const orgs = Array.isArray(orgRows) ? orgRows : [];
+      setCategories(cats);
       setDivisionCounts(divMap);
+      setHeroCounts({
+        liveProjects: totalProj,
+        totalShares: sharesSum,
+        organizations: orgs.length,
+        categories: cats.length,
+      });
     });
 
     return () => {
@@ -87,13 +104,14 @@ export function Hero() {
       void getPublicSiteSettings(force)
         .then((res) => {
           if (!active) return;
-          const adminUrl =
-            typeof res?.heroImageUrl === "string" ? res.heroImageUrl.trim() : "";
-          setHeroImage(
-            adminUrl && adminUrl !== BACKEND_UNSET_HERO_IMAGE
-              ? adminUrl
-              : DEFAULT_HERO_IMAGE,
-          );
+          const list = Array.isArray(res?.landingHeroImages)
+            ? res.landingHeroImages.map((u) => String(u || "").trim()).filter(Boolean)
+            : [];
+          setHeroImages(list.length > 0 ? list : [DEFAULT_HERO_IMAGE]);
+          setHeroSlideIdx(0);
+          if (res?.landingHeroText) {
+            setHeroText(res.landingHeroText);
+          }
         })
         .catch(() => {});
     };
@@ -105,6 +123,68 @@ export function Hero() {
       window.removeEventListener(SITE_SETTINGS_CHANGED_EVENT, onChanged);
     };
   }, []);
+
+  useEffect(() => {
+    if (heroImages.length <= 1) return;
+    const id = setInterval(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % heroImages.length);
+    }, HERO_CYCLE_MS);
+    return () => clearInterval(id);
+  }, [heroImages.length]);
+
+  const highlightFull = t({ bn: heroText.highlightBn, en: heroText.highlightEn });
+  const [typedHighlight, setTypedHighlight] = useState(highlightFull);
+
+  useEffect(() => {
+    const segments =
+      typeof Intl !== "undefined" && "Segmenter" in Intl
+        ? Array.from(
+            new Intl.Segmenter("bn", { granularity: "grapheme" }).segment(highlightFull),
+            (s) => s.segment,
+          )
+        : Array.from(highlightFull);
+
+    if (segments.length === 0) {
+      setTypedHighlight("");
+      return;
+    }
+
+    const typeDelay = Math.max(75, Math.min(125, Math.floor(1300 / segments.length)));
+    const deleteDelay = Math.max(40, Math.min(75, Math.floor(700 / segments.length)));
+    const startPause = 250;
+    const usedMs = startPause + segments.length * typeDelay + segments.length * deleteDelay;
+    const holdPause = Math.max(1200, HERO_CYCLE_MS - usedMs);
+
+    let idx = 0;
+    let deleting = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const tick = () => {
+      if (!deleting) {
+        idx += 1;
+        setTypedHighlight(segments.slice(0, idx).join(""));
+        if (idx >= segments.length) {
+          deleting = true;
+          timer = setTimeout(tick, holdPause);
+          return;
+        }
+        timer = setTimeout(tick, typeDelay);
+      } else {
+        idx -= 1;
+        setTypedHighlight(segments.slice(0, Math.max(0, idx)).join(""));
+        if (idx <= 0) {
+          deleting = false;
+          timer = setTimeout(tick, startPause);
+          return;
+        }
+        timer = setTimeout(tick, deleteDelay);
+      }
+    };
+
+    setTypedHighlight("");
+    timer = setTimeout(tick, startPause);
+    return () => clearTimeout(timer);
+  }, [highlightFull]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -128,40 +208,90 @@ export function Hero() {
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid min-h-[230px] items-center md:grid-cols-[1.05fr_.95fr] md:min-h-[290px] lg:min-h-[315px]">
           <div className="relative z-10 py-5 sm:py-6">
-            <Reveal variant="left" duration={0.7}>
+            <div>
               <h1 className="max-w-[620px] text-[29px] font-extrabold leading-[1.35] tracking-tight text-[#264b7f] sm:text-4xl lg:text-[40px]">
-                <span className="block">{t({ bn: "আপনার পছন্দ অনুযায়ী  ", en: "Bangladesh's trusted" })}</span>
-                <span className="block">
-                  {t({ bn: "", en: "investment opportunities, " })}
-                  <span className="text-[#f18a00]">{t({ bn: "সঠিক মালিকানা ", en: "all in one place" })}</span>
+                <span className="block">{t({ bn: heroText.titleLine1Bn, en: heroText.titleLine1En })}</span>
+                <span className="block min-h-[1.35em]">
+                  <span className="text-[#f18a00]">
+                    {typedHighlight}
+                    <span
+                      aria-hidden="true"
+                      className="ml-0.5 inline-block h-[0.9em] w-[3px] translate-y-[0.08em] animate-pulse bg-[#f18a00] align-baseline"
+                    />
+                  </span>
                 </span>
-                <span className="block">{t({ bn: "খুজুন", en: "for confident investing" })}</span>
+                <span className="block">{t({ bn: heroText.titleLine2Bn, en: heroText.titleLine2En })}</span>
               </h1>
-            </Reveal>
+            </div>
           </div>
 
-          <Reveal variant="right" duration={0.7} className="relative flex h-[220px] w-full items-center justify-center sm:h-[260px] md:h-[290px] lg:h-[315px]">
-            <div aria-hidden="true" className="relative flex h-full w-full items-center justify-center">
-              <div className="absolute right-5 top-1/2 h-44 w-44 -translate-y-1/2 rounded-full bg-white/55 ring-1 ring-white/80 sm:h-52 sm:w-52 lg:right-10 lg:h-64 lg:w-64" />
-              <div className="relative z-10 h-[200px] w-full max-w-[560px] overflow-hidden rounded-2xl border-4 border-white shadow-2xl shadow-slate-700/20 sm:h-[240px] md:h-[260px] lg:h-[290px]">
-                <Image
-                  src={heroImage}
-                  alt=""
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 45vw, 560px"
-                  className="object-cover"
-                  onError={(e) => {
-                    e.currentTarget.src = DEFAULT_HERO_IMAGE;
-                  }}
-                />
+          <div className="relative flex h-[220px] w-full items-center justify-center sm:h-[260px] md:h-[290px] lg:h-[315px]">
+            <div className="relative flex h-full w-full items-center justify-center">
+              <div aria-hidden="true" className="absolute right-5 top-1/2 h-44 w-44 -translate-y-1/2 rounded-full bg-white/55 ring-1 ring-white/80 sm:h-52 sm:w-52 lg:right-10 lg:h-64 lg:w-64" />
+              <div className="group relative z-10 h-[200px] w-full max-w-[560px] overflow-hidden rounded-2xl border-4 border-white shadow-2xl shadow-slate-700/20 sm:h-[240px] md:h-[260px] lg:h-[290px]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`${heroSlideIdx}-${heroImages[heroSlideIdx] || DEFAULT_HERO_IMAGE}`}
+                    initial={{ opacity: 0.35, scale: 1.02 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0.35 }}
+                    transition={{ duration: 0.45, ease: "easeOut" }}
+                    className="relative h-full w-full"
+                  >
+                    <Image
+                      src={heroImages[heroSlideIdx] || DEFAULT_HERO_IMAGE}
+                      alt=""
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 45vw, 560px"
+                      className="object-cover"
+                      onError={(e) => {
+                        e.currentTarget.src = DEFAULT_HERO_IMAGE;
+                      }}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+
+                {heroImages.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Previous hero image"
+                      onClick={() => setHeroSlideIdx((prev) => (prev - 1 + heroImages.length) % heroImages.length)}
+                      className="absolute left-2.5 top-1/2 z-20 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-full bg-slate-900/50 text-white opacity-0 backdrop-blur-xs transition group-hover:opacity-100 hover:bg-slate-900/75 cursor-pointer"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next hero image"
+                      onClick={() => setHeroSlideIdx((prev) => (prev + 1) % heroImages.length)}
+                      className="absolute right-2.5 top-1/2 z-20 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-full bg-slate-900/50 text-white opacity-0 backdrop-blur-xs transition group-hover:opacity-100 hover:bg-slate-900/75 cursor-pointer"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                    <div className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-slate-900/40 px-2.5 py-1 backdrop-blur-xs">
+                      {heroImages.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          aria-label={`Hero slide ${idx + 1}`}
+                          onClick={() => setHeroSlideIdx(idx)}
+                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                            idx === heroSlideIdx ? "w-5 bg-white" : "w-1.5 bg-white/55 hover:bg-white/80"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             </div>
-          </Reveal>
+          </div>
         </div>
 
         <div className="relative z-10 rounded-xl border border-white/80 bg-white/95 p-3 shadow-[0_12px_30px_-16px_rgba(30,41,59,0.35)] backdrop-blur-sm sm:p-4">
-          <Reveal variant="up" duration={0.7} delay={0.16} className="w-full">
+          <div className="w-full">
           <form onSubmit={handleSearch} className="flex items-center gap-2 rounded-lg border border-[#8da9e8] bg-white p-1 shadow-sm focus-within:ring-2 focus-within:ring-blue-200">
             <Tag className="ml-2 h-4 w-4 shrink-0 text-slate-400" />
             <input
@@ -179,9 +309,9 @@ export function Hero() {
               <span>{t({ bn: "খুঁজুন", en: "Search" })}</span>
             </button>
           </form>
-          </Reveal>
+          </div>
 
-          <Reveal variant="fade" duration={0.7} delay={0.08}>
+          <div>
           <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
             <div className="relative inline-flex h-7 items-center rounded-md border border-blue-100 bg-blue-50 px-2 text-[10px] font-semibold text-blue-800 sm:text-[11px]">
               <Building2 className="mr-1.5 h-3 w-3 shrink-0 text-blue-600" />
@@ -214,7 +344,61 @@ export function Hero() {
               </Link>
             ))}
           </div>
-          </Reveal>
+          </div>
+
+          {/* 4 Compact Clickable Summary Cards */}
+          <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+            {[
+              {
+                icon: FolderKanban,
+                label: t({ bn: "লাইভ প্রজেক্ট", en: "Live Projects" }),
+                value: heroCounts.liveProjects,
+                href: "/projects",
+                card: "border-emerald-200/80 bg-emerald-50/70 hover:border-emerald-400 hover:bg-emerald-50",
+                iconWrap: "bg-emerald-100 text-emerald-600",
+              },
+              {
+                icon: PieChart,
+                label: t({ bn: "মোট শেয়ার", en: "Total Shares" }),
+                value: heroCounts.totalShares,
+                href: "/shares",
+                card: "border-sky-200/80 bg-sky-50/70 hover:border-sky-400 hover:bg-sky-50",
+                iconWrap: "bg-sky-100 text-sky-600",
+              },
+              {
+                icon: Landmark,
+                label: t({ bn: "অর্গানাইজেশন", en: "Organizations" }),
+                value: heroCounts.organizations,
+                href: "/organizations",
+                card: "border-indigo-200/80 bg-indigo-50/70 hover:border-indigo-400 hover:bg-indigo-50",
+                iconWrap: "bg-indigo-100 text-indigo-600",
+              },
+              {
+                icon: LayoutGrid,
+                label: t({ bn: "ক্যাটাগরি", en: "Categories" }),
+                value: heroCounts.categories,
+                href: "/projects/categories",
+                card: "border-amber-200/80 bg-amber-50/70 hover:border-amber-400 hover:bg-amber-50",
+                iconWrap: "bg-amber-100 text-amber-600",
+              },
+            ].map((card) => (
+              <Link
+                key={card.href}
+                href={card.href}
+                className={`group flex items-center gap-2.5 rounded-lg border px-3 py-2 transition duration-200 hover:-translate-y-0.5 hover:shadow-xs ${card.card}`}
+              >
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${card.iconWrap}`}>
+                  <card.icon className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[10px] font-semibold text-slate-500">{card.label}</p>
+                  <p className="text-sm sm:text-base font-extrabold leading-tight text-slate-900 tabular-nums">
+                    {num(card.value)}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </section>

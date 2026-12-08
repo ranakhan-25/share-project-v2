@@ -81,6 +81,8 @@ export default function SuperAdminLoginPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
+    router.prefetch("/admin");
+    router.prefetch("/admin/dashboard");
     if (getStoredAccessToken()) {
       router.replace("/admin");
     }

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Building2,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Download,
   ExternalLink,
   Eye,
@@ -54,6 +56,7 @@ export default function ProjectDetailsClient() {
     category: { bn: string; en: string };
     status: string;
     image: string;
+    images: string[];
     pricePerShare: number;
     totalShares: number;
     soldShares: number;
@@ -64,6 +67,8 @@ export default function ProjectDetailsClient() {
   } | null>(null);
 
   const [quantity, setQuantity] = useState(1);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const thumbTrackRef = useRef<HTMLDivElement | null>(null);
   const [confirmed, setConfirmed] = useState(false);
   const [investmentError, setInvestmentError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -172,6 +177,34 @@ export default function ProjectDetailsClient() {
           ? `${apiBase}${rawThumb}`
           : rawThumb;
 
+        const fallbackImg = getProjectDefaultImage(row.category?.name);
+        const galleryList: string[] = [];
+        if (resolvedThumb) galleryList.push(resolvedThumb);
+        if (Array.isArray(row.images)) {
+          for (const im of row.images as any[]) {
+            const raw = typeof im === "string" ? im : im?.url || "";
+            if (typeof raw === "string" && raw.trim()) {
+              const resolved = raw.trim().startsWith("/")
+                ? `${apiBase}${raw.trim()}`
+                : raw.trim();
+              if (!galleryList.includes(resolved)) {
+                galleryList.push(resolved);
+              }
+            }
+          }
+        }
+        if (galleryList.length === 0) galleryList.push(fallbackImg);
+
+        // Preload all gallery images in background for instant hover/click switching
+        if (typeof window !== "undefined") {
+          for (const src of galleryList) {
+            const img = new window.Image();
+            img.decoding = "async";
+            img.src = src;
+          }
+        }
+
+        setActiveImageIndex(0);
         setProject({
           id: row.uuid,
           name: { bn: row.name, en: row.name },
@@ -181,10 +214,8 @@ export default function ProjectDetailsClient() {
             en: row.category?.name || "",
           },
           status: "funding",
-          image:
-            resolvedThumb ||
-            row.images?.[0]?.url ||
-            getProjectDefaultImage(row.category?.name),
+          image: galleryList[0],
+          images: galleryList,
           pricePerShare: Number(row.pricePerShare || 0),
           totalShares: Number(row.totalShares || 0),
           soldShares: Number(row.soldShares ?? row.bookedShares ?? 0),
@@ -512,90 +543,188 @@ export default function ProjectDetailsClient() {
               edge to edge, no empty space left/right and no gap between
               them; the cards stretch to the banner's full height */}
           <div className="grid items-stretch lg:grid-cols-[1.35fr_1fr]">
-            <div className="relative h-[220px] w-full sm:h-[280px] lg:h-auto lg:min-h-[300px]">
-              <Image
-                src={project.image}
-                alt={t(project.name)}
-                fill
-                sizes="(max-width: 1024px) 100vw, 60vw"
-                className="object-cover"
-                priority
-                onError={() =>
-                  setProject((prev) =>
-                    prev
-                      ? {
-                          ...prev,
-                          image: getProjectDefaultImage(prev.category.en),
-                        }
-                      : prev,
-                  )
-                }
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
-              <button
-                type="button"
-                onClick={handleToggleFavorite}
-                disabled={favoriteLoading}
-                className={`absolute right-5 top-5 z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold shadow-md backdrop-blur-md transition cursor-pointer ${
-                  favorited
-                    ? "bg-rose-600 text-white hover:bg-rose-700"
-                    : "bg-white/90 text-slate-800 hover:bg-white"
-                }`}
-              >
-                <Heart
-                  className={`h-4 w-4 ${favorited ? "fill-white" : "text-rose-500"}`}
+            <div className="flex flex-col justify-between bg-white">
+              <div className="relative h-[220px] w-full shrink-0 overflow-hidden sm:h-[260px] lg:h-[280px]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={project.images[activeImageIndex] || project.image}
+                  alt={t(project.name)}
+                  className="absolute inset-0 h-full w-full object-cover transition-all duration-300"
+                  onError={(e) => {
+                    const fallback = getProjectDefaultImage(project.category.en);
+                    if (e.currentTarget.src !== fallback) {
+                      e.currentTarget.src = fallback;
+                    }
+                  }}
                 />
-                {favorited
-                  ? t({ bn: "ফেবারিট করা হয়েছে", en: "Favorited" })
-                  : t({ bn: "ফেবারিট", en: "Favorite" })}
-              </button>
-              <div className="absolute bottom-0 left-0 p-4 text-white sm:p-6">
-                <span className="rounded-full bg-emerald-500/90 px-3.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-md">
-                  {t(project.category)}
-                </span>
-                <h1 className="mt-3 text-xl font-extrabold leading-snug sm:text-3xl lg:text-4xl">
-                  {t(project.name)}
-                </h1>
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-white/90">
-                  <MapPin className="h-4 w-4 text-emerald-400" />
-                  {t(project.location)}
-                </p>
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
+                <button
+                  type="button"
+                  onClick={handleToggleFavorite}
+                  disabled={favoriteLoading}
+                  className={`absolute right-5 top-5 z-10 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold shadow-md backdrop-blur-md transition cursor-pointer ${
+                    favorited
+                      ? "bg-rose-600 text-white hover:bg-rose-700"
+                      : "bg-white/90 text-slate-800 hover:bg-white"
+                  }`}
+                >
+                  <Heart
+                    className={`h-4 w-4 ${favorited ? "fill-white" : "text-rose-500"}`}
+                  />
+                  {favorited
+                    ? t({ bn: "ফেবারিট করা হয়েছে", en: "Favorited" })
+                    : t({ bn: "ফেবারিট", en: "Favorite" })}
+                </button>
+                <div className="pointer-events-none absolute bottom-0 left-0 p-4 text-white sm:p-6">
+                  <span className="rounded-full bg-emerald-500/90 px-3.5 py-1 text-xs font-bold text-white shadow-sm backdrop-blur-md">
+                    {t(project.category)}
+                  </span>
+                  <h1 className="mt-3 text-xl font-extrabold leading-snug sm:text-3xl lg:text-4xl">
+                    {t(project.name)}
+                  </h1>
+                  <p className="mt-2 flex items-center gap-1.5 text-sm text-white/90">
+                    <MapPin className="h-4 w-4 text-emerald-400" />
+                    {t(project.location)}
+                  </p>
+                </div>
               </div>
+
+              {project.images.length > 1 && (
+                <div className="flex items-center gap-2 border-t border-slate-200 bg-white px-2.5 py-2.5">
+                  <button
+                    type="button"
+                    aria-label="Previous images"
+                    onClick={() => {
+                      const nextIdx =
+                        (activeImageIndex - 1 + project.images.length) %
+                        project.images.length;
+                      setActiveImageIndex(nextIdx);
+                      if (thumbTrackRef.current) {
+                        thumbTrackRef.current.scrollBy({
+                          left: -Math.max(120, thumbTrackRef.current.clientWidth / 3),
+                          behavior: "smooth",
+                        });
+                      }
+                    }}
+                    className="grid h-16 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+
+                  <div
+                    ref={thumbTrackRef}
+                    className="flex flex-1 items-center gap-2 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  >
+                    {project.images.map((imgSrc, idx) => {
+                      const isActive = idx === activeImageIndex;
+                      return (
+                        <button
+                          key={`${imgSrc}-${idx}`}
+                          type="button"
+                          onMouseEnter={() => setActiveImageIndex(idx)}
+                          onClick={() => setActiveImageIndex(idx)}
+                          className={`relative h-16 w-[calc((100%-1rem)/3)] shrink-0 overflow-hidden rounded-lg border transition cursor-pointer ${
+                            isActive
+                              ? "border-emerald-600 ring-2 ring-emerald-500/30"
+                              : "border-slate-200 hover:border-emerald-400"
+                          }`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={imgSrc}
+                            alt={`${t(project.name)} ${idx + 1}`}
+                            className="h-full w-full object-cover"
+                            onError={(e) => {
+                              const fallback = getProjectDefaultImage(project.category.en);
+                              if (e.currentTarget.src !== fallback) {
+                                e.currentTarget.src = fallback;
+                              }
+                            }}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label="Next images"
+                    onClick={() => {
+                      const nextIdx = (activeImageIndex + 1) % project.images.length;
+                      setActiveImageIndex(nextIdx);
+                      if (thumbTrackRef.current) {
+                        thumbTrackRef.current.scrollBy({
+                          left: Math.max(120, thumbTrackRef.current.clientWidth / 3),
+                          behavior: "smooth",
+                        });
+                      }
+                    }}
+                    className="grid h-16 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </div>
 
-            {/* 4 real stat cards in a 2x2 grid — grid-rows-2 splits the
-                column's full height between the two rows, so the cards
-                stretch to the banner's height with no vertical gap left */}
-            <div className="grid grid-cols-2 grid-rows-2 content-stretch gap-3 bg-white p-4 sm:p-6">
-              {[
-                {
-                  l: { bn: "শেয়ার মূল্য", en: "Share price" },
-                  v: taka(project.pricePerShare),
-                },
-                {
-                  l: { bn: "প্রত্যাশিত রিটার্ন", en: "Expected return" },
-                  v: `${num(project.returnRate)}%`,
-                },
-                {
-                  l: { bn: "মেয়াদ", en: "Duration" },
-                  v: (() => {
-                    const first = t(project.duration)?.split(" ")[0] || "";
-                    return first ? formatDisplayDate(first) : "—";
-                  })(),
-                },
-                {
-                  l: { bn: "উপলব্ধ শেয়ার", en: "Available shares" },
-                  v: num(available),
-                },
-              ].map((x) => (
-                <div
-                  key={x.l.en}
-                  className="flex flex-col justify-center rounded-2xl border border-slate-100 bg-slate-50 p-4"
-                >
-                  <p className="text-xs text-slate-400">{t(x.l)}</p>
-                  <p className="mt-2 break-words text-sm font-bold text-slate-900 sm:text-base">{x.v}</p>
+            {/* 4 compact stat cards + Approx Size / Construction Cost right below them */}
+            <div className="flex flex-col justify-start gap-2.5 bg-white p-4 sm:p-5">
+              <div className="grid grid-cols-2 gap-2.5">
+                {[
+                  {
+                    l: { bn: "শেয়ার মূল্য", en: "Share price" },
+                    v: taka(project.pricePerShare),
+                  },
+                  {
+                    l: { bn: "প্রত্যাশিত রিটার্ন", en: "Expected return" },
+                    v: `${num(project.returnRate)}%`,
+                  },
+                  {
+                    l: { bn: "মেয়াদ", en: "Duration" },
+                    v: (() => {
+                      const first = t(project.duration)?.split(" ")[0] || "";
+                      return first ? formatDisplayDate(first) : "—";
+                    })(),
+                  },
+                  {
+                    l: { bn: "উপলব্ধ শেয়ার", en: "Available shares" },
+                    v: num(available),
+                  },
+                ].map((x) => (
+                  <div
+                    key={x.l.en}
+                    className="flex flex-col justify-center rounded-xl border border-slate-100 bg-slate-50 px-3 py-2.5"
+                  >
+                    <p className="text-[11px] font-medium text-slate-400">{t(x.l)}</p>
+                    <p className="mt-1 break-words text-sm font-bold text-slate-900">{x.v}</p>
+                  </div>
+                ))}
+              </div>
+
+              {((projectMeta.approxSizeSqFt || 0) > 0 ||
+                (projectMeta.perSqFtRate || 0) > 0 ||
+                (projectMeta.totalApproxCost || 0) > 0) && (
+                <div className="grid grid-cols-1 gap-2 border-t border-slate-100 pt-3">
+                  {(projectMeta.approxSizeSqFt || 0) > 0 && (
+                    <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs">
+                      <span className="text-slate-500 font-medium">Approx. Size / Share</span>
+                      <span className="font-bold text-slate-800">{num(projectMeta.approxSizeSqFt || 0)} sq.ft</span>
+                    </div>
+                  )}
+                  {(projectMeta.perSqFtRate || 0) > 0 && (
+                    <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs">
+                      <span className="text-slate-500 font-medium">Construction Cost / Sq.Ft</span>
+                      <span className="font-bold text-slate-800">{taka(projectMeta.perSqFtRate || 0)}</span>
+                    </div>
+                  )}
+                  {(projectMeta.totalApproxCost || 0) > 0 && (
+                    <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs">
+                      <span className="text-slate-500 font-medium">Approx. Construction Cost / Share</span>
+                      <span className="font-bold text-emerald-700">{taka(projectMeta.totalApproxCost || 0)}</span>
+                    </div>
+                  )}
                 </div>
-              ))}
+              )}
             </div>
           </div>
 
@@ -723,47 +852,20 @@ export default function ProjectDetailsClient() {
                 )}
               </div>
 
-              {(projectMeta.ownerId &&
+              {projectMeta.ownerId &&
                 ["organization", "organisation"].includes(
                   (projectMeta.userType || "").toLowerCase(),
-                )) ||
-              (projectMeta.approxSizeSqFt || 0) > 0 ||
-              (projectMeta.perSqFtRate || 0) > 0 ||
-              (projectMeta.totalApproxCost || 0) > 0 ? (
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  {projectMeta.ownerId &&
-                    ["organization", "organisation"].includes(
-                      (projectMeta.userType || "").toLowerCase(),
-                    ) && (
-                      <Link
-                        href={`/organizations/${projectMeta.ownerId}`}
-                        className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
-                      >
-                        <Building2 className="h-4 w-4 text-emerald-600" />
-                        {projectMeta.companyName || "Organization Channel"} —
-                        Visit Channel &amp; Follow
-                      </Link>
-                    )}
-                  {(projectMeta.approxSizeSqFt || 0) > 0 && (
-                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Approx. Size / Share:{" "}
-                      {num(projectMeta.approxSizeSqFt || 0)} sq.ft
-                    </span>
-                  )}
-                  {(projectMeta.perSqFtRate || 0) > 0 && (
-                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Construction Cost / Sq.Ft:{" "}
-                      {taka(projectMeta.perSqFtRate || 0)}
-                    </span>
-                  )}
-                  {(projectMeta.totalApproxCost || 0) > 0 && (
-                    <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
-                      Approx. Construction Cost / Share:{" "}
-                      {taka(projectMeta.totalApproxCost || 0)}
-                    </span>
-                  )}
-                </div>
-              ) : null}
+                ) && (
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <Link
+                      href={`/organizations/${projectMeta.ownerId}`}
+                      className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
+                    >
+                      <Building2 className="h-4 w-4 text-emerald-600" />
+                      {projectMeta.companyName || "Organization Channel"} — Visit Channel &amp; Follow
+                    </Link>
+                  </div>
+                )}
 
             </div>
 

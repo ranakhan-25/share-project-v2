@@ -364,8 +364,13 @@ export default function ShareProjectAdminDashboardPage() {
         setProjects(projList);
         setLoading(false); // Unblock main loading spinner immediately!
       })
-      .catch((err) => {
-        console.warn("Failed to load projects", err);
+      .catch((err: any) => {
+        if (err?.status === 401 || err?.status === 403 || /unauthorized|forbidden|jwt|token/i.test(String(err?.message || ""))) {
+          clearStoredTokens();
+          router.replace("/admin/login");
+          return;
+        }
+        setError(err?.message || "Failed to load admin dashboard data");
       });
 
     // 2. Fetch investments

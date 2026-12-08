@@ -1,7 +1,9 @@
 import api from "@/lib/api";
 
 const ROOT = "/realbizpro/api/v1/share-project";
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5002").replace(/\/+$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:5002")
+  .replace(/\/+$/, "")
+  .replace(/^http:\/\/localhost(?=:|$)/i, "http://127.0.0.1");
 
 export function resolveBackendAssetUrl(url?: string | null): string {
   if (!url) return "";
@@ -86,12 +88,69 @@ export function clearClientProjectCache() {
   clientApiCache.clear();
 }
 
+const PUBLIC_PROJECTS_STORAGE_KEY = "sp_pub_projects_v1";
+
+export function peekCachedPublicProjects(): ShareApiProject[] {
+  const bulkPath = `${ROOT}/public/projects?page=1&limit=100`;
+  const mem = clientApiCache.get(bulkPath);
+  if (mem && Array.isArray(mem.data?.data)) {
+    return mem.data.data as ShareApiProject[];
+  }
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.sessionStorage.getItem(PUBLIC_PROJECTS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed?.data)) {
+          return parsed.data as ShareApiProject[];
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }
+  return [];
+}
+
 export async function getPublicProjects(page = 1, limit = 100) {
   try {
-    return await cachedGet<{ data: ShareApiProject[]; meta?: { total: number; page: number; limit: number; totalPages?: number } }>(
+    const bulkPath = `${ROOT}/public/projects?page=1&limit=100`;
+    const bulkCached = clientApiCache.get(bulkPath);
+    if (bulkCached && bulkCached.expiry > Date.now() && Array.isArray(bulkCached.data?.data)) {
+      const allRows: ShareApiProject[] = bulkCached.data.data;
+      const total = Number(bulkCached.data?.meta?.total ?? allRows.length);
+      if (page === 1 && limit === 100) {
+        return bulkCached.data as {
+          data: ShareApiProject[];
+          meta?: { total: number; page: number; limit: number; totalPages?: number };
+        };
+      }
+      const start = (page - 1) * limit;
+      if (start < allRows.length || allRows.length >= total) {
+        return {
+          data: allRows.slice(start, start + limit),
+          meta: {
+            total,
+            page,
+            limit,
+            totalPages: Math.max(1, Math.ceil(total / limit)),
+          },
+        };
+      }
+    }
+
+    const res = await cachedGet<{ data: ShareApiProject[]; meta?: { total: number; page: number; limit: number; totalPages?: number } }>(
       `${ROOT}/public/projects?page=${page}&limit=${limit}`,
-      20000,
+      30000,
     );
+    if (page === 1 && limit === 100 && typeof window !== "undefined" && Array.isArray(res?.data)) {
+      try {
+        window.sessionStorage.setItem(PUBLIC_PROJECTS_STORAGE_KEY, JSON.stringify({ data: res.data, ts: Date.now() }));
+      } catch {
+        // ignore quota errors
+      }
+    }
+    return res;
   } catch {
     return { data: [], meta: { total: 0, page, limit, totalPages: 1 } };
   }
@@ -708,6 +767,7 @@ export interface TopOrganizationSummary {
 
 export interface OrganizationChannelData extends TopOrganizationSummary {
   ownerUuid: string;
+  bellCount?: number;
   isFollowing: boolean;
   bellEnabled: boolean;
   projects: ShareApiProject[];
@@ -758,9 +818,29 @@ export const DEFAULT_LANDING_SECTION_COLORS: Record<LandingSectionColorKey, stri
 
 export type PricingDisplayMode = "both" | "landing" | "pricing" | "none";
 
+export type LandingHeroText = {
+  titleLine1Bn: string;
+  titleLine1En: string;
+  highlightBn: string;
+  highlightEn: string;
+  titleLine2Bn: string;
+  titleLine2En: string;
+};
+
+export const DEFAULT_LANDING_HERO_TEXT: LandingHeroText = {
+  titleLine1Bn: "আপনার পছন্দ অনুযায়ী",
+  titleLine1En: "Bangladesh's trusted",
+  highlightBn: "সঠিক মালিকানা",
+  highlightEn: "all in one place",
+  titleLine2Bn: "খুজুন",
+  titleLine2En: "for confident investing",
+};
+
 export type PublicSiteSettings = {
   heroImageUrl: string;
   heroSliderImages: string[];
+  landingHeroImages: string[];
+  landingHeroText: LandingHeroText;
   galleryImages: string[];
   introVideo: string;
   trustedDeveloperImage: string;
@@ -876,6 +956,8 @@ export const DEFAULT_TESTIMONIALS: Testimonial[] = [
 const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   heroImageUrl: "/image/images1.jpg",
   heroSliderImages: ["/image/images1.jpg"],
+  landingHeroImages: ["/image/images6.jpg"],
+  landingHeroText: { ...DEFAULT_LANDING_HERO_TEXT },
   galleryImages: [...DEFAULT_GALLERY_IMAGES],
   introVideo: "",
   trustedDeveloperImage: "",
@@ -911,12 +993,24 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
     return siteSettingsInFlight;
   }
   siteSettingsInFlight = api
-    .get(`${ROOT}/public/site-settings`)
+    .get(`${ROOT}/public/site-settings`, force ? { cache: false } : undefined)
     .then((res) => {
       const data = unwrap<Partial<PublicSiteSettings>>(res.data);
       const resolvedSlides = Array.isArray(data?.heroSliderImages)
         ? data.heroSliderImages.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
         : [];
+      const resolvedLandingHeroImages = Array.isArray(data?.landingHeroImages)
+        ? data.landingHeroImages.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
+        : [];
+      const rawHeroText = data?.landingHeroText;
+      const mergedLandingHeroText: LandingHeroText = {
+        titleLine1Bn: rawHeroText?.titleLine1Bn?.trim() || DEFAULT_LANDING_HERO_TEXT.titleLine1Bn,
+        titleLine1En: rawHeroText?.titleLine1En?.trim() || DEFAULT_LANDING_HERO_TEXT.titleLine1En,
+        highlightBn: rawHeroText?.highlightBn?.trim() || DEFAULT_LANDING_HERO_TEXT.highlightBn,
+        highlightEn: rawHeroText?.highlightEn?.trim() || DEFAULT_LANDING_HERO_TEXT.highlightEn,
+        titleLine2Bn: rawHeroText?.titleLine2Bn?.trim() || DEFAULT_LANDING_HERO_TEXT.titleLine2Bn,
+        titleLine2En: rawHeroText?.titleLine2En?.trim() || DEFAULT_LANDING_HERO_TEXT.titleLine2En,
+      };
       const resolvedPartners = Array.isArray(data?.partnerLogos)
         ? data.partnerLogos.map((u) => resolveBackendAssetUrl(u)).filter(Boolean)
         : [];
@@ -981,6 +1075,11 @@ export async function getPublicSiteSettings(force = false): Promise<PublicSiteSe
       const merged: PublicSiteSettings = {
         heroImageUrl: resolvedSlides[0] || fallbackHero,
         heroSliderImages: resolvedSlides.length > 0 ? resolvedSlides : [fallbackHero],
+        landingHeroImages:
+          resolvedLandingHeroImages.length > 0
+            ? resolvedLandingHeroImages
+            : [...DEFAULT_SITE_SETTINGS.landingHeroImages],
+        landingHeroText: mergedLandingHeroText,
         galleryImages: resolvedGallery.length > 0 ? resolvedGallery : [...DEFAULT_GALLERY_IMAGES],
         introVideo: typeof data?.introVideo === "string" ? data.introVideo : "",
         trustedDeveloperImage:
@@ -1109,16 +1208,56 @@ export async function getPublicOrganizationChannel(ownerId: number | string, vie
   };
 }
 
+export interface OrganizationFollowerItem {
+  id: number;
+  uuid: string;
+  name: string;
+  email: string;
+  phone?: string;
+  userType?: string;
+  avatarUrl?: string;
+  bellEnabled: boolean;
+  followedAt?: string | null;
+}
+
+export async function getOwnerOrganizationFollowers() {
+  const res = await api.get(`${ROOT}/user/organizations/followers`);
+  return unwrap<{
+    followerCount: number;
+    bellCount: number;
+    followers: OrganizationFollowerItem[];
+  }>(res.data);
+}
+
+export async function getOwnerFollowers() {
+  const res = await api.get(`${ROOT}/owner/followers`);
+  const data = unwrap<{
+    followerCount: number;
+    bellCount: number;
+    followers: OrganizationFollowerItem[];
+  }>(res.data);
+  return {
+    followerCount: Number(data?.followerCount || 0),
+    bellCount: Number(data?.bellCount || 0),
+    followers: Array.isArray(data?.followers)
+      ? data.followers.map((f) => ({
+          ...f,
+          avatarUrl: resolveBackendAssetUrl(f.avatarUrl) || "/image/logo.jpeg",
+        }))
+      : [],
+  };
+}
+
 export async function toggleOrganizationFollow(ownerId: number | string) {
   const res = await api.post(`${ROOT}/user/organizations/${encodeURIComponent(String(ownerId))}/follow`, {});
-  return unwrap<{ isFollowing: boolean; bellEnabled: boolean; followerCount: number }>(res.data);
+  return unwrap<{ isFollowing: boolean; bellEnabled: boolean; followerCount: number; bellCount?: number }>(res.data);
 }
 
 export async function toggleOrganizationBell(ownerId: number | string, bellEnabled: boolean) {
   const res = await api.patch(`${ROOT}/user/organizations/${encodeURIComponent(String(ownerId))}/bell`, {
     bellEnabled,
   });
-  return unwrap<{ isFollowing: boolean; bellEnabled: boolean }>(res.data);
+  return unwrap<{ isFollowing: boolean; bellEnabled: boolean; followerCount?: number; bellCount?: number }>(res.data);
 }
 
 export async function getUserNotifications() {

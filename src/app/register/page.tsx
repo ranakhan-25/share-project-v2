@@ -378,7 +378,7 @@ export default function RegisterPage() {
   const inputNoIconCls = `${inputBase} px-3`;
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-slate-50 px-4 pt-28 pb-14 text-slate-800 antialiased">
+    <div className="relative flex h-screen flex-col items-center justify-center overflow-hidden bg-slate-50 px-4 pt-20 pb-4 text-slate-800 antialiased sm:pt-22 sm:pb-6">
       <Navbar />
 
       {/* ambient background */}
@@ -398,7 +398,7 @@ export default function RegisterPage() {
         initial={{ opacity: 0, y: 30, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="relative w-full max-w-6xl overflow-hidden rounded-[28px] border border-slate-200/90 bg-white shadow-[0_25px_70px_-15px_rgba(0,0,0,0.08)] lg:grid lg:grid-cols-12"
+        className="relative flex h-[calc(100vh-96px)] max-h-[760px] w-full max-w-6xl flex-col overflow-hidden rounded-[28px] border border-slate-200/90 bg-white shadow-[0_25px_70px_-15px_rgba(0,0,0,0.08)] lg:grid lg:grid-cols-12"
       >
         {/* LEFT — photo carousel (5 cols) */}
         <div className="relative hidden h-full flex-col justify-between overflow-hidden bg-slate-900 p-10 lg:flex lg:col-span-5">
@@ -451,7 +451,7 @@ export default function RegisterPage() {
         </div>
 
         {/* RIGHT — registration form (7 cols) */}
-        <div className="relative flex flex-col bg-white lg:col-span-7">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-white lg:col-span-7 lg:h-full">
           {isSuccess ? (
             <div className="flex flex-1 items-center justify-center p-6 sm:p-10">
               <motion.div
@@ -483,9 +483,9 @@ export default function RegisterPage() {
           ) : (
             <>
               {/* COMPACT HEADER */}
-              <div className="px-5 pt-4 sm:px-8 sm:pt-5 pb-3 border-b border-slate-100 bg-white">
-                <div className="space-y-0.5">
-                  <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+              <div className="shrink-0 px-5 pt-4 sm:px-8 sm:pt-5 pb-3 border-b border-slate-100 bg-white">
+                <div className="space-y-1">
+                  <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
                     {t({ bn: "নতুন অ্যাকাউন্ট তৈরি করুন", en: "Create Share Account" })}
                   </h1>
                   <p className="text-[11px] text-slate-500">
@@ -539,9 +539,9 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              {/* FORM WITHOUT INTERNAL SCROLLBAR */}
-              <form onSubmit={submit} className="flex flex-1 flex-col">
-                <div className="px-5 py-3 sm:px-8 space-y-2.5">
+              {/* FORM WITH INTERNAL SCROLLBAR ONLY FOR FIELDS */}
+              <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3 sm:px-8 space-y-2.5">
                   {/* Section 1: Basic Credentials */}
                   <div className="space-y-3">
                     <div className="grid gap-3 sm:grid-cols-2">

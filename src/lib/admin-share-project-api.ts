@@ -130,13 +130,22 @@ function unwrap<T>(payload: unknown): T[] {
   return [];
 }
 
+const adminGetCache = new Map<string, { data: unknown; expiry: number }>();
+const adminInflightGets = new Map<string, Promise<unknown>>();
+
+export function clearAdminApiCache() {
+  adminGetCache.clear();
+}
+
 async function request<T = unknown>(
   path: string,
-  options: { method?: string; body?: unknown; params?: Record<string, unknown> } = {},
+  options: { method?: string; body?: unknown; params?: Record<string, unknown>; cache?: boolean; ttlMs?: number } = {},
 ): Promise<T> {
   let url = path.startsWith("http")
     ? path
-    : `${API_BASE}/realbizpro/api/v1${path.startsWith("/") ? "" : "/"}${path}`;
+    : typeof window !== "undefined"
+      ? `/api/backend${path.startsWith("/") ? "" : "/"}${path}`
+      : `${API_BASE}/realbizpro/api/v1${path.startsWith("/") ? "" : "/"}${path}`;
 
   if (options.params) {
     const searchParams = new URLSearchParams();
@@ -149,66 +158,107 @@ async function request<T = unknown>(
     if (qs) url += (url.includes("?") ? "&" : "?") + qs;
   }
 
-  const res = await fetch(url, {
-    method: options.method || "GET",
-    headers: getAuthHeaders(),
-    body: options.body ? JSON.stringify(options.body) : undefined,
-  });
+  const method = (options.method || "GET").toUpperCase();
+  const isGet = method === "GET";
+  const token = getAuthToken();
+  const cacheKey = `${token ? token.slice(-12) : "anon"}:${url}`;
 
-  const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-
-  if (!res.ok) {
-    const errorMsg =
-      (data && typeof data.message === "string" ? data.message : null) ||
-      (data && Array.isArray(data.message) ? data.message.join(", ") : null) ||
-      (data && typeof data.error === "string" ? data.error : null) ||
-      `Request failed with status ${res.status}`;
-    throw new Error(errorMsg);
+  if (!isGet) {
+    adminGetCache.clear();
+  } else if (options.cache !== false) {
+    const cached = adminGetCache.get(cacheKey);
+    if (cached && cached.expiry > Date.now()) {
+      return cached.data as T;
+    }
+    const inflight = adminInflightGets.get(cacheKey);
+    if (inflight) {
+      return inflight as Promise<T>;
+    }
   }
 
-  return (data as unknown) as T;
+  const exec = async (): Promise<T> => {
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        method,
+        headers: getAuthHeaders(),
+        body: options.body ? JSON.stringify(options.body) : undefined,
+      });
+    } catch {
+      throw new Error("Server is currently unreachable");
+    }
+
+    const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+
+    if (!res.ok) {
+      const errorMsg =
+        (data && typeof data.message === "string" ? data.message : null) ||
+        (data && Array.isArray(data.message) ? data.message.join(", ") : null) ||
+        (data && typeof data.error === "string" ? data.error : null) ||
+        `Request failed with status ${res.status}`;
+      const err = new Error(errorMsg) as Error & { status?: number };
+      err.status = res.status;
+      throw err;
+    }
+
+    if (isGet && options.cache !== false) {
+      adminGetCache.set(cacheKey, { data, expiry: Date.now() + (options.ttlMs ?? 15000) });
+    }
+    return (data as unknown) as T;
+  };
+
+  if (isGet && options.cache !== false) {
+    const promise = exec().finally(() => adminInflightGets.delete(cacheKey));
+    adminInflightGets.set(cacheKey, promise);
+    return promise;
+  }
+
+  return exec();
 }
 
 /* ==================== AUTH FUNCTIONS ==================== */
 
+function resolveAuthEndpoint(v1SubPath: string): string {
+  const clean = v1SubPath.startsWith("/") ? v1SubPath : `/${v1SubPath}`;
+  if (typeof window !== "undefined") {
+    return `/api/backend${clean}`;
+  }
+  return `${API_BASE}/realbizpro/api/v1${clean}`;
+}
+
 export async function loginSuperAdminSession(identifier: string, password: string) {
-  let response: Response | null = null;
+  const cleanId = identifier.trim();
+
+  const authReq = fetch(resolveAuthEndpoint("/auth/login"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ username: cleanId, password }),
+  }).then(async (res) => ({ res, payload: await res.json().catch(() => null) }));
+
+  const shareReq = fetch(resolveAuthEndpoint("/share-user/login"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ email: cleanId, password }),
+  }).then(async (res) => ({ res, payload: await res.json().catch(() => null) }));
+
+  const [authSettled, shareSettled] = await Promise.allSettled([authReq, shareReq]);
+  const authResult = authSettled.status === "fulfilled" ? authSettled.value : null;
+  const shareResult = shareSettled.status === "fulfilled" ? shareSettled.value : null;
+
   let payload: any = null;
-
-  // 1. Try realbiz_pro system login endpoint with username/identifier
-  try {
-    const res = await fetch(`${API_BASE}/realbizpro/api/v1/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ username: identifier.trim(), password }),
-    });
-    if (res.ok) {
-      response = res;
-      payload = await res.json().catch(() => null);
+  if (authResult?.res.ok) {
+    payload = authResult.payload;
+  } else if (shareResult?.res.ok) {
+    payload = shareResult.payload;
+  } else {
+    const errPayload = authResult?.payload || shareResult?.payload;
+    if (!authResult && !shareResult) {
+      throw new Error("Failed to connect to authentication service.");
     }
-  } catch {}
-
-  // 2. If sys-user auth didn't succeed, fallback to share-user login
-  if (!response || !response.ok) {
-    try {
-      const shareRes = await fetch(`${API_BASE}/realbizpro/api/v1/share-user/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ email: identifier.trim(), password }),
-      });
-      if (shareRes.ok) {
-        response = shareRes;
-        payload = await shareRes.json().catch(() => null);
-      } else {
-        const errPayload = await shareRes.json().catch(() => null);
-        throw new Error(
-          (errPayload && typeof errPayload.message === "string" ? errPayload.message : null) ||
-            "Invalid credentials. Please verify your email/username and password."
-        );
-      }
-    } catch (e: any) {
-      throw new Error(e.message || "Failed to connect to authentication service.");
-    }
+    throw new Error(
+      (errPayload && typeof errPayload.message === "string" ? errPayload.message : null) ||
+        "Invalid credentials. Please verify your email/username and password."
+    );
   }
 
   const access = payload?.accessToken || payload?.data?.accessToken || payload?.token;
@@ -251,7 +301,7 @@ export async function registerSuperAdminSession(data: {
   phone?: string;
   password: string;
 }) {
-  const res = await fetch(`${API_BASE}/realbizpro/api/v1/share-user/super-admin/register`, {
+  const res = await fetch(resolveAuthEndpoint("/share-user/super-admin/register"), {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(data),
@@ -567,6 +617,15 @@ export async function applyDefaultImageToEmptyProjects(defaultImageUrl: string, 
 export async function updateAdminSiteSettings(payload: {
   heroImageUrl?: string;
   heroSliderImages?: string[];
+  landingHeroImages?: string[];
+  landingHeroText?: {
+    titleLine1Bn?: string;
+    titleLine1En?: string;
+    highlightBn?: string;
+    highlightEn?: string;
+    titleLine2Bn?: string;
+    titleLine2En?: string;
+  };
   galleryImages?: string[];
   introVideo?: string;
   trustedDeveloperImage?: string;
